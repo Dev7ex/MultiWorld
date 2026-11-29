@@ -14,7 +14,10 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class DefaultWorldRegistry extends DefaultWorldModule implements WorldRegistry {
@@ -118,7 +121,7 @@ public class DefaultWorldRegistry extends DefaultWorldModule implements WorldReg
         int loaded = 0;
 
         for (final WorldContext context : worlds) {
-            final WorldLifecycleResult result = this.worldManager.load(Bukkit.getConsoleSender(), context.getKey());
+            final WorldLifecycleResult result = this.multiWorldApi.getWorldManager().load(Bukkit.getConsoleSender(), context.getKey());
 
             if (result == WorldLifecycleResult.SUCCESS) {
                 loaded++;
