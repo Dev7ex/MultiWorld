@@ -4,6 +4,7 @@ import com.dev7ex.multiworld.api.module.WorldModule;
 import com.dev7ex.multiworld.api.user.offline.WorldOfflineUser;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -22,5 +23,11 @@ public interface WorldUserRegistry extends WorldModule {
     Optional<WorldOfflineUser> find(@NotNull final UUID uniqueId);
 
     Optional<WorldOfflineUser> find(@NotNull final String name);
+
+    @NotNull
+    Collection<WorldUser> getOnlineUsers();
+
+    @NotNull
+    Collection<WorldOfflineUser> getUsers();
 
 }

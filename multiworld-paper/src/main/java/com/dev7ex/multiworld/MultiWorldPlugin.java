@@ -11,6 +11,7 @@ import com.dev7ex.multiworld.api.module.WorldModuleManager;
 import com.dev7ex.multiworld.api.permission.MultiWorldPermission;
 import com.dev7ex.multiworld.api.scheduler.WorldScheduler;
 import com.dev7ex.multiworld.api.user.WorldUserFactory;
+import com.dev7ex.multiworld.api.user.WorldUserManager;
 import com.dev7ex.multiworld.api.user.WorldUserRegistry;
 import com.dev7ex.multiworld.api.user.WorldUserRepository;
 import com.dev7ex.multiworld.api.user.inventory.WorldUserInventoryFactory;
@@ -38,6 +39,7 @@ import com.dev7ex.multiworld.module.DefaultWorldModuleManager;
 import com.dev7ex.multiworld.scheduler.BukkitWorldScheduler;
 import com.dev7ex.multiworld.scheduler.PaperWorldScheduler;
 import com.dev7ex.multiworld.user.DefaultWorldUserFactory;
+import com.dev7ex.multiworld.user.DefaultWorldUserManager;
 import com.dev7ex.multiworld.user.DefaultWorldUserRegistry;
 import com.dev7ex.multiworld.user.DefaultWorldUserRepository;
 import com.dev7ex.multiworld.world.*;
@@ -81,6 +83,8 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
     private WorldBackupManager backupManager;
     private WorldGroupManager groupManager;
     private WorldManager worldManager;
+    private WorldUserManager userManager;
+
     private WorldResolver worldResolver;
     private WorldScheduler scheduler;
 
@@ -151,10 +155,11 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
                 .filter(permission -> super.getServer().getPluginManager().getPermission(permission.getName()) == null)
                 .forEach(permission -> super.getServer().getPluginManager().addPermission(permission));
 
-        this.registerManagers();
+        this.moduleManager = new DefaultWorldModuleManager();
 
-        this.registerModules();
         this.registerFactories();
+        this.registerModules();
+        this.registerManagers();
         this.registerCommands();
         this.registerListeners();
         this.registerTasks();
@@ -205,19 +210,18 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
 
     @Override
     public void registerListeners() {
-        if (this.userRegistry instanceof final DefaultWorldUserRegistry defaultUserRegistry) {
-            super.getServer().getPluginManager().registerEvents(new PlayerConnectionListener(this, defaultUserRegistry), this);
-        }
+        super.registerListener(new PlayerConnectionListener(this));
 
         super.registerListener(new PlayerInteractInventoryListener(this));
     }
 
     @Override
     public void registerManagers() {
-        this.moduleManager = new DefaultWorldModuleManager();
         this.backupManager = new DefaultWorldBackupManager(this);
         this.groupManager = new DefaultWorldGroupManager(this);
+        this.userManager = new DefaultWorldUserManager(this);
         this.worldManager = new DefaultWorldManager(this);
+
         this.worldResolver = new DefaultWorldResolver(this);
     }
 

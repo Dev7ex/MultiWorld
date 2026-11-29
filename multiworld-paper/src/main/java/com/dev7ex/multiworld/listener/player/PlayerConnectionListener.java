@@ -3,7 +3,6 @@ package com.dev7ex.multiworld.listener.player;
 import com.dev7ex.multiworld.api.MultiWorldApi;
 import com.dev7ex.multiworld.api.event.MultiWorldListener;
 import com.dev7ex.multiworld.api.user.WorldUser;
-import com.dev7ex.multiworld.user.DefaultWorldUserRegistry;
 import com.dev7ex.multiworld.user.DefaultWorldUserSkin;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -12,23 +11,14 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.player.PlayerLoginEvent;
-import org.bukkit.event.player.PlayerPortalEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.event.player.*;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -42,14 +32,12 @@ public class PlayerConnectionListener extends MultiWorldListener {
     private static final long WARNING_INTERVAL_MILLIS = TimeUnit.MINUTES.toMillis(1);
     private static final long SWEEP_INTERVAL_NANOS = TimeUnit.SECONDS.toNanos(10);
 
-    private final DefaultWorldUserRegistry userRegistry;
     private final Map<UUID, PendingUser> pendingUsers = new ConcurrentHashMap<>();
     private final AtomicLong lastWarning = new AtomicLong();
     private final AtomicLong lastSweep = new AtomicLong(System.nanoTime());
 
-    public PlayerConnectionListener(@NotNull final MultiWorldApi multiWorldApi, @NotNull final DefaultWorldUserRegistry userRegistry) {
+    public PlayerConnectionListener(@NotNull final MultiWorldApi multiWorldApi) {
         super(multiWorldApi);
-        this.userRegistry = userRegistry;
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -97,7 +85,7 @@ public class PlayerConnectionListener extends MultiWorldListener {
         final Player player = event.getPlayer();
         final PendingUser pendingUser = this.pendingUsers.remove(player.getUniqueId());
 
-        this.userRegistry.login(player.getUniqueId(), player.getName(), DefaultWorldUserSkin.fromProfile(player.getPlayerProfile()), (pendingUser == null) ? null : pendingUser.getUser());
+        this.getUserManager().login(player.getUniqueId(), player.getName(), DefaultWorldUserSkin.fromProfile(player.getPlayerProfile()), (pendingUser == null) ? null : pendingUser.getUser());
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -109,7 +97,7 @@ public class PlayerConnectionListener extends MultiWorldListener {
             return;
         }
         this.pendingUsers.remove(player.getUniqueId());
-        this.userRegistry.logout(player.getUniqueId(), player.getLocation());
+        this.getUserManager().logout(player.getUniqueId(), player.getLocation());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -126,7 +114,7 @@ public class PlayerConnectionListener extends MultiWorldListener {
         if ((to == null) || (from.getWorld() == null) || (from.getWorld().equals(to.getWorld()))) {
             return;
         }
-        this.userRegistry.changeWorld(player.getUniqueId(), from);
+        this.getUserManager().changeWorld(player.getUniqueId(), from);
     }
 
     @Getter(AccessLevel.PRIVATE)

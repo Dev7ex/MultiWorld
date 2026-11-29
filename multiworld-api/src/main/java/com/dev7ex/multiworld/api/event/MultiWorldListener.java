@@ -7,6 +7,7 @@ import com.dev7ex.multiworld.api.inventory.WorldInventoryRegistry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.module.WorldModuleManager;
 import com.dev7ex.multiworld.api.user.WorldUserFactory;
+import com.dev7ex.multiworld.api.user.WorldUserManager;
 import com.dev7ex.multiworld.api.user.WorldUserRegistry;
 import com.dev7ex.multiworld.api.user.inventory.WorldUserInventoryFactory;
 import com.dev7ex.multiworld.api.user.inventory.WorldUserInventoryRegistry;
@@ -178,6 +179,11 @@ public abstract class MultiWorldListener implements Listener {
     @NotNull
     public WorldRepository getWorldRepository() {
         return this.multiWorldApi.getWorldRepository();
+    }
+
+    @NotNull
+    public WorldUserManager getUserManager() {
+        return this.multiWorldApi.getUserManager();
     }
 
 }
