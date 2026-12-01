@@ -1,6 +1,7 @@
 
 package com.dev7ex.multiworld.api.scheduler;
 
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.jetbrains.annotations.NotNull;
 
@@ -69,5 +70,17 @@ public interface WorldScheduler {
      * {@code false} otherwise
      */
     boolean isRegionized();
+
+    default boolean isGlobalThread() {
+        return this.isRegionized() ? Bukkit.isGlobalTickThread() : Bukkit.isPrimaryThread();
+    }
+
+    default void runGlobal(@NotNull final Runnable task) {
+        if (this.isGlobalThread()) {
+            task.run();
+            return;
+        }
+        this.runTask(task);
+    }
 
 }
