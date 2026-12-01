@@ -5,7 +5,6 @@ import com.dev7ex.multiworld.api.event.world.WorldDeleteEvent;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.world.*;
 import com.dev7ex.multiworld.api.world.WorldType;
-import com.dev7ex.multiworld.api.world.group.WorldGroupRegistry;
 import com.dev7ex.multiworld.api.world.result.WorldDeletionResult;
 import com.dev7ex.multiworld.api.world.result.WorldLifecycleResult;
 import net.kyori.adventure.audience.Audience;
@@ -32,14 +31,10 @@ public class DefaultWorldFactory implements WorldFactory {
 
     private final MultiWorldApi multiWorldApi;
     private final WorldRepository repository;
-    private final WorldGroupRegistry groupRegistry;
-    private final WorldRegistry registry;
 
     public DefaultWorldFactory(@NotNull final MultiWorldApi multiWorldApi) {
         this.multiWorldApi = multiWorldApi;
         this.repository = multiWorldApi.getWorldRepository();
-        this.groupRegistry = multiWorldApi.getGroupRegistry();
-        this.registry = multiWorldApi.getWorldRegistry();
     }
 
     @Override
@@ -127,7 +122,7 @@ public class DefaultWorldFactory implements WorldFactory {
             }
         }
         this.repository.delete(context);
-        this.registry.unregister(context);
+        this.multiWorldApi.getWorldRegistry().unregister(context);
 
         if (trashDirectory.exists()) {
             this.multiWorldApi.getScheduler().runTaskAsynchronously(() -> {
@@ -161,8 +156,8 @@ public class DefaultWorldFactory implements WorldFactory {
                 .setIcon(Material.GRASS_BLOCK)
                 .setCreatorName(audience.get(Identity.NAME).orElse("Unknown"))
                 .setRegistrationTimestamp(System.currentTimeMillis())
-                .setGroupId(this.groupRegistry.getDefaultGroup().getId())
-                .setGroup(this.groupRegistry.getDefaultGroup())
+                .setGroupId(this.multiWorldApi.getGroupRegistry().getDefaultGroup().getId())
+                .setGroup(this.multiWorldApi.getGroupRegistry().getDefaultGroup())
                 .setEnvironment(WorldEnvironment.ofBukkit(world.getEnvironment()))
                 .setType(WorldType.ofBukkit(world.getWorldType()))
                 .setSeed(world.getSeed())
@@ -174,7 +169,7 @@ public class DefaultWorldFactory implements WorldFactory {
 
     @NotNull
     private WorldContext register(@NotNull final WorldContext context) {
-        final Optional<WorldContext> registeredContext = this.registry.find(context.getKey());
+        final Optional<WorldContext> registeredContext = this.multiWorldApi.getWorldRegistry().find(context.getKey());
 
         if (registeredContext.isPresent()) {
             return registeredContext.get();
@@ -184,7 +179,7 @@ public class DefaultWorldFactory implements WorldFactory {
             this.repository.delete(context);
         }
         this.repository.insert(context);
-        this.registry.register(context);
+        this.multiWorldApi.getWorldRegistry().register(context);
         return context;
     }
 
