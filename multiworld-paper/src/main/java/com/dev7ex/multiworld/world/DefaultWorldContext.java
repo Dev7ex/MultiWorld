@@ -48,12 +48,14 @@ public class DefaultWorldContext implements WorldContext {
 
     @Override
     public World getWorld() {
-        return Bukkit.getWorld(this.name);
+        final World world = (this.key != null) ? Bukkit.getWorld(this.key) : null;
+
+        return (world != null) ? world : Bukkit.getWorld(this.name);
     }
 
     @Override
     public boolean isLoaded() {
-        return Bukkit.getWorld(this.name) != null;
+        return this.getWorld() != null;
     }
 
     @Override

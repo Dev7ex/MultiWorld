@@ -40,7 +40,7 @@ public class DefaultWorldResolver implements WorldResolver {
 
     @Override
     public @NotNull File resolveDirectory(@NotNull final WorldContext context) {
-        final World world = Bukkit.getWorld(context.getName());
+        final World world = context.getWorld();
 
         if (world != null) {
             return world.getWorldFolder();
