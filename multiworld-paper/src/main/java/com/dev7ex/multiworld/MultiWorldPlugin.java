@@ -202,7 +202,7 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
 
     @Override
     public void registerFactories() {
-        this.userFactory = new DefaultWorldUserFactory();
+        this.userFactory = new DefaultWorldUserFactory(this.scheduler);
         this.backupFactory = new DefaultWorldBackupFactory(this);
         this.groupFactory = new DefaultWorldGroupFactory();
         this.worldFactory = new DefaultWorldFactory(this);
