@@ -7,6 +7,7 @@ import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
+import com.dev7ex.multiworld.api.scheduler.WorldScheduler;
 import com.dev7ex.multiworld.api.world.WorldContext;
 import com.dev7ex.multiworld.api.world.WorldRegistry;
 import org.bukkit.Bukkit;
@@ -32,11 +33,13 @@ public class TeleportCommand extends PaperCommand implements ArgumentTabComplete
 
     private final WorldLocalizationRegistry localizationRegistry;
     private final WorldRegistry worldRegistry;
+    private final WorldScheduler scheduler;
 
     public TeleportCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
         this.localizationRegistry = plugin.getLocalizationRegistry();
         this.worldRegistry = plugin.getWorldRegistry();
+        this.scheduler = plugin.getScheduler();
     }
 
     @Override
@@ -89,7 +92,9 @@ public class TeleportCommand extends PaperCommand implements ArgumentTabComplete
 
         } else {
             try {
-                entities = Bukkit.selectEntities(commandSender, entityArgument);
+                entities = this.scheduler.isRegionized()
+                        ? this.selectRegionizedEntities(commandSender, entityArgument)
+                        : Bukkit.selectEntities(commandSender, entityArgument);
 
             } catch (final IllegalArgumentException exception) {
                 commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_VALIDATION_INVALID_SELECTOR)
@@ -123,7 +128,7 @@ public class TeleportCommand extends PaperCommand implements ArgumentTabComplete
 
         if ((arguments.length == 2) && (hasAdminPermission)) {
             completions = Stream.concat(completions, Stream.concat(
-                    Stream.of("@a", "@p", "@r", "@s", "@e"),
+                    this.scheduler.isRegionized() ? Stream.of("@a", "@s") : Stream.of("@a", "@p", "@r", "@s", "@e"),
                     Bukkit.getOnlinePlayers().stream().map(Player::getName)
             ));
         }
@@ -132,6 +137,16 @@ public class TeleportCommand extends PaperCommand implements ArgumentTabComplete
                 .distinct()
                 .sorted(String.CASE_INSENSITIVE_ORDER)
                 .toList();
+    }
+
+    private @NotNull List<Entity> selectRegionizedEntities(@NotNull final CommandSender commandSender, @NotNull final String selector) {
+        if (selector.equals("@a")) {
+            return List.copyOf(Bukkit.getOnlinePlayers());
+        }
+        if ((selector.equals("@s")) && (commandSender instanceof final Player player)) {
+            return List.of(player);
+        }
+        throw new IllegalArgumentException("Unsupported selector on regionized servers: " + selector);
     }
 
     private @Nullable World findWorld(@NotNull final CommandSender commandSender, @NotNull final String worldName) {
