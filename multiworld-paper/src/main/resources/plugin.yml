@@ -3,6 +3,7 @@ authors: [ Dev7ex, MGG ]
 database: false
 depend: [ MultiCommon ]
 description: ${project.description}
+folia-supported: true
 libraries:
   - commons-io:commons-io:${dependency.commons.io.version}
 load: POSTWORLD
