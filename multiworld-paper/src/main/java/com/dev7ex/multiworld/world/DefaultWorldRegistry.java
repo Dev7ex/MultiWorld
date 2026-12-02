@@ -25,7 +25,6 @@ public class DefaultWorldRegistry extends DefaultWorldModule implements WorldReg
     private static final String DEFAULT_WORLD_ID = "world";
 
     private final WorldRepository repository;
-    private final WorldManager worldManager;
     private final WorldFlagRegistry flagRegistry;
     private final WorldGroupRegistry groupRegistry;
     private final WorldFactory factory;
@@ -34,7 +33,6 @@ public class DefaultWorldRegistry extends DefaultWorldModule implements WorldReg
     public DefaultWorldRegistry(@NotNull final MultiWorldApi multiWorldApi) {
         super(multiWorldApi);
         this.repository = multiWorldApi.getWorldRepository();
-        this.worldManager = multiWorldApi.getWorldManager();
         this.flagRegistry = multiWorldApi.getFlagRegistry();
         this.groupRegistry = multiWorldApi.getGroupRegistry();
         this.factory = multiWorldApi.getWorldFactory();
@@ -95,7 +93,7 @@ public class DefaultWorldRegistry extends DefaultWorldModule implements WorldReg
         super.getMultiWorldApi().getLogger().info("Registered %d world(s).".formatted(this.worldContexts.size()));
 
         super.getMultiWorldApi().getScheduler().runTask(() -> {
-            if (this.worldManager instanceof final DefaultWorldManager defaultWorldManager) {
+            if (this.multiWorldApi.getWorldManager() instanceof final DefaultWorldManager defaultWorldManager) {
                 defaultWorldManager.cleanup();
             }
             this.loadWorlds();
