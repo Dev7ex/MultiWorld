@@ -44,7 +44,7 @@ public final class WorldEditor {
 
     @NotNull
     public WorldEditor hardcore(final boolean enabled) {
-        BukkitUtil.checkPrimaryThread();
+        BukkitUtil.checkGlobalThread();
         this.world.setHardcore(enabled);
         return this;
     }
@@ -107,49 +107,49 @@ public final class WorldEditor {
 
     @NotNull
     public WorldEditor time(@Range(from = 0, to = Long.MAX_VALUE) final long ticks) {
-        BukkitUtil.checkPrimaryThread();
+        BukkitUtil.checkGlobalThread();
         this.world.setTime(ticks);
         return this;
     }
 
     @NotNull
     public WorldEditor fullTime(final long ticks) {
-        BukkitUtil.checkPrimaryThread();
+        BukkitUtil.checkGlobalThread();
         this.world.setFullTime(ticks);
         return this;
     }
 
     @NotNull
     public WorldEditor storm(final boolean enabled) {
-        BukkitUtil.checkPrimaryThread();
+        BukkitUtil.checkGlobalThread();
         this.world.setStorm(enabled);
         return this;
     }
 
     @NotNull
     public WorldEditor thundering(final boolean enabled) {
-        BukkitUtil.checkPrimaryThread();
+        BukkitUtil.checkGlobalThread();
         this.world.setThundering(enabled);
         return this;
     }
 
     @NotNull
     public WorldEditor weatherDuration(@Range(from = 0, to = Integer.MAX_VALUE) final int ticks) {
-        BukkitUtil.checkPrimaryThread();
+        BukkitUtil.checkGlobalThread();
         this.world.setWeatherDuration(ticks);
         return this;
     }
 
     @NotNull
     public WorldEditor clearWeatherDuration(@Range(from = 0, to = Integer.MAX_VALUE) final int ticks) {
-        BukkitUtil.checkPrimaryThread();
+        BukkitUtil.checkGlobalThread();
         this.world.setClearWeatherDuration(ticks);
         return this;
     }
 
     @NotNull
     public WorldEditor thunderDuration(@Range(from = 0, to = Integer.MAX_VALUE) final int ticks) {
-        BukkitUtil.checkPrimaryThread();
+        BukkitUtil.checkGlobalThread();
         this.world.setThunderDuration(ticks);
         return this;
     }
@@ -210,7 +210,7 @@ public final class WorldEditor {
 
     @NotNull
     public <T> WorldEditor gameRule(@NotNull final GameRule<T> rule, @NotNull final T value) {
-        BukkitUtil.checkPrimaryThread();
+        BukkitUtil.checkGlobalThread();
         this.world.setGameRule(Objects.requireNonNull(rule), Objects.requireNonNull(value));
         return this;
     }

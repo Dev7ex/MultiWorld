@@ -5,6 +5,8 @@ import org.jetbrains.annotations.NotNull;
 
 public final class BukkitUtil {
 
+    private static final boolean REGIONIZED = BukkitUtil.isClassPresent("io.papermc.paper.threadedregions.RegionizedServer");
+
     private BukkitUtil() {
         throw new UnsupportedOperationException("Utility class");
     }
@@ -13,6 +15,16 @@ public final class BukkitUtil {
         if (!Bukkit.isPrimaryThread()) {
             throw new IllegalStateException(
                     "This operation must run on the primary server thread"
+            );
+        }
+    }
+
+    public static void checkGlobalThread() {
+        final boolean global = BukkitUtil.REGIONIZED ? Bukkit.isGlobalTickThread() : Bukkit.isPrimaryThread();
+
+        if (!global) {
+            throw new IllegalStateException(
+                    "This operation must run on the global tick thread"
             );
         }
     }

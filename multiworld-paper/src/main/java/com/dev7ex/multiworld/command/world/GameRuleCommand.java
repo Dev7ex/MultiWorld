@@ -9,12 +9,16 @@ import com.dev7ex.multicommon.api.util.Numbers;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
+import com.dev7ex.multiworld.api.scheduler.WorldScheduler;
 import com.dev7ex.multiworld.api.world.WorldContext;
 import com.dev7ex.multiworld.api.world.WorldRegistry;
+import net.kyori.adventure.text.Component;
 import org.bukkit.GameRule;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.List;
@@ -34,11 +38,13 @@ public class GameRuleCommand extends PaperCommand implements ArgumentTabComplete
 
     private final WorldLocalizationRegistry localizationRegistry;
     private final WorldRegistry worldRegistry;
+    private final WorldScheduler scheduler;
 
     public GameRuleCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
         this.localizationRegistry = plugin.getLocalizationRegistry();
         this.worldRegistry = plugin.getWorldRegistry();
+        this.scheduler = plugin.getScheduler();
     }
 
     /**
@@ -83,16 +89,33 @@ public class GameRuleCommand extends PaperCommand implements ArgumentTabComplete
             return;
         }
 
-        if (!this.setGameRule(world, gameRule, value)) {
+        final Object parsedValue = this.parseValue(gameRule, value);
+
+        if (parsedValue == null) {
             commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_GAMERULE_INVALID_VALUE)
                     .replaceText(builder -> builder.matchLiteral("%gamerule%").replacement(gameRule.getName()))
                     .replaceText(builder -> builder.matchLiteral("%value%").replacement(value)));
             return;
         }
 
-        commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GAMERULE_SUCCESSFULLY_SET)
+        final Component successMessage = this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GAMERULE_SUCCESSFULLY_SET)
                 .replaceText(builder -> builder.matchLiteral("%gamerule%").replacement(gameRule.getName()))
-                .replaceText(builder -> builder.matchLiteral("%value%").replacement(value)));
+                .replaceText(builder -> builder.matchLiteral("%value%").replacement(value));
+        final Component invalidValueMessage = this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_GAMERULE_INVALID_VALUE)
+                .replaceText(builder -> builder.matchLiteral("%gamerule%").replacement(gameRule.getName()))
+                .replaceText(builder -> builder.matchLiteral("%value%").replacement(value));
+        final Component notLoadedMessage = this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_LOADED)
+                .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(worldName));
+
+        this.scheduler.runGlobal(() -> {
+            final World currentWorld = worldContext.isLoaded() ? worldContext.getWorld() : null;
+
+            if (currentWorld == null) {
+                this.reply(commandSender, notLoadedMessage);
+                return;
+            }
+            this.reply(commandSender, this.setGameRule(currentWorld, gameRule, parsedValue) ? successMessage : invalidValueMessage);
+        });
     }
 
     /**
@@ -137,31 +160,28 @@ public class GameRuleCommand extends PaperCommand implements ArgumentTabComplete
                 : worldName;
     }
 
-    /**
-     * Converts and applies the specified value according to the
-     * type of the given game rule.
-     *
-     * @param world    the world to modify
-     * @param gameRule the game rule to modify
-     * @param value    the value to convert and apply
-     * @param <T>      the game rule value type
-     * @return whether the game rule was successfully modified
-     */
-    private <T> boolean setGameRule(@NotNull final World world, @NotNull final GameRule<T> gameRule, @NotNull final String value) {
-        final Class<T> type = gameRule.getType();
-        final Object parsedValue;
+    private @Nullable Object parseValue(@NotNull final GameRule<?> gameRule, @NotNull final String value) {
+        final Class<?> type = gameRule.getType();
 
         if (type == Integer.class && Numbers.isInteger(value)) {
-            parsedValue = Integer.parseInt(value);
-
-        } else if (type == Boolean.class && Booleans.isBoolean(value)) {
-            parsedValue = Boolean.parseBoolean(value);
-
-        } else {
-            return false;
+            return Integer.parseInt(value);
         }
+        if (type == Boolean.class && Booleans.isBoolean(value)) {
+            return Boolean.parseBoolean(value);
+        }
+        return null;
+    }
 
-        return world.setGameRule(gameRule, type.cast(parsedValue));
+    private <T> boolean setGameRule(@NotNull final World world, @NotNull final GameRule<T> gameRule, @NotNull final Object parsedValue) {
+        return world.setGameRule(gameRule, gameRule.getType().cast(parsedValue));
+    }
+
+    private void reply(@NotNull final CommandSender commandSender, @NotNull final Component message) {
+        if (commandSender instanceof Player player && !this.scheduler.isGlobalThread()) {
+            this.scheduler.runOnEntity(player, () -> player.sendMessage(message));
+            return;
+        }
+        commandSender.sendMessage(message);
     }
 
     /**
