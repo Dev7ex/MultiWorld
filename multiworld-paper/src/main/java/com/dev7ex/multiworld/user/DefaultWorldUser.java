@@ -1,5 +1,6 @@
 package com.dev7ex.multiworld.user;
 
+import com.dev7ex.multiworld.api.scheduler.WorldScheduler;
 import com.dev7ex.multiworld.api.user.WorldUser;
 import com.dev7ex.multiworld.api.user.WorldUserLocation;
 import com.dev7ex.multiworld.api.user.WorldUserSkin;
@@ -31,15 +32,18 @@ public class DefaultWorldUser implements WorldUser {
 
     private final UUID uniqueId;
     private final String name;
+    @Getter(AccessLevel.NONE)
+    private final WorldScheduler scheduler;
     private volatile long firstLogin;
     private volatile long lastLogin;
     private volatile WorldUserSkin skin;
     @Getter(AccessLevel.NONE)
     private final Map<NamespacedKey, WorldUserLocation> lastLocations = new ConcurrentHashMap<>();
 
-    public DefaultWorldUser(@NotNull final UUID uniqueId, @NotNull final String name) {
+    public DefaultWorldUser(@NotNull final UUID uniqueId, @NotNull final String name, @NotNull final WorldScheduler scheduler) {
         this.uniqueId = uniqueId;
         this.name = name;
+        this.scheduler = scheduler;
     }
 
     @Override
@@ -86,8 +90,24 @@ public class DefaultWorldUser implements WorldUser {
 
     @Override
     public void openInventory(@NotNull final InventoryHolder holder) {
-        this.getEntity().getOpenInventory().close();
-        this.getEntity().openInventory(holder.getInventory());
+        final Player player = this.getEntity();
+
+        if (player == null) {
+            return;
+        }
+
+        final boolean ownedByCurrentThread = this.scheduler.isRegionized() ? Bukkit.isOwnedByCurrentRegion(player) : Bukkit.isPrimaryThread();
+
+        if (ownedByCurrentThread) {
+            this.open(player, holder);
+            return;
+        }
+        this.scheduler.runOnEntity(player, () -> this.open(player, holder));
+    }
+
+    private void open(@NotNull final Player player, @NotNull final InventoryHolder holder) {
+        player.getOpenInventory().close();
+        player.openInventory(holder.getInventory());
     }
 
     @Override
