@@ -92,6 +92,8 @@ public class DefaultWorldRegistry extends DefaultWorldModule implements WorldReg
         // Log the number of registered worlds.
         super.getMultiWorldApi().getLogger().info("Registered %d world(s).".formatted(this.worldContexts.size()));
 
+        new DefaultWorldDimensionPack(super.getMultiWorldApi()).synchronize();
+
         super.getMultiWorldApi().getScheduler().runTask(() -> {
             if (this.multiWorldApi.getWorldManager() instanceof final DefaultWorldManager defaultWorldManager) {
                 defaultWorldManager.cleanup();

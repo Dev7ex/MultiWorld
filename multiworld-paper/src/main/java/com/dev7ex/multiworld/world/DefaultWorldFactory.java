@@ -123,6 +123,7 @@ public class DefaultWorldFactory implements WorldFactory {
         }
         this.repository.delete(context);
         this.multiWorldApi.getWorldRegistry().unregister(context);
+        this.multiWorldApi.getScheduler().runTaskAsynchronously(() -> new DefaultWorldDimensionPack(this.multiWorldApi).synchronize());
 
         if (trashDirectory.exists()) {
             this.multiWorldApi.getScheduler().runTaskAsynchronously(() -> {
