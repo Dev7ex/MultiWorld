@@ -12,7 +12,8 @@
           "usage": "%prefix% §cUsage: /world backup create <World>",
           "starting": "%prefix% §7Backup für die World §a%world_name% §7is being prepared",
           "cancelled": "%prefix% §7Creating des Backups für §a%world_name% §7wurde §cabgebrochen §8[§cREASON§8]",
-          "finishing": "%prefix% §7Backup für die World §a%world_name% §7was successfully created"
+          "finishing": "%prefix% §7Backup für die World §a%world_name% §7was successfully created",
+          "failed": "%prefix% §cThe backup for the world §6%world_name% §ccould not be created. See the console for details"
         },
         "delete": {
           "usage": "%prefix% §cUsage: /world backup delete <World> <Backup>",
