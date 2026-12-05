@@ -70,6 +70,13 @@ public class DefaultWorldBackupManager implements WorldBackupManager {
             future.complete(null);
             return;
         }
+
+        if ((this.multiWorldApi.getScheduler().isRegionized()) && (Bukkit.getWorld(worldContext.getKey()) != null)) {
+            audience.sendMessage(this.multiWorldApi.getLocalizationRegistry().getComponent(audience, WorldLocalizationEntry.MESSAGE_WORLD_RUNTIME_UNSUPPORTED)
+                    .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(worldContext.getName())));
+            future.complete(null);
+            return;
+        }
         audience.sendMessage(this.multiWorldApi.getLocalizationRegistry().getComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_RESTORE_STARTING)
                 .replaceText(builder -> builder.match("%world_backup_name%").replacement(backup.getFormattedName(this.multiWorldApi.getLocalizationRegistry().getDateTimeFormat(audience))))
                 .replaceText(builder -> builder.match("%world_name%").replacement(worldContext.getDisplayName())));

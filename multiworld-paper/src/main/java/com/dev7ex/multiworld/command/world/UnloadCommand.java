@@ -7,6 +7,7 @@ import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
+import com.dev7ex.multiworld.api.scheduler.WorldScheduler;
 import com.dev7ex.multiworld.api.world.WorldContext;
 import com.dev7ex.multiworld.api.world.WorldManager;
 import com.dev7ex.multiworld.api.world.WorldRegistry;
@@ -29,6 +30,7 @@ public class UnloadCommand extends PaperCommand implements ArgumentTabCompleter 
     private final WorldRegistry worldRegistry;
     private final WorldBackupRegistry backupRegistry;
     private final WorldManager worldManager;
+    private final WorldScheduler scheduler;
 
     public UnloadCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
@@ -37,6 +39,7 @@ public class UnloadCommand extends PaperCommand implements ArgumentTabCompleter 
         this.worldRegistry = plugin.getWorldRegistry();
         this.backupRegistry = plugin.getBackupRegistry();
         this.worldManager = plugin.getWorldManager();
+        this.scheduler = plugin.getScheduler();
     }
 
     @Override
@@ -62,7 +65,8 @@ public class UnloadCommand extends PaperCommand implements ArgumentTabCompleter 
             switch (this.worldManager.unload(commandSender, worldContext.getKey(), true)) {
                 case SUCCESS -> this.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_WORLD_UNLOAD_FINISHING, worldContext);
                 case NOT_LOADED -> this.sendMessage(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_LOADED, worldContext);
-                case UNSUPPORTED -> this.sendMessage(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_UNLOAD_PROTECTED, worldContext);
+                case UNSUPPORTED -> this.sendMessage(commandSender, this.scheduler.isRegionized()
+                        ? WorldLocalizationEntry.MESSAGE_WORLD_RUNTIME_UNSUPPORTED : WorldLocalizationEntry.MESSAGE_WORLD_UNLOAD_PROTECTED, worldContext);
                 default -> this.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_WORLD_UNLOAD_FAILED, worldContext);
             }
 
