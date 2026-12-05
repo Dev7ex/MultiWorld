@@ -12,7 +12,8 @@
           "usage": "%prefix% §c사용법: /world backup create <월드>",
           "starting": "%prefix% §7월드 §a%world_name%§7의 백업을 준비하는 중입니다",
           "cancelled": "%prefix% §7월드 §a%world_name%§7의 백업 생성이 §c취소되었습니다 §8[§cREASON§8]",
-          "finishing": "%prefix% §7월드 §a%world_name%§7의 백업을 생성했습니다"
+          "finishing": "%prefix% §7월드 §a%world_name%§7의 백업을 생성했습니다",
+          "failed": "%prefix% §c월드 §6%world_name%§c의 백업을 생성하지 못했습니다. 자세한 내용은 콘솔을 확인하세요"
         },
         "delete": {
           "usage": "%prefix% §c사용법: /world backup delete <월드> <백업>",

@@ -12,7 +12,8 @@
           "usage": "%prefix% §cKullanım: /world backup create <Dünya>",
           "starting": "%prefix% §7Dünya §a%world_name% §7için yedek hazırlanıyor",
           "cancelled": "%prefix% §7Dünya §a%world_name% §7için yedek oluşturma §ciptal edildi §8[§cREASON§8]",
-          "finishing": "%prefix% §7Dünya §a%world_name% §7için yedek başarıyla oluşturuldu"
+          "finishing": "%prefix% §7Dünya §a%world_name% §7için yedek başarıyla oluşturuldu",
+          "failed": "%prefix% §cDünya §6%world_name% §ciçin yedek oluşturulamadı. Ayrıntılar için konsolu kontrol edin"
         },
         "delete": {
           "usage": "%prefix% §cKullanım: /world backup delete <Dünya> <Yedek>",

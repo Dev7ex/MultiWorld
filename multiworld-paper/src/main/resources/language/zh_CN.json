@@ -12,7 +12,8 @@
           "usage": "%prefix% §c用法：/world backup create <世界>",
           "starting": "%prefix% §7正在创建世界 §a%world_name% §7的备份",
           "cancelled": "%prefix% §7创建世界 §a%world_name% §7的备份的操作已§c取消 §8[§cREASON§8]",
-          "finishing": "%prefix% §7世界 §a%world_name% §7的备份已成功创建"
+          "finishing": "%prefix% §7世界 §a%world_name% §7的备份已成功创建",
+          "failed": "%prefix% §c无法创建世界 §6%world_name% §c的备份。详情请查看控制台"
         },
         "delete": {
           "usage": "%prefix% §c用法：/world backup delete <世界> <备份>",

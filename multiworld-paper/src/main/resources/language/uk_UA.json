@@ -12,7 +12,8 @@
           "usage": "%prefix% §cВикористання: /world backup create <Світ>",
           "starting": "%prefix% §7Резервна копія світу §a%world_name% §7створюється",
           "cancelled": "%prefix% §7Створення резервної копії світу §a%world_name% §7було §cскасовано §8[§cREASON§8]",
-          "finishing": "%prefix% §7Резервну копію світу §a%world_name% §7успішно створено"
+          "finishing": "%prefix% §7Резервну копію світу §a%world_name% §7успішно створено",
+          "failed": "%prefix% §cНе вдалося створити бекап світу §6%world_name%§c. Подробиці в консолі"
         },
         "delete": {
           "usage": "%prefix% §cВикористання: /world backup delete <Світ> <Копія>",
