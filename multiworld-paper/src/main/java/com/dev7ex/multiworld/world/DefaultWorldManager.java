@@ -68,8 +68,9 @@ public class DefaultWorldManager implements WorldManager {
         BukkitUtil.checkPrimaryThread();
 
         final String worldName = worldCreator.name();
+        final boolean dimensionPack = this.isDimensionPackCreate(worldCreator);
 
-        if (this.runtimeUnsupported) {
+        if ((this.runtimeUnsupported) && (!dimensionPack)) {
             this.multiWorldApi.getLogger().warning(String.format("Can't create World %s: the server doesn't support creating Worlds while running", worldName));
             this.sendMessage(audience, WorldLocalizationEntry.MESSAGE_WORLD_RUNTIME_UNSUPPORTED, worldName);
             return null;
@@ -121,6 +122,10 @@ public class DefaultWorldManager implements WorldManager {
                 this.sendMessage(audience, WorldLocalizationEntry.COMMAND_WORLD_CREATE_CANCELLED, worldName);
             }
             return null;
+        }
+
+        if (dimensionPack) {
+            return this.createInDimensionPack(audience, context, directory);
         }
         World world = null;
 
@@ -354,6 +359,53 @@ public class DefaultWorldManager implements WorldManager {
                 }
             }
         });
+    }
+
+    private boolean isDimensionPackCreate(@NotNull final WorldCreator worldCreator) {
+        if ((!this.multiWorldApi.getScheduler().isRegionized()) || (!this.multiWorldApi.getWorldResolver().isDimensionLayout())) {
+            return false;
+        }
+        return (worldCreator instanceof final WorldBuilder worldBuilder) && (!DefaultWorldManager.isKnownGenerator(worldBuilder.getGeneratorName()));
+    }
+
+    @Nullable
+    private WorldContext createInDimensionPack(@NotNull final Audience audience, @NotNull final WorldContext context, @NotNull final File directory) {
+        final String worldName = context.getName();
+        boolean inserted = false;
+
+        try {
+            Files.createDirectories(directory.toPath());
+
+            final List<World> worlds = Bukkit.getWorlds();
+
+            if (!worlds.isEmpty()) {
+                context.setSeed(worlds.get(0).getSeed());
+            }
+            context.setDirectory(new WorldDirectory(directory));
+            this.multiWorldApi.getWorldRepository().insert(context);
+            inserted = true;
+            this.multiWorldApi.getWorldRegistry().register(context);
+
+        } catch (final IOException | RuntimeException exception) {
+            this.multiWorldApi.getLogger().log(Level.SEVERE, String.format("Can't register World %s", worldName), exception);
+            this.sendMessage(audience, WorldLocalizationEntry.COMMAND_WORLD_CREATE_FAILED, worldName);
+
+            try {
+                this.multiWorldApi.getWorldRegistry().unregister(context);
+
+                if (inserted) {
+                    this.multiWorldApi.getWorldRepository().delete(context);
+                }
+                Files.deleteIfExists(directory.toPath());
+
+            } catch (final IOException | RuntimeException rollbackException) {
+                this.multiWorldApi.getLogger().log(Level.SEVERE, String.format("Can't remove the registration of World %s", worldName), rollbackException);
+            }
+            return null;
+        }
+        this.multiWorldApi.getScheduler().runTaskAsynchronously(() -> new DefaultWorldDimensionPack(this.multiWorldApi).synchronize());
+        this.sendMessage(audience, WorldLocalizationEntry.MESSAGE_WORLD_RESTART_REQUIRED, worldName);
+        return context;
     }
 
     private boolean isRuntimeUnsupported(@Nullable final World createdWorld, @NotNull final Throwable exception) {

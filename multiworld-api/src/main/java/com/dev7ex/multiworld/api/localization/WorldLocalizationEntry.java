@@ -244,6 +244,7 @@ public enum WorldLocalizationEntry {
 
     MESSAGE_WORLD_UNLOAD_PROTECTED("message.world.unload-protected"),
     MESSAGE_WORLD_RUNTIME_UNSUPPORTED("message.world.runtime-unsupported"),
+    MESSAGE_WORLD_RESTART_REQUIRED("message.world.restart-required"),
     MESSAGE_WORLD_NAME_INVALID("message.world.name-invalid"),
     MESSAGE_WORLD_DIRECTORY_EXISTS("message.world.directory-exists"),
 
