@@ -12,7 +12,8 @@
           "usage": "%prefix% §cИспользование: /world backup create <Мир>",
           "starting": "%prefix% §7Бэкап мира §a%world_name% §7готовится",
           "cancelled": "%prefix% §7Создание бэкапа мира §a%world_name% §7было §cотменено §8[§cREASON§8]",
-          "finishing": "%prefix% §7Бэкап мира §a%world_name% §7успешно создан"
+          "finishing": "%prefix% §7Бэкап мира §a%world_name% §7успешно создан",
+          "failed": "%prefix% §cНе удалось создать бэкап мира §6%world_name%§c. Подробности в консоли"
         },
         "delete": {
           "usage": "%prefix% §cИспользование: /world backup delete <Мир> <Бэкап>",

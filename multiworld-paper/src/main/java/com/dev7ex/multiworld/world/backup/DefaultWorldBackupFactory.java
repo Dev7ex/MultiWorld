@@ -118,9 +118,9 @@ public class DefaultWorldBackupFactory implements WorldBackupFactory {
                 final World world = context.getWorld();
                 if (world != null) {
                     worldId.set(world.getUID());
-                    this.pauseAutoSave(world);
 
                     try {
+                        this.pauseAutoSave(world);
                         pendingWrites.set(this.saveWorld(world));
 
                     } catch (final RuntimeException | Error exception) {
@@ -159,16 +159,27 @@ public class DefaultWorldBackupFactory implements WorldBackupFactory {
                             .replaceText(builder -> builder.match("%world_name%").replacement(context.getName())));
 
                     return backup;
-                } catch (final Exception e) {
-                    this.multiWorldApi.getLogger().log(Level.SEVERE, String.format("Can't create Backup for World %s", context.getName()), e);
-                    audience.sendMessage(Component.text("§cFehler beim Erstellen des Backups: " + e.getMessage()));
-                    throw new CompletionException(e);
+                } catch (final Exception exception) {
+                    throw new CompletionException(exception);
                 }
             }, this.executor).whenComplete((backup, throwable) -> {
                 pendingWrites.set(null);
                 this.finishBackup(context, worldId.get());
             });
+        }).whenComplete((backup, throwable) -> {
+            if (throwable != null) {
+                this.failBackup(audience, context, throwable);
+            }
         });
+    }
+
+    private void failBackup(@NotNull final Audience audience, @NotNull final WorldContext context, @NotNull final Throwable throwable) {
+        final Throwable cause = ((throwable instanceof CompletionException) && (throwable.getCause() != null)) ? throwable.getCause() : throwable;
+
+        this.multiWorldApi.getLogger().log(Level.SEVERE, String.format("Can't create Backup for World %s", context.getName()), cause);
+        audience.sendMessage(this.multiWorldApi.getLocalizationRegistry()
+                .getComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_CREATE_FAILED)
+                .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(context.getName())));
     }
 
     public void resumeAutoSaves() {
@@ -222,7 +233,16 @@ public class DefaultWorldBackupFactory implements WorldBackupFactory {
         final BooleanSupplier pendingWrites = this.findPendingWrites(world);
 
         if (pendingWrites != null) {
-            world.save();
+            try {
+                world.save();
+
+            } catch (final RuntimeException exception) {
+                if (!this.multiWorldApi.getScheduler().isRegionized()) {
+                    throw exception;
+                }
+                world.setAutoSave(false);
+                this.multiWorldApi.getLogger().log(Level.WARNING, String.format("Can't flush World %s from the global region, backing up the region files on disk", world.getName()), exception);
+            }
             return pendingWrites;
         }
 
