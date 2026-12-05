@@ -1,0 +1,971 @@
+{
+  "command": {
+    "world": {
+      "backup": {
+        "clear": {
+          "usage": "%prefix% §c사용법: /world backup clear <월드>",
+          "starting": "%prefix% §7월드 §a%world_name%§7의 모든 백업을 삭제하는 중입니다",
+          "cancelled": "%prefix% §7월드 §a%world_name%§7의 백업 삭제가 §c취소되었습니다 §8[§cREASON§8]",
+          "finishing": "%prefix% §7월드 §a%world_name%§7의 모든 백업을 삭제했습니다"
+        },
+        "create": {
+          "usage": "%prefix% §c사용법: /world backup create <월드>",
+          "starting": "%prefix% §7월드 §a%world_name%§7의 백업을 준비하는 중입니다",
+          "cancelled": "%prefix% §7월드 §a%world_name%§7의 백업 생성이 §c취소되었습니다 §8[§cREASON§8]",
+          "finishing": "%prefix% §7월드 §a%world_name%§7의 백업을 생성했습니다"
+        },
+        "delete": {
+          "usage": "%prefix% §c사용법: /world backup delete <월드> <백업>",
+          "starting": "%prefix% §7월드 §a%world_name%§7의 백업 §a%world_backup_name%§7을(를) 삭제하는 중입니다",
+          "cancelled": "%prefix% §7백업 §a%world_backup_name%§7 삭제가 §c취소되었습니다 §8[§cREASON§8]",
+          "finishing": "%prefix% §7월드 §a%world_name%§7의 백업 §a%world_backup_name%§7을(를) 삭제했습니다"
+        },
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world backup §bclear §7<월드>",
+              "hover": "§7해당 월드의 모든 백업을 삭제합니다 \n \n§9예시: §7/world backup clear world \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup clear "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §bcreate §7<월드>",
+              "hover": "§7지정한 월드의 백업을 생성합니다. \n \n§9예시: §7/world backup create world \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup create "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §bdelete §7<월드> <백업>",
+              "hover": "§7선택한 백업을 영구적으로 삭제합니다 \n \n§9예시: \n§7/world backup delete world <시간> \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup delete "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §bhelp §7<페이지>",
+              "hover": "§7도움말 페이지를 표시합니다. \n \n§9예시: §7/world backup help 1 \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup help "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §blist §7<월드>",
+              "hover": "§7월드의 모든 백업을 표시합니다. \n \n§9예시: §7/world backup list world \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup list "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §brestore §7<월드> <백업>",
+              "hover": "§7백업을 복원합니다. \n \n§9예시: §7/world backup restore world backup_01 \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup restore "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§b팁: §7자동 완성은 §eTab §7키를 사용하세요!"
+            },
+            {
+              "text": "§b팁: §7탐색에는 §e화살표 키§7를 사용하세요"
+            },
+            {
+              "text": ""
+            }
+          ]
+        },
+        "list": {
+          "usage": "%prefix% §c사용법: /world backup list <월드>",
+          "message": "%prefix% §7백업: %world_backup_names%"
+        },
+        "restore": {
+          "usage": "%prefix% §c사용법: /world backup restore <월드> <백업>",
+          "starting": "%prefix% §7월드 §a%world_name%§7에 백업 §a%world_backup_name%§7을(를) 복원하는 중입니다...",
+          "cancelled": "%prefix% §7백업 §a%world_backup_name%§7 복원이 §c취소되었습니다 §8[§cREASON§8]",
+          "finishing": "%prefix% §7월드 §a%world_name%§7에 백업 §a%world_backup_name%§7을(를) 복원했습니다",
+          "failed": "%prefix% §c월드 §6%world_name%§c에 백업 §6%world_backup_name%§c을(를) 복원하지 못했습니다. 자세한 내용은 콘솔을 확인하세요"
+        }
+      },
+      "blacklist": {
+        "add": {
+          "usage": "%prefix% §c사용법: /world blacklist <월드> add <플레이어>",
+          "already-added": "%prefix% §7플레이어 §a%user_name%§7은(는) 이미 블랙리스트에 있습니다",
+          "cancelled": "%prefix% §7플레이어 §a%user_name%§7을(를) 추가하지 §c않았습니다§7. 작업이 취소되었습니다 §8[§cREASON§8]",
+          "successfully-added": "%prefix% §7플레이어 §a%user_name%§7을(를) 월드 §a%world_name%§7의 블랙리스트에 추가했습니다"
+        },
+        "disable": {
+          "usage": "%prefix% §c사용법: /world blacklist <월드> disable",
+          "already-disabled": "%prefix% §7월드 §a%world_name%§7의 블랙리스트는 이미 비활성화되어 있습니다",
+          "cancelled": "%prefix% §7월드 §a%world_name%§7의 블랙리스트 비활성화가 취소되었습니다 §8[§cREASON§8]",
+          "successfully-disabled": "%prefix% §7월드 §a%world_name%§7의 블랙리스트를 비활성화했습니다"
+        },
+        "enable": {
+          "usage": "%prefix% §c사용법: /world blacklist <월드> enable",
+          "already-enabled": "%prefix% §7월드 §a%world_name%§7의 블랙리스트는 이미 활성화되어 있습니다",
+          "cancelled": "%prefix% §7월드 §a%world_name%§7의 블랙리스트 활성화가 취소되었습니다 §8[§cREASON§8]",
+          "successfully-enabled": "%prefix% §7월드 §a%world_name%§7의 블랙리스트를 활성화했습니다"
+        },
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world blacklist §badd §7<월드> <플레이어>",
+              "hover": "§7플레이어를 블랙리스트에 추가합니다. \n \n§9예시: §7/world blacklist add world Dev7ex \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist add "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §bdisable §7<월드>",
+              "hover": "§7지정한 월드의 블랙리스트를 비활성화합니다. \n \n§9예시: §7/world blacklist disable world \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist disable "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §benable §7<월드>",
+              "hover": "§7지정한 월드의 블랙리스트를 활성화합니다. \n \n§9예시: §7/world blacklist enable world\n\n§a§n§o클릭하여 명령어를 채팅창에 입력",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist enable "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §bhelp",
+              "hover": "§7이 도움말 페이지를 표시합니다. \n \n§9예시: §7/world blacklist help 1 \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist help"
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §blist §7<월드>",
+              "hover": "§7이 월드의 블랙리스트에 있는 모든 항목을 표시합니다. \n \n§9예시: §7/world blacklist list world \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist list "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §bremove §7<월드> <플레이어>",
+              "hover": "§7플레이어를 블랙리스트에서 제거합니다. \n \n§9예시: §7/world blacklist remove world Dev7ex \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist remove "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§b팁: §7자동 완성은 §eTab §7키를 사용하세요!"
+            },
+            {
+              "text": "§b팁: §7탐색에는 §e화살표 키§7를 사용하세요"
+            },
+            {
+              "text": ""
+            }
+          ]
+        },
+        "list": {
+          "usage": "%prefix% §c사용법: /world blacklist <월드> list",
+          "message": "%prefix% §7플레이어: %user_names%"
+        },
+        "remove": {
+          "usage": "%prefix% §c사용법: /world blacklist <월드> remove <플레이어>",
+          "already-removed": "%prefix% §7플레이어 §a%user_name%§7은(는) 블랙리스트에 없습니다",
+          "cancelled": "%prefix% §7플레이어 §a%user_name%§7을(를) 제거하지 §c않았습니다§7. 작업이 취소되었습니다 §8[§cREASON§8]",
+          "successfully-removed": "%prefix% §7플레이어 §a%user_name%§7을(를) 월드 §a%world_name%§7의 블랙리스트에서 제거했습니다"
+        }
+      },
+      "clone": {
+        "usage": "%prefix% §c사용법: /world clone <월드> <이름>",
+        "starting": "%prefix% §7월드 §a%world_name%§7 복제를 시작합니다...",
+        "cancelled": "%prefix% §7월드 §a%world_name%§7 복제가 취소되었습니다",
+        "finishing": "%prefix% §7월드 §a%world_name%§7을(를) 복제했습니다. 새 월드: §a%clone_world_name%"
+      },
+      "config": {
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world config §bhelp §7<페이지>",
+              "hover": "§7도움말 페이지를 표시합니다. \n \n§9예시: §7/world config help 1 \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world config help "
+              }
+            },
+            {
+              "text": "§7» §7/world config §breload",
+              "hover": "§7MultiWorld 플러그인의 config.json을 다시 불러옵니다 \n \n§9정보: §c서버 재시작을 권장합니다 \n \n§a§n§o클릭하여 명령어 실행",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world config reload"
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§b팁: §7자동 완성은 §eTab §7키를 사용하세요!"
+            },
+            {
+              "text": "§b팁: §7탐색에는 §e화살표 키§7를 사용하세요"
+            },
+            {
+              "text": ""
+            }
+          ]
+        },
+        "reload": {
+          "usage": "%prefix% §c사용법: /world config reload",
+          "starting": "%prefix% §7§a설정 파일§7을 다시 불러오는 중입니다...",
+          "finishing": "%prefix% §7§a설정 파일§7을 다시 불러왔습니다"
+        }
+      },
+      "confirm": {
+        "usage": "%prefix% §c사용법: /world confirm",
+        "request-starting": "%prefix% §7확인이 필요합니다. %seconds%초 이내에 §a/world confirm §7명령어로 확인해 주세요.",
+        "request-cancelled": "%prefix% §c확인 요청이 취소되었습니다",
+        "request-expired": "%prefix% §c확인 시간이 만료되었습니다. 다시 시도해 주세요",
+        "successfully-confirmed": "%prefix% §a확인되었습니다. 작업이 실행되었습니다"
+      },
+      "create": {
+        "usage": "%prefix% §c사용법: /world create <이름> <환경> <-g, -s, -t> <생성기 | 시드 | 유형>",
+        "starting": "%prefix% §7월드 §a%world_name%§7을(를) 생성하는 중입니다...",
+        "cancelled": "%prefix% §7월드 §a%world_name%§7 생성이 §c취소되었습니다",
+        "finishing": "%prefix% §7월드 §a%world_name%§7을(를) 생성했습니다",
+        "failed": "%prefix% §7월드 §a%world_name%§7을(를) §c생성§7하지 못했습니다"
+      },
+      "debug": {
+        "usage": "%prefix% §c사용법: /world debug",
+        "enabled": "%prefix% §7디버그 모드가 §a활성화되었습니다",
+        "disabled": "%prefix% §7디버그 모드가 §c비활성화되었습니다"
+      },
+      "delete": {
+        "usage": "%prefix% §c사용법: /world delete <월드>",
+        "starting": "%prefix% §7월드 §a%world_name%§7을(를) 삭제하는 중입니다...",
+        "cancelled": "%prefix% §7월드 §a%world_name%§7 삭제가 §c취소되었습니다",
+        "finishing": "%prefix% §7월드 §a%world_name%§7을(를) 삭제했습니다!",
+        "failed": "%prefix% §c월드 §6%world_name%§c을(를) 삭제하지 못했습니다. 자세한 내용은 콘솔을 확인하세요"
+      },
+      "flag": {
+        "usage": "%prefix% §c사용법: /world flag <월드> <플래그> <값>"
+      },
+      "gamerule": {
+        "usage": "%prefix% §c사용법: /world gamerule <월드> <게임규칙> <값>",
+        "successfully-set": "%prefix% §7게임 규칙 §a%gamerule%§7을(를) §a%value%§7(으)로 설정했습니다."
+      },
+      "generator": {
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world generator §bhelp §7<페이지>",
+              "hover": "§7도움말 페이지를 표시합니다. \n \n§9예시: §7/world generator help 1 \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world config help "
+              }
+            },
+            {
+              "text": "§7» §7/world generator §binfo §7<생성기>",
+              "hover": "§7월드 생성기에 대한 정보를 표시합니다\n \n§9예시: §7/world generator info TerraformGenerator \n \n§a§n§o클릭하여 명령어 실행",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world generator info "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§b팁: §7자동 완성은 §eTab §7키를 사용하세요!"
+            },
+            {
+              "text": "§b팁: §7탐색에는 §e화살표 키§7를 사용하세요"
+            },
+            {
+              "text": ""
+            }
+          ]
+        }
+      },
+      "group": {
+        "create": {
+          "usage": "%prefix% §c사용법: /world group create <이름> <ID>",
+          "successfully-created": "%prefix% §7그룹 §a%colored_group_display_name%§7을(를) ID §a%group_id%§7(으)로 생성했습니다"
+        },
+        "delete": {
+          "usage": "%prefix% §c사용법: /world group delete <그룹>"
+        },
+        "edit": {
+          "usage": "%prefix% §c사용법: /world group edit <그룹> <속성> <값>"
+        },
+        "gui": {
+          "usage": "%prefix% §c사용법: /world group gui"
+        },
+        "info": {
+          "usage": "%prefix% §c사용법: /world group info <그룹>"
+        },
+        "list": {
+          "usage": "%prefix% §c사용법: /world group list",
+          "message": "%prefix% §7그룹: %world_group_names%"
+        },
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world group §bcreate §7<이름> <ID>",
+              "hover": "§7새 월드 그룹을 생성합니다 \n \n§9예시: §7/world group create farming 5 \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group create "
+              }
+            },
+            {
+              "text": "§7» §7/world group §bdelete §7<그룹>",
+              "hover": "§7기존 월드 그룹을 삭제합니다 \n \n§9예시: §7/world group delete farming \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group delete "
+              }
+            },
+            {
+              "text": "§7» §7/world group §bedit §7<그룹> <속성> <값>",
+              "hover": "",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group edit "
+              }
+            },
+            {
+              "text": "§7» §7/world group §bhelp §7<페이지>",
+              "hover": "",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group help "
+              }
+            },
+            {
+              "text": "§7» §7/world group §blist",
+              "hover": "",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group list "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§b팁: §7자동 완성은 §eTab §7키를 사용하세요!"
+            },
+            {
+              "text": "§b팁: §7탐색에는 §e화살표 키§7를 사용하세요"
+            },
+            {
+              "text": ""
+            }
+          ]
+        }
+      },
+      "gui": {
+        "usage": "%prefix% §c사용법: /world gui"
+      },
+      "help": {
+        "usage": "%prefix% §c사용법: /world help <페이지>",
+        "1": [
+          {
+            "text": "§7» §7/world §bbackup §7<명령어>",
+            "hover": "§7월드 백업을 관리할 수 있습니다 \n \n§9정보: §7자세한 내용은 도움말 페이지를 확인하세요 \n \n§a§n§o클릭하여 도움말 페이지 열기",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world backup help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bblacklist §7<명령어>",
+            "hover": "§7월드의 블랙리스트를 관리할 수 있습니다 \n \n§9정보: §7자세한 내용은 도움말 페이지를 확인하세요 \n \n§a§n§o클릭하여 도움말 페이지 열기",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world blacklist help 1"
+            }
+          },
+          {
+            "text": "§7» §7/world §bclone §7<월드> <이름>",
+            "hover": "§7월드를 복제할 수 있습니다 \n \n§9예시: §7/world clone world cloned_world \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world clone "
+            }
+          },
+          {
+            "text": "§7» §7/world §bconfig §7<명령어>",
+            "hover": "§7기본 설정을 관리할 수 있습니다 \n \n§9정보: §7자세한 내용은 도움말 페이지를 확인하세요 \n \n§a§n§o클릭하여 도움말 페이지 열기",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world config help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bconfirm",
+            "hover": "§7대기 중인 작업을 확인합니다 \n \n§9예시: §7/world confirm \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world confirm "
+            }
+          },
+          {
+            "text": "§7» §7/world §bcreate §7<이름> <환경> <옵션>",
+            "hover": "§7사용자 지정 설정으로 새 월드를 생성합니다 \n \n§9예시: \n§7/world create Terraform NORMAL -g §eTerraformGenerator \n§7/world create Canyon NORMAL -s §e81781890028 \n§7/world create LargeBiomes NORMAL -t §eLARGE_BIOMES \n \n§9매개변수: \n§8» §7<이름> §8- §7새 월드의 이름 \n§8» §7<환경> §8- §7월드 환경: \n     §8» §aNORMAL §7(오버월드) \n     §8» §cNETHER §7(네더) \n     §8» §5THE_END §7(디 엔드) \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world create "
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§b팁: §7자동 완성은 §eTab §7키를 사용하세요!"
+          },
+          {
+            "text": "§b팁: §7탐색에는 §e화살표 키§7를 사용하세요"
+          },
+          {
+            "text": ""
+          }
+        ],
+        "2": [
+          {
+            "text": "§7» §7/world §bdebug",
+            "hover": "§7디버그 모드를 활성화합니다 (문제 추적 또는 개발용) \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world debug "
+            }
+          },
+          {
+            "text": "§7» §7/world §bdelete §7<월드>",
+            "hover": "§7월드를 삭제할 수 있습니다 \n \n§9예시: §7/world delete world \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world delete "
+            }
+          },
+          {
+            "text": "§7» §7/world §bflag §7<월드> <속성> <값>",
+            "hover": "§7월드의 개별 플래그를 변경할 수 있습니다 \n \n§9예시: §7/world flag world SPAWN_ANIMALS false \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world flag "
+            }
+          },
+          {
+            "text": "§7» §7/world §bgamerule §7<월드> <게임규칙> <값>",
+            "hover": "§7월드의 개별 게임 규칙을 변경할 수 있습니다 \n \n§9예시: §7/world gamerule world doFireTick false \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world gamerule "
+            }
+          },
+          {
+            "text": "§7» §7/world §bgroup §7<Create, Delete, Edit, Gui, Help, Info, List>",
+            "hover": "§7월드 그룹을 관리합니다 \n \n§9예시: §7/world group help 1 \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world group help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bhelp §7<페이지>",
+            "hover": "§7도움말 페이지를 표시합니다. \n \n§9예시: §7/world help 1 \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bimport §7<월드> <환경> <-g, -t> <생성기 | 유형>",
+            "hover": "§7등록되지 않은 월드를 MultiWorld 시스템에 추가할 수 있습니다 \n \n§9예시: §7/world import Lobby NORMAL -g VoidWorldGenerator \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world import "
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§b팁: §7자동 완성은 §eTab §7키를 사용하세요!"
+          },
+          {
+            "text": "§b팁: §7탐색에는 §e화살표 키§7를 사용하세요"
+          },
+          {
+            "text": ""
+          }
+        ],
+        "3": [
+          {
+            "text": "§7» §7/world §binfo §7<월드> <페이지>",
+            "hover": "§7월드에 대한 정보를 표시합니다 \n \n§9예시: §7/world info world \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world info "
+            }
+          },
+          {
+            "text": "§7» §7/world §blink §7<월드> <Nether | End> <월드>",
+            "hover": "§7기본 포털을 통해 여러 월드를 연결합니다\n \n§9예시: §7/world link world2 NETHER world_nether \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world link "
+            }
+          },
+          {
+            "text": "§7» §7/world §blist",
+            "hover": "§7모든 월드의 목록을 표시합니다 \n \n§7밑줄이 그어진 월드는 현재 위치한 월드입니다 \n \n§9예시: /world list \n \n§a§n§o클릭하여 명령어 실행",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world list "
+            }
+          },
+          {
+            "text": "§7» §7/world §bload §7<월드>",
+            "hover": "§7비활성 월드를 불러옵니다 \n \n§9예시: §7/world load world_nether \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world load "
+            }
+          },
+          {
+            "text": "§7» §7/world §bsetspawn",
+            "hover": "§7월드의 스폰 지점을 현재 위치로 설정합니다 \n \n§9예시: §7/world setspawn \n \n§a§n§o클릭하여 명령어 실행",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world setspawn"
+            }
+          },
+          {
+            "text": "§7» §7/world §bteleport §7<선택자> <월드>",
+            "hover": "§7자신 또는 다른 플레이어를 다른 월드로 텔레포트합니다 \n \n§9예시: \n§7/world teleport @a world_nether \n§7/world teleport world_nether \n§7/world teleport Dev7ex world_nether \n \n§9매개변수: \n§8» §7@a §8- §7모든 플레이어 \n§8» §7@e §8- §7모든 엔티티 \n§8» §7@p §8- §7가장 가까운 플레이어 \n§8» §7@r §8- §7무작위 플레이어 \n§8» §7@s §8- §7이 명령어를 실행하는 플레이어 \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world teleport "
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§b팁: §7자동 완성은 §eTab §7키를 사용하세요!"
+          },
+          {
+            "text": "§b팁: §7탐색에는 §e화살표 키§7를 사용하세요"
+          },
+          {
+            "text": ""
+          }
+        ],
+        "4": [
+          {
+            "text": "§7» §7/world §bunload §7<월드>",
+            "hover": "§7활성 월드를 언로드합니다 \n \n§9예시: §7/world unload Aether \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world unload "
+            }
+          },
+          {
+            "text": "§7» §7/world §bversion §7<Check | Help | Report>",
+            "hover": "§7업데이트를 확인하고 오류를 신고할 수 있습니다 \n \n§9정보: §7자세한 내용은 도움말 페이지를 확인하세요 \n \n§a§n§o클릭하여 도움말 페이지 열기",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world version help 1"
+            }
+          },
+          {
+            "text": "§7» §7/world §bwhitelist §7<월드> <Enable | Disable | Add | Remove | List> <이름>",
+            "hover": "§7월드의 화이트리스트를 관리할 수 있습니다 \n \n§9정보: §7자세한 내용은 도움말 페이지를 확인하세요 \n \n§a§n§o클릭하여 도움말 페이지 열기",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world whitelist help 1"
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§b팁: §7자동 완성은 §eTab §7키를 사용하세요!"
+          },
+          {
+            "text": "§b팁: §7탐색에는 §e화살표 키§7를 사용하세요"
+          },
+          {
+            "text": ""
+          }
+        ]
+      },
+      "import": {
+        "usage": "%prefix% §c사용법: /world import <?>"
+      },
+      "info": {
+        "usage": "%prefix% §c사용법: /world info <월드>"
+      },
+      "language": {
+        "help": {
+          "usage": "%prefix% §c사용법: /world language help <페이지>"
+        },
+        "info": {
+          "usage": "%prefix% §c사용법: /world language info <언어>",
+          "message": {
+            "1": [
+              {
+                "text": "§7제작자: %name%",
+                "hover": "번역 제작자"
+              },
+              {
+                "text": "§7웹사이트: %website%",
+                "hover": "웹사이트 열기"
+              },
+              {
+                "text": "§7연락처: %contact%",
+                "hover": "연락 방법"
+              },
+              {
+                "text": "§7참여자: %contributors%",
+                "hover": "기여해 주신 모든 분"
+              },
+              {
+                "text": "§7플러그인 버전: %version%",
+                "hover": "지원되는 플러그인 버전"
+              },
+              {
+                "text": "§7참고: %notes%",
+                "hover": "추가 정보"
+              },
+              {
+                "text": "§7마지막 업데이트: §a%last-update%",
+                "hover": "마지막 업데이트 날짜"
+              }
+            ]
+          }
+        },
+        "list": {
+          "usage": "%prefix% §c사용법: ",
+          "message": "%prefix% §7언어: %locale_names%"
+        }
+      },
+      "link": {
+        "usage": "%prefix% §c사용법: "
+      },
+      "list": {
+        "usage": "%prefix% §c사용법: §c/world list",
+        "message": "%prefix% §7월드: %world_names%",
+        "hover": "§e§l정보: §7월드를 클릭하면 해당 월드로 텔레포트합니다"
+      },
+      "load": {
+        "usage": "%prefix% §c사용법: /world load <월드>",
+        "starting": "%prefix% §7월드 §a%world_name%§7을(를) 불러오는 중입니다...",
+        "finishing": "%prefix% §7월드 §a%world_name%§7을(를) 불러왔습니다!",
+        "failed": "%prefix% §c월드 §6%world_name%§c을(를) 불러오지 못했습니다. 자세한 내용은 콘솔을 확인하세요"
+      },
+      "rename": {
+        "usage": "%prefix% §c사용법: "
+      },
+      "setspawn": {
+        "usage": "%prefix% §c사용법: /world setspawn",
+        "successfully-set": "%prefix% §7월드 §a%world_name%§7의 스폰 지점을 설정했습니다"
+      },
+      "teleport": {
+        "usage": {
+          "admin": "%prefix% §c사용법: §c/world teleport <선택자> <월드>",
+          "user": "%prefix% §c사용법: §c/world teleport <월드>"
+        },
+        "failure": {
+          "sender": {
+            "missing-permission": "%prefix% §c월드 §6%world_name%§7에 들어갈 권한이 없습니다"
+          },
+          "target": {
+            "already-there": "%prefix% §7이미 다음 월드에 있습니다: §6%world_name%"
+          }
+        },
+        "success": {
+          "sender": {
+            "self": "%prefix% §7월드 §a%world_name%§7(으)로 텔레포트했습니다.",
+            "single": "%prefix% §a%player_name%§7을(를) 월드 §a%world_name%§7(으)로 텔레포트했습니다.",
+            "multiple": "%prefix% §7월드 §a%world_name%§7(으)로 텔레포트한 플레이어 수: %amount%명."
+          },
+          "target": {
+            "single": "%prefix% §7§a%sender_name%§7이(가) 월드 §a%world_name%§7(으)로 텔레포트시켰습니다.",
+            "multiple": "%prefix% §7월드 §a%world_name%§7(으)로 텔레포트되었습니다."
+          }
+        }
+      },
+      "unload": {
+        "usage": "%prefix% §c사용법: /world unload <월드>",
+        "starting": "%prefix% §7월드 §a%world_name%§7을(를) 언로드하는 중입니다...",
+        "finishing": "%prefix% §7월드 §a%world_name%§7을(를) 언로드했습니다!",
+        "failed": "%prefix% §c월드 §6%world_name%§c을(를) 언로드하지 못했습니다. 자세한 내용은 콘솔을 확인하세요"
+      },
+      "version": {
+        "check": {
+          "usage": "%prefix% §c사용법: /version check",
+          "message": {
+            "text": "",
+            "hover": "",
+            "click": {
+              "action": "OPEN_URL",
+              "text": "https://modrinth.com/plugin/multiworld-bukkit"
+            }
+          }
+        },
+        "help": {
+          "usage": "%prefix% §c사용법: /world version help <페이지>",
+          "1": [
+            {
+              "text": "§7» §7/world version §bcheck",
+              "hover": "§7새 버전이 있는지 확인합니다 \n \n§9예시: §7/world version check \n \n§a§n§o클릭하여 명령어 실행",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world version check "
+              }
+            },
+            {
+              "text": "§7» §7/world version §bhelp §7<페이지>",
+              "hover": "§7도움말 페이지를 표시합니다. \n \n§9예시: §7/world version help 1 \n \n§a§n§o클릭하여 명령어를 채팅창에 입력",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world version help "
+              }
+            },
+            {
+              "text": "§7» §7/world version §binfo",
+              "hover": "§7설치된 플러그인 버전의 상세 정보를 표시합니다 \n \n§9예시: \n§7/world version info \n \n§a§n§o클릭하여 명령어 실행",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world version info "
+              }
+            },
+            {
+              "text": "§7» §7/world version §breport",
+              "hover": "§7오류나 문제를 신고하기 위한 보고서를 생성합니다 \n \n§9예시: §7/world backup help 1 \n \n§a§n§o클릭하여 명령어 실행",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world version report "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§b팁: §7자동 완성은 §eTab §7키를 사용하세요!"
+            },
+            {
+              "text": "§b팁: §7탐색에는 §e화살표 키§7를 사용하세요"
+            }
+          ]
+        },
+        "info": {
+          "usage": "%prefix% §c사용법: /version info",
+          "message": {
+            "1": [
+              {
+                "text": "§7개발자: §bDev7ex",
+                "hover": "§8» §bDev7ex §8- §7수석 개발자이자 §bMultiWorld 창시자 \n \n§a§n§o클릭하여 Discord 참가",
+                "click": {
+                  "action": "OPEN_URL",
+                  "text": "https://discord.dev7ex.com"
+                }
+              },
+              {
+                "text": "§7참여자: §b%authors%",
+                "hover": "§8» §bMultiWorld§7의 공동 개발자 및 도우미 \n§8» §7기여해 주셔서 감사합니다!"
+              },
+              {
+                "text": "§7플러그인 버전: §b%plugin_version%",
+                "hover": "§8» §bMultiWorld§7의 현재 버전 \n§8» §7오류 및 아이디어 제보: §e/world version report"
+              },
+              {
+                "text": "§7서버 소프트웨어: §b%server_software%",
+                "hover": "§8» §7사용 중인 서버 플랫폼 \n§8» §b예시: §ePaper, Purpur"
+              },
+              {
+                "text": "§7Minecraft 버전: §b%server_version%",
+                "hover": "§8» §7서버의 현재 §bMinecraft §7버전 \n§8» §7플러그인 호환성에 중요합니다"
+              },
+              {
+                "text": "§7Java 버전: §b%java_version%",
+                "hover": "§8» §7사용 중인 §bJava 환경 \n§8» §7권장: §eJava ${project.source.version} 이상"
+              },
+              {
+                "text": "§7운영 체제: §b%os_name% §8(§7%os_arch%§8)",
+                "hover": "§8» §7서버의 운영 체제 \n§8» §b예시: §eLinux x64, Windows ARM"
+              },
+              {
+                "text": "§7유용한 링크: §bModrinth",
+                "hover": "§8» §7Modrinth의 §b플러그인 §7페이지 \n \n §a§o클릭하여 페이지 열기",
+                "click": {
+                  "action": "OPEN_URL",
+                  "text": "https://modrinth.com/plugin/multiworld"
+                }
+              }
+            ]
+          }
+        },
+        "report": {
+          "usage": "%prefix% §c사용법: /version report"
+        }
+      },
+      "whitelist": {
+        "add": {
+          "usage": "%prefix% §c사용법: "
+        },
+        "disable": {
+          "usage": "%prefix% §c사용법: "
+        },
+        "enable": {
+          "usage": "%prefix% §c사용법: "
+        },
+        "help": {
+          "usage": "%prefix% §c사용법: "
+        },
+        "list": {
+          "usage": "%prefix% §c사용법: "
+        },
+        "remove": {
+          "usage": "%prefix% §c사용법: "
+        }
+      }
+    },
+    "worlds": {
+      "usage": "%prefix% §c사용법: /worlds"
+    }
+  },
+  "format": {
+    "date": "dd.MM.yyyy",
+    "date-time": "dd.MM.yyyy-HH:mm:ss",
+    "time": "HH:mm:ss"
+  },
+  "message": {
+    "no-permission": "§c죄송합니다. 이 명령어를 실행할 권한이 없습니다. 오류라고 생각하신다면 서버 관리자에게 문의해 주세요.",
+    "no-console-command": "%prefix% §c명령어 §6%command_name%§c은(는) 플레이어만 실행할 수 있습니다!",
+    "no-player-command": "%prefix% §c명령어 §6%command_name%§c은(는) 콘솔에서만 실행할 수 있습니다!",
+    "no-player-found": "%prefix% §c플레이어 §6%player_name%§c을(를) 찾을 수 없습니다",
+    "chunk": {
+      "unload": {
+        "starting": "%prefix% §7월드 §a%world_name%§7의 청크를 언로드하는 중입니다...",
+        "finishing": "%prefix% §7월드 §a%world_name%§7의 청크를 언로드했습니다!"
+      }
+    },
+    "layout": {
+      "header": [
+        {
+          "text": " "
+        },
+        {
+          "text": "§8§m                         §r§r %placeholder% §8§m                         §8"
+        },
+        {
+          "text": " "
+        }
+      ],
+      "footer": [
+        {
+          "text": " "
+        },
+        {
+          "text": "§8§m                         §r§r %placeholder% §8§m                         §8"
+        },
+        {
+          "text": " "
+        }
+      ]
+    },
+    "pagination": {
+      "indicator": "§7페이지: ",
+      "previous": "§7이전 페이지",
+      "next": "§7다음 페이지",
+      "goto": "§7페이지로 이동: §a%page_index%",
+      "not-found": "%prefix% §c페이지 §6%page%§c을(를) 찾을 수 없습니다",
+      "out-of-range": "%prefix% §c잘못된 페이지입니다. 사용 가능한 범위: 1 - %maximum_pages%"
+    },
+    "world": {
+      "backup": {
+        "creation-delay": "%prefix% §7월드 §a%world_name%§7의 다음 백업을 생성하려면 §a%seconds%§7초 더 기다려야 합니다",
+        "no-entries": "%prefix% §c월드 §6%world_name%§c에는 백업이 없습니다",
+        "not-exists": "%prefix% §c타임스탬프가 §6%world_backup_name%§c인 백업을 찾을 수 없습니다",
+        "in-progress": "%prefix% §c월드 §6%world_name%§c에 대해 다른 백업 작업이 이미 진행 중입니다"
+      },
+      "flag": {
+        "successfully-set": "%prefix% §7월드 §a%world_name%§7의 플래그 §a%flag_name%§7을(를) §a%value%§7(으)로 설정했습니다"
+      },
+      "gamerule": {
+        "not-exists": "%prefix% §c게임 규칙 §6%gamerule%§c은(는) 존재하지 않습니다",
+        "invalid-value": "%prefix% §c값 §6%value%§c은(는) 게임 규칙 §6%gamerule%§c에 사용할 수 없습니다"
+      },
+      "group": {
+        "already-exists": {
+          "name": "%prefix% §7이름이 §a%group_name%§7인 그룹이 이미 존재합니다",
+          "id": "%prefix% §7ID가 §a%group_id%§7인 그룹이 이미 존재합니다"
+        },
+        "delete": {
+          "protected": "%prefix% §7그룹 §a%group_colored_display_name%§7은(는) 삭제할 수 없도록 보호되어 있습니다",
+          "successfully-deleted": ""
+        },
+        "not-exists": {
+          "name": "%prefix% §c그룹을 찾을 수 없습니다. 이름: §6%group_name%",
+          "id": "%prefix% §c그룹을 찾을 수 없습니다. ID: §6%group_id%"
+        }
+      },
+      "already-exists": "%prefix% §7이름이 §a%world_colored_display_name%§7인 월드가 이미 존재합니다",
+      "already-loaded": "%prefix% §7월드 §a%world_name%§7은(는) 이미 불러와져 있습니다",
+      "delete-protected": "%prefix% §7월드 §a%world_name%§7은(는) 삭제할 수 없도록 보호되어 있습니다",
+      "directory-not-found": "%prefix% §7이름이 §a%world_name%§7인 월드 폴더를 찾을 수 없습니다",
+      "environment-invalid": "%prefix% §7환경 §6%environment_name%§7은(는) §c올바르지 않습니다§7",
+      "generator-invalid": "%prefix% §7생성기 §6%generator_name%§7은(는) §c올바르지 않습니다§7",
+      "not-exists": "%prefix% §c월드 §6%world_name%§c은(는) 존재하지 않습니다§7",
+      "not-loaded": "%prefix% §7월드 §a%world_name%§7은(는) 불러와져 있지 않습니다",
+      "invalid-seed": "%prefix% §7지정한 시드 §6%seed%§7은(는) §c올바르지 않습니다§7",
+      "invalid-type": "%prefix% §7월드 유형 §6%world_type%§7은(는) §c올바르지 않습니다§7",
+      "unload-protected": "%prefix% §7월드 §a%world_name%§7은(는) 언로드할 수 없도록 보호되어 있습니다",
+      "runtime-unsupported": "%prefix% §7Folia에서는 월드 §a%world_name%§7을(를) 실행 중에 생성, 불러오기 또는 언로드할 수 없습니다",
+      "restart-required": "%prefix% §7월드 §a%world_name%§7이(가) 등록되었으며 다음 서버 재시작 후 불러와집니다. 이 월드는 메인 월드의 시드를 사용합니다",
+      "name-invalid": "%prefix% §7월드 이름 §6%world_name%§7은(는) §c올바르지 않습니다§7. 사용 가능한 문자: §aA-Z, a-z, 0-9, _ §7및 §a- §7(최대 64자)",
+      "directory-exists": "%prefix% §7이름이 §a%world_name%§7인 월드 폴더가 이미 존재합니다. 다음 명령어를 사용하세요: §a/world import",
+      "whitelist-blocked": "%prefix% §7화이트리스트에 §c등록되어 있지 않아서 §7이 월드에 들어갈 수 없습니다"
+    },
+    "validation": {
+      "invalid-number": "%prefix% §c입력한 값 §6%input%§c은(는) 숫자가 아닙니다",
+      "invalid-boolean": "%prefix% §c입력한 값 §6%input%§c은(는) 불리언 값(true/false)이 아닙니다",
+      "invalid-selector": "%prefix% §c입력한 값 §6%input%§c은(는) 올바른 선택자가 아닙니다"
+    }
+  },
+  "meta": {
+    "author": "§aDev7ex",
+    "website": "§9https://github.com/Dev7ex",
+    "contact": "§9https://discord.dev7ex.com",
+    "contributors": [
+      "§eGG-MD"
+    ],
+    "notes": "§7§bMultiWorld §7언어 파일, 제작자 §aDev7ex",
+    "file-version": "§a1.0.0",
+    "supported-plugin-version": {
+      "min": "§a1.8.0-SNAPSHOT",
+      "max": "§a1.8.2-SNAPSHOT"
+    },
+    "last-update": 1750275645461
+  }
+}

@@ -1,0 +1,971 @@
+{
+  "command": {
+    "world": {
+      "backup": {
+        "clear": {
+          "usage": "%prefix% §cUżycie: /world backup clear <Świat>",
+          "starting": "%prefix% §7Wszystkie kopie zapasowe świata §a%world_name% §7są usuwane",
+          "cancelled": "%prefix% §7Usuwanie kopii zapasowych świata §a%world_name% §7zostało §canulowane §8[§cREASON§8]",
+          "finishing": "%prefix% §7Wszystkie kopie zapasowe świata §a%world_name% §7zostały pomyślnie usunięte"
+        },
+        "create": {
+          "usage": "%prefix% §cUżycie: /world backup create <Świat>",
+          "starting": "%prefix% §7Kopia zapasowa świata §a%world_name% §7jest tworzona",
+          "cancelled": "%prefix% §7Tworzenie kopii zapasowej świata §a%world_name% §7zostało §canulowane §8[§cREASON§8]",
+          "finishing": "%prefix% §7Kopia zapasowa świata §a%world_name% §7została pomyślnie utworzona"
+        },
+        "delete": {
+          "usage": "%prefix% §cUżycie: /world backup delete <Świat> <Kopia>",
+          "starting": "%prefix% §7Kopia zapasowa §a%world_backup_name% §7świata §a%world_name% §7jest usuwana",
+          "cancelled": "%prefix% §7Usuwanie kopii zapasowej §a%world_backup_name% §7zostało §canulowane §8[§cREASON§8]",
+          "finishing": "%prefix% §7Kopia zapasowa §a%world_backup_name% §7świata §a%world_name% §7została pomyślnie usunięta"
+        },
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world backup §bclear §7<Świat>",
+              "hover": "§7Usuwa wszystkie kopie zapasowe tego świata \n \n§9Przykład: §7/world backup clear world \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup clear "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §bcreate §7<Świat>",
+              "hover": "§7Tworzy kopię zapasową wskazanego świata. \n \n§9Przykład: §7/world backup create world \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup create "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §bdelete §7<Świat> <Kopia>",
+              "hover": "§7Trwale usuwa wybraną kopię zapasową \n \n§9Przykład: \n§7/world backup delete world <Czas> \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup delete "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §bhelp §7<Strona>",
+              "hover": "§7Wyświetla stronę pomocy. \n \n§9Przykład: §7/world backup help 1 \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup help "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §blist §7<Świat>",
+              "hover": "§7Wyświetla wszystkie kopie zapasowe świata. \n \n§9Przykład: §7/world backup list world \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup list "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §brestore §7<Świat> <Kopia>",
+              "hover": "§7Przywraca kopię zapasową. \n \n§9Przykład: §7/world backup restore world backup_01 \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup restore "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bPodpowiedź: §7Użyj §eTab §7do autouzupełniania!"
+            },
+            {
+              "text": "§bPodpowiedź: §7Użyj §estrzałek §7do nawigacji"
+            },
+            {
+              "text": ""
+            }
+          ]
+        },
+        "list": {
+          "usage": "%prefix% §cUżycie: /world backup list <Świat>",
+          "message": "%prefix% §7Kopie zapasowe: %world_backup_names%"
+        },
+        "restore": {
+          "usage": "%prefix% §cUżycie: /world backup restore <Świat> <Kopia>",
+          "starting": "%prefix% §7Przywracanie kopii zapasowej §a%world_backup_name% §7dla świata §a%world_name%§7...",
+          "cancelled": "%prefix% §7Przywracanie kopii zapasowej §a%world_backup_name% §7zostało §canulowane §8[§cREASON§8]",
+          "finishing": "%prefix% §7Kopia zapasowa §a%world_backup_name% §7dla świata §a%world_name% §7została pomyślnie przywrócona",
+          "failed": "%prefix% §cNie udało się przywrócić kopii zapasowej §6%world_backup_name% §cdla świata §6%world_name% §c(szczegóły w konsoli)"
+        }
+      },
+      "blacklist": {
+        "add": {
+          "usage": "%prefix% §cUżycie: /world blacklist <Świat> add <Gracz>",
+          "already-added": "%prefix% §7Gracz §a%user_name% §7jest już na czarnej liście",
+          "cancelled": "%prefix% §7Gracz §a%user_name% §7§cnie §7został dodany. Operacja anulowana §8[§cREASON§8]",
+          "successfully-added": "%prefix% §7Dodano gracza §a%user_name% §7do czarnej listy świata §a%world_name% §7"
+        },
+        "disable": {
+          "usage": "%prefix% §cUżycie: /world blacklist <Świat> disable",
+          "already-disabled": "%prefix% §7Czarna lista świata §a%world_name% §7jest już wyłączona",
+          "cancelled": "%prefix% §7Wyłączanie czarnej listy w świecie §a%world_name% §7zostało anulowane §8[§cREASON§8]",
+          "successfully-disabled": "%prefix% §7Wyłączono czarną listę w świecie §a%world_name%§7"
+        },
+        "enable": {
+          "usage": "%prefix% §cUżycie: /world blacklist <Świat> enable",
+          "already-enabled": "%prefix% §7Czarna lista świata §a%world_name% §7jest już włączona",
+          "cancelled": "%prefix% §7Włączanie czarnej listy w świecie §a%world_name% §7zostało anulowane §8[§cREASON§8]",
+          "successfully-enabled": "%prefix% §7Włączono czarną listę w świecie §a%world_name%§7"
+        },
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world blacklist §badd §7<Świat> <Gracz>",
+              "hover": "§7Dodaje gracza do czarnej listy. \n \n§9Przykład: §7/world blacklist add world Dev7ex \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist add "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §bdisable §7<Świat>",
+              "hover": "§7Wyłącza czarną listę we wskazanym świecie. \n \n§9Przykład: §7/world blacklist disable world \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist disable "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §benable §7<Świat>",
+              "hover": "§7Włącza czarną listę we wskazanym świecie. \n \n§9Przykład: §7/world blacklist enable world\n\n§a§n§oKliknij, aby wstawić polecenie na czat",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist enable "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §bhelp",
+              "hover": "§7Wyświetla tę stronę pomocy. \n \n§9Przykład: §7/world blacklist help 1 \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist help"
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §blist §7<Świat>",
+              "hover": "§7Wyświetla wszystkie wpisy czarnej listy tego świata. \n \n§9Przykład: §7/world blacklist list world \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist list "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §bremove §7<Świat> <Gracz>",
+              "hover": "§7Usuwa gracza z czarnej listy. \n \n§9Przykład: §7/world blacklist remove world Dev7ex \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist remove "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bPodpowiedź: §7Użyj §eTab §7do autouzupełniania!"
+            },
+            {
+              "text": "§bPodpowiedź: §7Użyj §estrzałek §7do nawigacji"
+            },
+            {
+              "text": ""
+            }
+          ]
+        },
+        "list": {
+          "usage": "%prefix% §cUżycie: /world blacklist <Świat> list",
+          "message": "%prefix% §7Gracze: %user_names%"
+        },
+        "remove": {
+          "usage": "%prefix% §cUżycie: /world blacklist <Świat> remove <Gracz>",
+          "already-removed": "%prefix% §7Gracza §a%user_name% §7nie ma na czarnej liście",
+          "cancelled": "%prefix% §7Gracz §a%user_name% §7§cnie §7został usunięty z listy. Operacja anulowana §8[§cREASON§8]",
+          "successfully-removed": "%prefix% §7Usunięto gracza §a%user_name% §7z czarnej listy świata §a%world_name% §7"
+        }
+      },
+      "clone": {
+        "usage": "%prefix% §cUżycie: /world clone <Świat> <Nazwa>",
+        "starting": "%prefix% §7Klonowanie świata §a%world_name% §7rozpoczyna się...",
+        "cancelled": "%prefix% §7Klonowanie świata §a%world_name% §7zostało anulowane",
+        "finishing": "%prefix% §7Świat §a%world_name% §7został pomyślnie sklonowany jako §a%clone_world_name%"
+      },
+      "config": {
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world config §bhelp §7<Strona>",
+              "hover": "§7Wyświetla stronę pomocy. \n \n§9Przykład: §7/world config help 1 \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world config help "
+              }
+            },
+            {
+              "text": "§7» §7/world config §breload",
+              "hover": "§7Przeładowuje config.json pluginu MultiWorld \n \n§9Info: §cZalecany jest restart serwera \n \n§a§n§oKliknij, aby wykonać polecenie",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world config reload"
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bPodpowiedź: §7Użyj §eTab §7do autouzupełniania!"
+            },
+            {
+              "text": "§bPodpowiedź: §7Użyj §estrzałek §7do nawigacji"
+            },
+            {
+              "text": ""
+            }
+          ]
+        },
+        "reload": {
+          "usage": "%prefix% §cUżycie: /world config reload",
+          "starting": "%prefix% §7Przeładowywanie §apliku konfiguracji§7...",
+          "finishing": "%prefix% §7§aPlik konfiguracji §7został pomyślnie przeładowany"
+        }
+      },
+      "confirm": {
+        "usage": "%prefix% §cUżycie: /world confirm",
+        "request-starting": "%prefix% §7Wymagane potwierdzenie. Potwierdź poleceniem §a/world confirm §7w ciągu %seconds% s.",
+        "request-cancelled": "%prefix% §cŻądanie potwierdzenia zostało anulowane",
+        "request-expired": "%prefix% §cCzas na potwierdzenie minął. Spróbuj ponownie",
+        "successfully-confirmed": "%prefix% §aPotwierdzenie przyjęte. Operacja wykonana"
+      },
+      "create": {
+        "usage": "%prefix% §cUżycie: /world create <Nazwa> <Środowisko> <-g, -s, -t> <Generator | Ziarno | Typ>",
+        "starting": "%prefix% §7Świat §a%world_name% §7jest tworzony...",
+        "cancelled": "%prefix% §7Tworzenie świata §a%world_name% §7zostało §canulowane",
+        "finishing": "%prefix% §7Świat §a%world_name% §7został pomyślnie utworzony",
+        "failed": "%prefix% §7Nie udało się §cutworzyć §7świata §a%world_name%§7"
+      },
+      "debug": {
+        "usage": "%prefix% §cUżycie: /world debug",
+        "enabled": "%prefix% §7Tryb debugowania §awłączony",
+        "disabled": "%prefix% §7Tryb debugowania §cwyłączony"
+      },
+      "delete": {
+        "usage": "%prefix% §cUżycie: /world delete <Świat>",
+        "starting": "%prefix% §7Świat §a%world_name% §7jest usuwany...",
+        "cancelled": "%prefix% §7Usuwanie świata §a%world_name% §7zostało §canulowane",
+        "finishing": "%prefix% §7Świat §a%world_name% §7został pomyślnie usunięty!",
+        "failed": "%prefix% §cNie udało się usunąć świata §6%world_name%§c. Szczegóły w konsoli"
+      },
+      "flag": {
+        "usage": "%prefix% §cUżycie: /world flag <Świat> <Flaga> <Wartość>"
+      },
+      "gamerule": {
+        "usage": "%prefix% §cUżycie: /world gamerule <Świat> <ZasadaGry> <Wartość>",
+        "successfully-set": "%prefix% §7Ustawiono zasadę gry §a%gamerule% §7na wartość §a%value%§7."
+      },
+      "generator": {
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world generator §bhelp §7<Strona>",
+              "hover": "§7Wyświetla stronę pomocy. \n \n§9Przykład: §7/world generator help 1 \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world config help "
+              }
+            },
+            {
+              "text": "§7» §7/world generator §binfo §7<Generator>",
+              "hover": "§7Wyświetla informacje o generatorze świata\n \n§9Przykład: §7/world generator info TerraformGenerator \n \n§a§n§oKliknij, aby wykonać polecenie",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world generator info "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bPodpowiedź: §7Użyj §eTab §7do autouzupełniania!"
+            },
+            {
+              "text": "§bPodpowiedź: §7Użyj §estrzałek §7do nawigacji"
+            },
+            {
+              "text": ""
+            }
+          ]
+        }
+      },
+      "group": {
+        "create": {
+          "usage": "%prefix% §cUżycie: /world group create <Nazwa> <ID>",
+          "successfully-created": "%prefix% §7Grupa §a%colored_group_display_name% §7o ID §a%group_id% §7została pomyślnie utworzona"
+        },
+        "delete": {
+          "usage": "%prefix% §cUżycie: /world group delete <Grupa>"
+        },
+        "edit": {
+          "usage": "%prefix% §cUżycie: /world group edit <Grupa> <Właściwość> <Wartość>"
+        },
+        "gui": {
+          "usage": "%prefix% §cUżycie: /world group gui"
+        },
+        "info": {
+          "usage": "%prefix% §cUżycie: /world group info <Grupa>"
+        },
+        "list": {
+          "usage": "%prefix% §cUżycie: /world group list",
+          "message": "%prefix% §7Grupy: %world_group_names%"
+        },
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world group §bcreate §7<Nazwa> <ID>",
+              "hover": "§7Tworzy nową grupę światów \n \n§9Przykład: §7/world group create farming 5 \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group create "
+              }
+            },
+            {
+              "text": "§7» §7/world group §bdelete §7<Grupa>",
+              "hover": "§7Usuwa istniejącą grupę światów \n \n§9Przykład: §7/world group delete farming \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group delete "
+              }
+            },
+            {
+              "text": "§7» §7/world group §bedit §7<Grupa> <Właściwość> <Wartość>",
+              "hover": "",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group edit "
+              }
+            },
+            {
+              "text": "§7» §7/world group §bhelp §7<Strona>",
+              "hover": "",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group help "
+              }
+            },
+            {
+              "text": "§7» §7/world group §blist",
+              "hover": "",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group list "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bPodpowiedź: §7Użyj §eTab §7do autouzupełniania!"
+            },
+            {
+              "text": "§bPodpowiedź: §7Użyj §estrzałek §7do nawigacji"
+            },
+            {
+              "text": ""
+            }
+          ]
+        }
+      },
+      "gui": {
+        "usage": "%prefix% §cUżycie: /world gui"
+      },
+      "help": {
+        "usage": "%prefix% §cUżycie: /world help <Strona>",
+        "1": [
+          {
+            "text": "§7» §7/world §bbackup §7<Polecenie>",
+            "hover": "§7Pozwala zarządzać kopiami zapasowymi światów \n \n§9Info: §7Użyj strony pomocy, aby poznać szczegóły \n \n§a§n§oKliknij, aby otworzyć stronę pomocy",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world backup help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bblacklist §7<Polecenie>",
+            "hover": "§7Pozwala zarządzać czarną listą świata \n \n§9Info: §7Użyj strony pomocy, aby poznać szczegóły \n \n§a§n§oKliknij, aby otworzyć stronę pomocy",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world blacklist help 1"
+            }
+          },
+          {
+            "text": "§7» §7/world §bclone §7<Świat> <Nazwa>",
+            "hover": "§7Pozwala sklonować świat \n \n§9Przykład: §7/world clone world cloned_world \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world clone "
+            }
+          },
+          {
+            "text": "§7» §7/world §bconfig §7<Polecenie>",
+            "hover": "§7Pozwala zarządzać domyślną konfiguracją \n \n§9Info: §7Użyj strony pomocy, aby poznać szczegóły \n \n§a§n§oKliknij, aby otworzyć stronę pomocy",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world config help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bconfirm",
+            "hover": "§7Potwierdza oczekującą operację \n \n§9Przykład: §7/world confirm \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world confirm "
+            }
+          },
+          {
+            "text": "§7» §7/world §bcreate §7<Nazwa> <Środowisko> <Opcja>",
+            "hover": "§7Tworzy nowy świat z własnymi ustawieniami \n \n§9Przykład: \n§7/world create Terraform NORMAL -g §eTerraformGenerator \n§7/world create Canyon NORMAL -s §e81781890028 \n§7/world create LargeBiomes NORMAL -t §eLARGE_BIOMES \n \n§9Parametry: \n§8» §7<Nazwa> §8- §7Nazwa nowego świata \n§8» §7<Środowisko> §8- §7Środowisko świata: \n     §8» §aNORMAL §7(Świat główny) \n     §8» §cNETHER §7(Nether) \n     §8» §5THE_END §7(Kres) \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world create "
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§bPodpowiedź: §7Użyj §eTab §7do autouzupełniania!"
+          },
+          {
+            "text": "§bPodpowiedź: §7Użyj §estrzałek §7do nawigacji"
+          },
+          {
+            "text": ""
+          }
+        ],
+        "2": [
+          {
+            "text": "§7» §7/world §bdebug",
+            "hover": "§7Włącza tryb debugowania (do wyszukiwania problemów lub programowania) \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world debug "
+            }
+          },
+          {
+            "text": "§7» §7/world §bdelete §7<Świat>",
+            "hover": "§7Pozwala usuwać światy \n \n§9Przykład: §7/world delete world \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world delete "
+            }
+          },
+          {
+            "text": "§7» §7/world §bflag §7<Świat> <Właściwość> <Wartość>",
+            "hover": "§7Pozwala zmieniać poszczególne flagi świata \n \n§9Przykład: §7/world flag world SPAWN_ANIMALS false \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world flag "
+            }
+          },
+          {
+            "text": "§7» §7/world §bgamerule §7<Świat> <ZasadaGry> <Wartość>",
+            "hover": "§7Pozwala zmieniać poszczególne zasady gry świata \n \n§9Przykład: §7/world gamerule world doFireTick false \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world gamerule "
+            }
+          },
+          {
+            "text": "§7» §7/world §bgroup §7<Create, Delete, Edit, Gui, Help, Info, List>",
+            "hover": "§7Służy do zarządzania grupami światów \n \n§9Przykład: §7/world group help 1 \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world group help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bhelp §7<Strona>",
+            "hover": "§7Wyświetla stronę pomocy. \n \n§9Przykład: §7/world help 1 \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bimport §7<Świat> <Środowisko> <-g, -t> <Generator | Typ>",
+            "hover": "§7Pozwala dodać niezarejestrowany świat do systemu MultiWorld \n \n§9Przykład: §7/world import Lobby NORMAL -g VoidWorldGenerator \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world import "
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§bPodpowiedź: §7Użyj §eTab §7do autouzupełniania!"
+          },
+          {
+            "text": "§bPodpowiedź: §7Użyj §estrzałek §7do nawigacji"
+          },
+          {
+            "text": ""
+          }
+        ],
+        "3": [
+          {
+            "text": "§7» §7/world §binfo §7<Świat> <Strona>",
+            "hover": "§7Wyświetla informacje o świecie \n \n§9Przykład: §7/world info world \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world info "
+            }
+          },
+          {
+            "text": "§7» §7/world §blink §7<Świat> <Nether | End> <Świat>",
+            "hover": "§7Łączy kilka światów za pomocą standardowych portali\n \n§9Przykład: §7/world link world2 NETHER world_nether \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world link "
+            }
+          },
+          {
+            "text": "§7» §7/world §blist",
+            "hover": "§7Wyświetla listę wszystkich światów \n \n§7Podkreślony świat to ten, w którym się znajdujesz \n \n§9Przykład: /world list \n \n§a§n§oKliknij, aby wykonać polecenie",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world list "
+            }
+          },
+          {
+            "text": "§7» §7/world §bload §7<Świat>",
+            "hover": "§7Wczytuje nieaktywny świat \n \n§9Przykład: §7/world load world_nether \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world load "
+            }
+          },
+          {
+            "text": "§7» §7/world §bsetspawn",
+            "hover": "§7Ustawia punkt odradzania świata na Twojej aktualnej pozycji \n \n§9Przykład: §7/world setspawn \n \n§a§n§oKliknij, aby wykonać polecenie",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world setspawn"
+            }
+          },
+          {
+            "text": "§7» §7/world §bteleport §7<Selektor> <Świat>",
+            "hover": "§7Teleportuje Ciebie i/lub innych graczy do innego świata \n \n§9Przykład: \n§7/world teleport @a world_nether \n§7/world teleport world_nether \n§7/world teleport Dev7ex world_nether \n \n§9Parametry: \n§8» §7@a §8- §7Wszyscy gracze \n§8» §7@e §8- §7Wszystkie byty \n§8» §7@p §8- §7Najbliższy gracz \n§8» §7@r §8- §7Losowy gracz \n§8» §7@s §8- §7Gracz wykonujący to polecenie \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world teleport "
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§bPodpowiedź: §7Użyj §eTab §7do autouzupełniania!"
+          },
+          {
+            "text": "§bPodpowiedź: §7Użyj §estrzałek §7do nawigacji"
+          },
+          {
+            "text": ""
+          }
+        ],
+        "4": [
+          {
+            "text": "§7» §7/world §bunload §7<Świat>",
+            "hover": "§7Wyładowuje aktywny świat \n \n§9Przykład: §7/world unload Aether \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world unload "
+            }
+          },
+          {
+            "text": "§7» §7/world §bversion §7<Check | Help | Report>",
+            "hover": "§7Pozwala sprawdzać aktualizacje i zgłaszać błędy \n \n§9Info: §7Użyj strony pomocy, aby poznać szczegóły \n \n§a§n§oKliknij, aby otworzyć stronę pomocy",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world version help 1"
+            }
+          },
+          {
+            "text": "§7» §7/world §bwhitelist §7<Świat> <Enable | Disable | Add | Remove | List> <Gracz>",
+            "hover": "§7Pozwala zarządzać białą listą świata \n \n§9Info: §7Użyj strony pomocy, aby poznać szczegóły \n \n§a§n§oKliknij, aby otworzyć stronę pomocy",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world whitelist help 1"
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§bPodpowiedź: §7Użyj §eTab §7do autouzupełniania!"
+          },
+          {
+            "text": "§bPodpowiedź: §7Użyj §estrzałek §7do nawigacji"
+          },
+          {
+            "text": ""
+          }
+        ]
+      },
+      "import": {
+        "usage": "%prefix% §cUżycie: /world import <?>"
+      },
+      "info": {
+        "usage": "%prefix% §cUżycie: /world info <Świat>"
+      },
+      "language": {
+        "help": {
+          "usage": "%prefix% §cUżycie: /world language help <Strona>"
+        },
+        "info": {
+          "usage": "%prefix% §cUżycie: /world language info <Język>",
+          "message": {
+            "1": [
+              {
+                "text": "§7Autor: %name%",
+                "hover": "Autor tłumaczenia"
+              },
+              {
+                "text": "§7Strona: %website%",
+                "hover": "Otwórz stronę"
+              },
+              {
+                "text": "§7Kontakt: %contact%",
+                "hover": "Jak się skontaktować"
+              },
+              {
+                "text": "§7Współautorzy: %contributors%",
+                "hover": "Wszyscy, którzy wnieśli wkład"
+              },
+              {
+                "text": "§7Wersja pluginu: %version%",
+                "hover": "Obsługiwane wersje pluginu"
+              },
+              {
+                "text": "§7Uwagi: %notes%",
+                "hover": "Dodatkowe informacje"
+              },
+              {
+                "text": "§7Ostatnia aktualizacja: §a%last-update%",
+                "hover": "Data ostatniej aktualizacji"
+              }
+            ]
+          }
+        },
+        "list": {
+          "usage": "%prefix% §cUżycie: ",
+          "message": "%prefix% §7Języki: %locale_names%"
+        }
+      },
+      "link": {
+        "usage": "%prefix% §cUżycie: "
+      },
+      "list": {
+        "usage": "%prefix% §cUżycie: §c/world list",
+        "message": "%prefix% §7Światy: %world_names%",
+        "hover": "§e§lInfo: §7Kliknij świat, aby się do niego teleportować"
+      },
+      "load": {
+        "usage": "%prefix% §cUżycie: /world load <Świat>",
+        "starting": "%prefix% §7Świat §a%world_name% §7jest wczytywany...",
+        "finishing": "%prefix% §7Świat §a%world_name% §7został pomyślnie wczytany!",
+        "failed": "%prefix% §cNie udało się wczytać świata §6%world_name%§c. Szczegóły w konsoli"
+      },
+      "rename": {
+        "usage": "%prefix% §cUżycie: "
+      },
+      "setspawn": {
+        "usage": "%prefix% §cUżycie: /world setspawn",
+        "successfully-set": "%prefix% §7Ustawiono punkt odradzania świata §a%world_name% §7"
+      },
+      "teleport": {
+        "usage": {
+          "admin": "%prefix% §cUżycie: §c/world teleport <Selektor> <Świat>",
+          "user": "%prefix% §cUżycie: §c/world teleport <Świat>"
+        },
+        "failure": {
+          "sender": {
+            "missing-permission": "%prefix% §cNie masz dostępu do świata §6%world_name%§7"
+          },
+          "target": {
+            "already-there": "%prefix% §7Już jesteś w świecie §6%world_name%"
+          }
+        },
+        "success": {
+          "sender": {
+            "self": "%prefix% §7Teleportowano Cię do świata §a%world_name%§7.",
+            "single": "%prefix% §a%player_name% §7został teleportowany do świata §a%world_name%§7.",
+            "multiple": "%prefix% §7Liczba graczy teleportowanych do świata §a%world_name%§7: %amount%."
+          },
+          "target": {
+            "single": "%prefix% §7Teleportowano Cię do świata §a%world_name% §7na polecenie §a%sender_name%§7.",
+            "multiple": "%prefix% §7Teleportowano Cię do świata §a%world_name%§7."
+          }
+        }
+      },
+      "unload": {
+        "usage": "%prefix% §cUżycie: /world unload <Świat>",
+        "starting": "%prefix% §7Świat §a%world_name% §7jest wyładowywany...",
+        "finishing": "%prefix% §7Świat §a%world_name% §7został pomyślnie wyładowany!",
+        "failed": "%prefix% §cNie udało się wyładować świata §6%world_name%§c. Szczegóły w konsoli"
+      },
+      "version": {
+        "check": {
+          "usage": "%prefix% §cUżycie: /version check",
+          "message": {
+            "text": "",
+            "hover": "",
+            "click": {
+              "action": "OPEN_URL",
+              "text": "https://modrinth.com/plugin/multiworld-bukkit"
+            }
+          }
+        },
+        "help": {
+          "usage": "%prefix% §cUżycie: /world version help <Strona>",
+          "1": [
+            {
+              "text": "§7» §7/world version §bcheck",
+              "hover": "§7Sprawdza, czy dostępna jest nowa wersja \n \n§9Przykład: §7/world version check \n \n§a§n§oKliknij, aby wykonać polecenie",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world version check "
+              }
+            },
+            {
+              "text": "§7» §7/world version §bhelp §7<Strona>",
+              "hover": "§7Wyświetla stronę pomocy. \n \n§9Przykład: §7/world version help 1 \n \n§a§n§oKliknij, aby wstawić polecenie na czat",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world version help "
+              }
+            },
+            {
+              "text": "§7» §7/world version §binfo",
+              "hover": "§7Wyświetla szczegółowe informacje o zainstalowanej wersji pluginu \n \n§9Przykład: \n§7/world version info \n \n§a§n§oKliknij, aby wykonać polecenie",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world version info "
+              }
+            },
+            {
+              "text": "§7» §7/world version §breport",
+              "hover": "§7Tworzy raport, aby zgłosić błędy lub problemy \n \n§9Przykład: §7/world backup help 1 \n \n§a§n§oKliknij, aby wykonać polecenie",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world version report "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bPodpowiedź: §7Użyj §eTab §7do autouzupełniania!"
+            },
+            {
+              "text": "§bPodpowiedź: §7Użyj §estrzałek §7do nawigacji"
+            }
+          ]
+        },
+        "info": {
+          "usage": "%prefix% §cUżycie: /version info",
+          "message": {
+            "1": [
+              {
+                "text": "§7Deweloper: §bDev7ex",
+                "hover": "§8» §bDev7ex §8- §7Założyciel i główny deweloper §bMultiWorld \n \n§a§n§oKliknij, aby wejść na Discord",
+                "click": {
+                  "action": "OPEN_URL",
+                  "text": "https://discord.dev7ex.com"
+                }
+              },
+              {
+                "text": "§7Współautorzy: §b%authors%",
+                "hover": "§8» §7Pomocnicy i współtwórcy §bMultiWorld \n§8» §7Dziękujemy za Twój wkład!"
+              },
+              {
+                "text": "§7Wersja pluginu: §b%plugin_version%",
+                "hover": "§8» §7Aktualna wersja §bMultiWorld \n§8» §7Błędy i pomysły: §e/world version report"
+              },
+              {
+                "text": "§7Oprogramowanie serwera: §b%server_software%",
+                "hover": "§8» §7Używana platforma serwerowa \n§8» §bPrzykład: §ePaper, Purpur"
+              },
+              {
+                "text": "§7Wersja Minecraft: §b%server_version%",
+                "hover": "§8» §7Aktualna wersja §bMinecraft §7serwera \n§8» §7Ważne dla zgodności pluginów"
+              },
+              {
+                "text": "§7Wersja Java: §b%java_version%",
+                "hover": "§8» §7Używane §bśrodowisko Java \n§8» §7Zalecane: §eJava ${project.source.version} lub nowsza"
+              },
+              {
+                "text": "§7System operacyjny: §b%os_name% §8(§7%os_arch%§8)",
+                "hover": "§8» §7System operacyjny serwera \n§8» §bPrzykład: §eLinux x64, Windows ARM"
+              },
+              {
+                "text": "§7Przydatne linki: §bModrinth",
+                "hover": "§8» §7Strona §bpluginu §7na Modrinth \n \n §a§oKliknij, aby otworzyć stronę",
+                "click": {
+                  "action": "OPEN_URL",
+                  "text": "https://modrinth.com/plugin/multiworld"
+                }
+              }
+            ]
+          }
+        },
+        "report": {
+          "usage": "%prefix% §cUżycie: /version report"
+        }
+      },
+      "whitelist": {
+        "add": {
+          "usage": "%prefix% §cUżycie: "
+        },
+        "disable": {
+          "usage": "%prefix% §cUżycie: "
+        },
+        "enable": {
+          "usage": "%prefix% §cUżycie: "
+        },
+        "help": {
+          "usage": "%prefix% §cUżycie: "
+        },
+        "list": {
+          "usage": "%prefix% §cUżycie: "
+        },
+        "remove": {
+          "usage": "%prefix% §cUżycie: "
+        }
+      }
+    },
+    "worlds": {
+      "usage": "%prefix% §cUżycie: /worlds"
+    }
+  },
+  "format": {
+    "date": "dd.MM.yyyy",
+    "date-time": "dd.MM.yyyy-HH:mm:ss",
+    "time": "HH:mm:ss"
+  },
+  "message": {
+    "no-permission": "§cPrzepraszamy, nie masz uprawnień do wykonania tego polecenia. Jeśli uważasz, że to błąd, skontaktuj się z administracją serwera.",
+    "no-console-command": "%prefix% §cPolecenie §6%command_name% §cmoże wykonać tylko gracz!",
+    "no-player-command": "%prefix% §cPolecenie §6%command_name% §cmożna wykonać tylko z konsoli!",
+    "no-player-found": "%prefix% §cGracz §6%player_name% §cnie został znaleziony",
+    "chunk": {
+      "unload": {
+        "starting": "%prefix% §7Chunki w świecie §a%world_name% §7są wyładowywane...",
+        "finishing": "%prefix% §7Chunki w świecie §a%world_name% §7zostały pomyślnie wyładowane!"
+      }
+    },
+    "layout": {
+      "header": [
+        {
+          "text": " "
+        },
+        {
+          "text": "§8§m                         §r§r %placeholder% §8§m                         §8"
+        },
+        {
+          "text": " "
+        }
+      ],
+      "footer": [
+        {
+          "text": " "
+        },
+        {
+          "text": "§8§m                         §r§r %placeholder% §8§m                         §8"
+        },
+        {
+          "text": " "
+        }
+      ]
+    },
+    "pagination": {
+      "indicator": "§7Strona: ",
+      "previous": "§7Poprzednia strona",
+      "next": "§7Następna strona",
+      "goto": "§7Przejdź do strony: §a%page_index%",
+      "not-found": "%prefix% §cStrona §6%page% §cnie została znaleziona",
+      "out-of-range": "%prefix% §cNieprawidłowa strona. Dozwolony zakres: 1 - %maximum_pages%"
+    },
+    "world": {
+      "backup": {
+        "creation-delay": "%prefix% §7Poczekaj jeszcze §a%seconds% §7s przed utworzeniem kolejnej kopii zapasowej świata §a%world_name%§7",
+        "no-entries": "%prefix% §cŚwiat §6%world_name% §cnie ma kopii zapasowych",
+        "not-exists": "%prefix% §cKopia zapasowa ze znacznikiem czasu §6%world_backup_name% §cnie została znaleziona",
+        "in-progress": "%prefix% §cDla świata §6%world_name% §cjest już wykonywana inna operacja na kopii zapasowej"
+      },
+      "flag": {
+        "successfully-set": "%prefix% §7Ustawiono wartość §a%value% §7flagi §a%flag_name% §7w świecie §a%world_name%§7"
+      },
+      "gamerule": {
+        "not-exists": "%prefix% §cZasada gry §6%gamerule% §cnie istnieje",
+        "invalid-value": "%prefix% §cWartość §6%value% §cjest nieprawidłowa dla zasady gry §6%gamerule%§c"
+      },
+      "group": {
+        "already-exists": {
+          "name": "%prefix% §7Grupa o nazwie §a%group_name%§7 już istnieje",
+          "id": "%prefix% §7Grupa o ID §a%group_id%§7 już istnieje"
+        },
+        "delete": {
+          "protected": "%prefix% §7Grupa §a%group_colored_display_name% §7jest chroniona przed usunięciem",
+          "successfully-deleted": ""
+        },
+        "not-exists": {
+          "name": "%prefix% §cNie ma grupy o nazwie §6%group_name%",
+          "id": "%prefix% §cNie ma grupy o ID §6%group_id%"
+        }
+      },
+      "already-exists": "%prefix% §7Świat o nazwie §a%world_colored_display_name%§7 już istnieje",
+      "already-loaded": "%prefix% §7Świat §a%world_name% §7jest już wczytany",
+      "delete-protected": "%prefix% §7Świat §a%world_name% §7jest chroniony przed usunięciem",
+      "directory-not-found": "%prefix% §7Folder świata o nazwie §a%world_name%§7 nie został znaleziony",
+      "environment-invalid": "%prefix% §7Środowisko §6%environment_name% §7§cjest nieprawidłowe§7",
+      "generator-invalid": "%prefix% §7Generator §6%generator_name% §7§cjest nieprawidłowy§7",
+      "not-exists": "%prefix% §cŚwiat §6%world_name% §cnie istnieje§7",
+      "not-loaded": "%prefix% §7Świat §a%world_name% §7nie jest wczytany",
+      "invalid-seed": "%prefix% §7Podane ziarno §6%seed% §7§cjest nieprawidłowe§7",
+      "invalid-type": "%prefix% §7Typ świata §6%world_type% §7§cjest nieprawidłowy§7",
+      "unload-protected": "%prefix% §7Świat §a%world_name% §7jest chroniony przed wyładowaniem",
+      "runtime-unsupported": "%prefix% §7Świat §a%world_name% §7nie może być utworzony, wczytany ani wyładowany w trakcie pracy serwera Folia",
+      "restart-required": "%prefix% §7Świat §a%world_name% §7został zarejestrowany. Zostanie wczytany po następnym restarcie serwera i użyje ziarna świata głównego",
+      "name-invalid": "%prefix% §7Nazwa świata §6%world_name% §7§cjest nieprawidłowa§7. Dozwolone są §aA-Z, a-z, 0-9, _ §7oraz §a- §7(maks. 64 znaki)",
+      "directory-exists": "%prefix% §7Folder świata o nazwie §a%world_name% §7już istnieje. Użyj §a/world import",
+      "whitelist-blocked": "%prefix% §7Nie możesz wejść do tego świata, ponieważ §cnie ma Cię §7na białej liście"
+    },
+    "validation": {
+      "invalid-number": "%prefix% §cWprowadzona wartość §6%input%§c nie jest liczbą",
+      "invalid-boolean": "%prefix% §cWprowadzona wartość §6%input%§c nie jest wartością logiczną (true/false)",
+      "invalid-selector": "%prefix% §cWprowadzona wartość §6%input%§c nie jest prawidłowym selektorem"
+    }
+  },
+  "meta": {
+    "author": "§aDev7ex",
+    "website": "§9https://github.com/Dev7ex",
+    "contact": "§9https://discord.dev7ex.com",
+    "contributors": [
+      "§eGG-MD"
+    ],
+    "notes": "§7Plik językowy dla §bMultiWorld §7autorstwa §aDev7ex",
+    "file-version": "§a1.0.0",
+    "supported-plugin-version": {
+      "min": "§a1.8.0-SNAPSHOT",
+      "max": "§a1.8.2-SNAPSHOT"
+    },
+    "last-update": 1750275645461
+  }
+}
