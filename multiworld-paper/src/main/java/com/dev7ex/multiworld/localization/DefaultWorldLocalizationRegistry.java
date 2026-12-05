@@ -55,6 +55,7 @@ public class DefaultWorldLocalizationRegistry extends DefaultWorldModule impleme
     public void onEnable() {
         super.getMultiWorldApi().saveResource("language/de_DE.json", true);
         super.getMultiWorldApi().saveResource("language/en_US.json", true);
+        super.getMultiWorldApi().saveResource("language/ru_RU.json", true);
 
         for (final File file : Files.getFiles(Objects.requireNonNull(super.getMultiWorldApi().getLanguageDirectory()))) {
             if ((file.isFile()) && (file.getName().endsWith(".json"))) {
