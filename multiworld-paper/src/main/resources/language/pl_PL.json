@@ -12,7 +12,8 @@
           "usage": "%prefix% §cUżycie: /world backup create <Świat>",
           "starting": "%prefix% §7Kopia zapasowa świata §a%world_name% §7jest tworzona",
           "cancelled": "%prefix% §7Tworzenie kopii zapasowej świata §a%world_name% §7zostało §canulowane §8[§cREASON§8]",
-          "finishing": "%prefix% §7Kopia zapasowa świata §a%world_name% §7została pomyślnie utworzona"
+          "finishing": "%prefix% §7Kopia zapasowa świata §a%world_name% §7została pomyślnie utworzona",
+          "failed": "%prefix% §cNie udało się utworzyć kopii zapasowej świata §6%world_name%§c. Szczegóły znajdziesz w konsoli"
         },
         "delete": {
           "usage": "%prefix% §cUżycie: /world backup delete <Świat> <Kopia>",

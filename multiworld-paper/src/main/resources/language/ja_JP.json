@@ -12,7 +12,8 @@
           "usage": "%prefix% §c使用方法: /world backup create <ワールド>",
           "starting": "%prefix% §7ワールド §a%world_name% §7のバックアップを作成しています",
           "cancelled": "%prefix% §7ワールド §a%world_name% §7のバックアップ作成は§cキャンセルされました §8[§cREASON§8]",
-          "finishing": "%prefix% §7ワールド §a%world_name% §7のバックアップを作成しました"
+          "finishing": "%prefix% §7ワールド §a%world_name% §7のバックアップを作成しました",
+          "failed": "%prefix% §cワールド §6%world_name% §cのバックアップを作成できませんでした。詳細はコンソールを確認してください"
         },
         "delete": {
           "usage": "%prefix% §c使用方法: /world backup delete <ワールド> <バックアップ>",
