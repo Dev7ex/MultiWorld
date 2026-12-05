@@ -1,0 +1,971 @@
+{
+  "command": {
+    "world": {
+      "backup": {
+        "clear": {
+          "usage": "%prefix% §c使用方法: /world backup clear <ワールド>",
+          "starting": "%prefix% §7ワールド §a%world_name% §7のバックアップをすべて削除しています",
+          "cancelled": "%prefix% §7ワールド §a%world_name% §7のバックアップ削除は§cキャンセルされました §8[§cREASON§8]",
+          "finishing": "%prefix% §7ワールド §a%world_name% §7のバックアップをすべて削除しました"
+        },
+        "create": {
+          "usage": "%prefix% §c使用方法: /world backup create <ワールド>",
+          "starting": "%prefix% §7ワールド §a%world_name% §7のバックアップを作成しています",
+          "cancelled": "%prefix% §7ワールド §a%world_name% §7のバックアップ作成は§cキャンセルされました §8[§cREASON§8]",
+          "finishing": "%prefix% §7ワールド §a%world_name% §7のバックアップを作成しました"
+        },
+        "delete": {
+          "usage": "%prefix% §c使用方法: /world backup delete <ワールド> <バックアップ>",
+          "starting": "%prefix% §7ワールド §a%world_name% §7のバックアップ §a%world_backup_name% §7を削除しています",
+          "cancelled": "%prefix% §7バックアップ §a%world_backup_name% §7の削除は§cキャンセルされました §8[§cREASON§8]",
+          "finishing": "%prefix% §7ワールド §a%world_name% §7のバックアップ §a%world_backup_name% §7を削除しました"
+        },
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world backup §bclear §7<ワールド>",
+              "hover": "§7このワールドのバックアップをすべて削除します \n \n§9例: §7/world backup clear world \n \n§a§n§oクリックしてチャットにコマンドを入力",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup clear "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §bcreate §7<ワールド>",
+              "hover": "§7指定したワールドのバックアップを作成します。 \n \n§9例: §7/world backup create world \n \n§a§n§oクリックしてチャットにコマンドを入力",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup create "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §bdelete §7<ワールド> <バックアップ>",
+              "hover": "§7選択したバックアップを完全に削除します \n \n§9例: \n§7/world backup delete world <時刻> \n \n§a§n§oクリックしてチャットにコマンドを入力",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup delete "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §bhelp §7<ページ>",
+              "hover": "§7ヘルプページを表示します。 \n \n§9例: §7/world backup help 1 \n \n§a§n§oクリックしてチャットにコマンドを入力",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup help "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §blist §7<ワールド>",
+              "hover": "§7ワールドのバックアップをすべて表示します。 \n \n§9例: §7/world backup list world \n \n§a§n§oクリックしてチャットにコマンドを入力",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup list "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §brestore §7<ワールド> <バックアップ>",
+              "hover": "§7バックアップを復元します。 \n \n§9例: §7/world backup restore world backup_01 \n \n§a§n§oクリックしてチャットにコマンドを入力",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup restore "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bヒント: §7§eTab §7キーで自動補完できます!"
+            },
+            {
+              "text": "§bヒント: §7§e矢印キー §7でページを移動できます"
+            },
+            {
+              "text": ""
+            }
+          ]
+        },
+        "list": {
+          "usage": "%prefix% §c使用方法: /world backup list <ワールド>",
+          "message": "%prefix% §7バックアップ: %world_backup_names%"
+        },
+        "restore": {
+          "usage": "%prefix% §c使用方法: /world backup restore <ワールド> <バックアップ>",
+          "starting": "%prefix% §7ワールド §a%world_name% §7のバックアップ §a%world_backup_name% §7を復元しています...",
+          "cancelled": "%prefix% §7バックアップ §a%world_backup_name% §7の復元は§cキャンセルされました §8[§cREASON§8]",
+          "finishing": "%prefix% §7ワールド §a%world_name% §7のバックアップ §a%world_backup_name% §7を復元しました",
+          "failed": "%prefix% §cワールド §6%world_name% §cのバックアップ §6%world_backup_name% §cを復元できませんでした (詳細はコンソールをご確認ください)"
+        }
+      },
+      "blacklist": {
+        "add": {
+          "usage": "%prefix% §c使用方法: /world blacklist <ワールド> add <プレイヤー>",
+          "already-added": "%prefix% §7プレイヤー §a%user_name% §7は既にブラックリストに登録されています",
+          "cancelled": "%prefix% §7プレイヤー §a%user_name% §7は§c追加されませんでした§7。操作はキャンセルされました §8[§cREASON§8]",
+          "successfully-added": "%prefix% §7プレイヤー §a%user_name% §7をワールド §a%world_name% §7のブラックリストに追加しました"
+        },
+        "disable": {
+          "usage": "%prefix% §c使用方法: /world blacklist <ワールド> disable",
+          "already-disabled": "%prefix% §7ワールド §a%world_name% §7のブラックリストは既に無効です",
+          "cancelled": "%prefix% §7ワールド §a%world_name% §7のブラックリスト無効化はキャンセルされました §8[§cREASON§8]",
+          "successfully-disabled": "%prefix% §7ワールド §a%world_name%§7 のブラックリストを無効にしました"
+        },
+        "enable": {
+          "usage": "%prefix% §c使用方法: /world blacklist <ワールド> enable",
+          "already-enabled": "%prefix% §7ワールド §a%world_name% §7のブラックリストは既に有効です",
+          "cancelled": "%prefix% §7ワールド §a%world_name% §7のブラックリスト有効化はキャンセルされました §8[§cREASON§8]",
+          "successfully-enabled": "%prefix% §7ワールド §a%world_name%§7 のブラックリストを有効にしました"
+        },
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world blacklist §badd §7<ワールド> <プレイヤー>",
+              "hover": "§7プレイヤーをブラックリストに追加します。 \n \n§9例: §7/world blacklist add world Dev7ex \n \n§a§n§oクリックしてチャットにコマンドを入力",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist add "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §bdisable §7<ワールド>",
+              "hover": "§7指定したワールドのブラックリストを無効にします。 \n \n§9例: §7/world blacklist disable world \n \n§a§n§oクリックしてチャットにコマンドを入力",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist disable "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §benable §7<ワールド>",
+              "hover": "§7指定したワールドのブラックリストを有効にします。 \n \n§9例: §7/world blacklist enable world\n\n§a§n§oクリックしてチャットにコマンドを入力",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist enable "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §bhelp",
+              "hover": "§7このヘルプページを表示します。 \n \n§9例: §7/world blacklist help 1 \n \n§a§n§oクリックしてチャットにコマンドを入力",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist help"
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §blist §7<ワールド>",
+              "hover": "§7このワールドのブラックリストの登録をすべて表示します。 \n \n§9例: §7/world blacklist list world \n \n§a§n§oクリックしてチャットにコマンドを入力",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist list "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §bremove §7<ワールド> <プレイヤー>",
+              "hover": "§7プレイヤーをブラックリストから削除します。 \n \n§9例: §7/world blacklist remove world Dev7ex \n \n§a§n§oクリックしてチャットにコマンドを入力",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist remove "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bヒント: §7§eTab §7キーで自動補完できます!"
+            },
+            {
+              "text": "§bヒント: §7§e矢印キー §7でページを移動できます"
+            },
+            {
+              "text": ""
+            }
+          ]
+        },
+        "list": {
+          "usage": "%prefix% §c使用方法: /world blacklist <ワールド> list",
+          "message": "%prefix% §7プレイヤー: %user_names%"
+        },
+        "remove": {
+          "usage": "%prefix% §c使用方法: /world blacklist <ワールド> remove <プレイヤー>",
+          "already-removed": "%prefix% §7プレイヤー §a%user_name% §7はブラックリストに登録されていません",
+          "cancelled": "%prefix% §7プレイヤー §a%user_name% §7は§c削除されませんでした§7。操作はキャンセルされました §8[§cREASON§8]",
+          "successfully-removed": "%prefix% §7プレイヤー §a%user_name% §7をワールド §a%world_name% §7のブラックリストから削除しました"
+        }
+      },
+      "clone": {
+        "usage": "%prefix% §c使用方法: /world clone <ワールド> <名前>",
+        "starting": "%prefix% §7ワールド §a%world_name% §7のクローンを開始します...",
+        "cancelled": "%prefix% §7ワールド §a%world_name% §7のクローンはキャンセルされました",
+        "finishing": "%prefix% §7ワールド §a%world_name% §7のクローンを作成しました: §a%clone_world_name%"
+      },
+      "config": {
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world config §bhelp §7<ページ>",
+              "hover": "§7ヘルプページを表示します。 \n \n§9例: §7/world config help 1 \n \n§a§n§oクリックしてチャットにコマンドを入力",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world config help "
+              }
+            },
+            {
+              "text": "§7» §7/world config §breload",
+              "hover": "§7MultiWorldのconfig.jsonを再読み込みします \n \n§9情報: §cサーバーの再起動を推奨します \n \n§a§n§oクリックしてコマンドを実行",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world config reload"
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bヒント: §7§eTab §7キーで自動補完できます!"
+            },
+            {
+              "text": "§bヒント: §7§e矢印キー §7でページを移動できます"
+            },
+            {
+              "text": ""
+            }
+          ]
+        },
+        "reload": {
+          "usage": "%prefix% §c使用方法: /world config reload",
+          "starting": "%prefix% §7§a設定ファイル§7を再読み込みしています...",
+          "finishing": "%prefix% §7§a設定ファイル §7を再読み込みしました"
+        }
+      },
+      "confirm": {
+        "usage": "%prefix% §c使用方法: /world confirm",
+        "request-starting": "%prefix% §7確認が必要です。%seconds%秒以内に §a/world confirm §7を実行してください",
+        "request-cancelled": "%prefix% §c確認リクエストはキャンセルされました",
+        "request-expired": "%prefix% §c確認の有効期限が切れました。もう一度お試しください",
+        "successfully-confirmed": "%prefix% §a確認しました。操作を実行しました"
+      },
+      "create": {
+        "usage": "%prefix% §c使用方法: /world create <名前> <環境> <-g, -s, -t> <ジェネレーター | シード | タイプ>",
+        "starting": "%prefix% §7ワールド §a%world_name% §7を作成しています...",
+        "cancelled": "%prefix% §7ワールド §a%world_name% §7の作成は§cキャンセルされました",
+        "finishing": "%prefix% §7ワールド §a%world_name% §7を作成しました",
+        "failed": "%prefix% §7ワールド §a%world_name% §7の§c作成に失敗しました§7"
+      },
+      "debug": {
+        "usage": "%prefix% §c使用方法: /world debug",
+        "enabled": "%prefix% §7デバッグモード: §a有効",
+        "disabled": "%prefix% §7デバッグモード: §c無効"
+      },
+      "delete": {
+        "usage": "%prefix% §c使用方法: /world delete <ワールド>",
+        "starting": "%prefix% §7ワールド §a%world_name% §7を削除しています...",
+        "cancelled": "%prefix% §7ワールド §a%world_name% §7の削除は§cキャンセルされました",
+        "finishing": "%prefix% §7ワールド §a%world_name% §7を削除しました!",
+        "failed": "%prefix% §cワールド §6%world_name%§c を削除できませんでした。詳細はコンソールをご確認ください"
+      },
+      "flag": {
+        "usage": "%prefix% §c使用方法: /world flag <ワールド> <フラグ> <値>"
+      },
+      "gamerule": {
+        "usage": "%prefix% §c使用方法: /world gamerule <ワールド> <ゲームルール> <値>",
+        "successfully-set": "%prefix% §7ゲームルール §a%gamerule% §7を §a%value%§7 に設定しました。"
+      },
+      "generator": {
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world generator §bhelp §7<ページ>",
+              "hover": "§7ヘルプページを表示します。 \n \n§9例: §7/world generator help 1 \n \n§a§n§oクリックしてチャットにコマンドを入力",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world config help "
+              }
+            },
+            {
+              "text": "§7» §7/world generator §binfo §7<ジェネレーター>",
+              "hover": "§7ワールドジェネレーターの情報を表示します\n \n§9例: §7/world generator info TerraformGenerator \n \n§a§n§oクリックしてコマンドを実行",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world generator info "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bヒント: §7§eTab §7キーで自動補完できます!"
+            },
+            {
+              "text": "§bヒント: §7§e矢印キー §7でページを移動できます"
+            },
+            {
+              "text": ""
+            }
+          ]
+        }
+      },
+      "group": {
+        "create": {
+          "usage": "%prefix% §c使用方法: /world group create <名前> <ID>",
+          "successfully-created": "%prefix% §7グループ §a%colored_group_display_name% §7(ID: §a%group_id%§7)を作成しました"
+        },
+        "delete": {
+          "usage": "%prefix% §c使用方法: /world group delete <グループ>"
+        },
+        "edit": {
+          "usage": "%prefix% §c使用方法: /world group edit <グループ> <プロパティ> <値>"
+        },
+        "gui": {
+          "usage": "%prefix% §c使用方法: /world group gui"
+        },
+        "info": {
+          "usage": "%prefix% §c使用方法: /world group info <グループ>"
+        },
+        "list": {
+          "usage": "%prefix% §c使用方法: /world group list",
+          "message": "%prefix% §7グループ: %world_group_names%"
+        },
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world group §bcreate §7<名前> <ID>",
+              "hover": "§7新しいワールドグループを作成します \n \n§9例: §7/world group create farming 5 \n \n§a§n§oクリックしてチャットにコマンドを入力",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group create "
+              }
+            },
+            {
+              "text": "§7» §7/world group §bdelete §7<グループ>",
+              "hover": "§7既存のワールドグループを削除します \n \n§9例: §7/world group delete farming \n \n§a§n§oクリックしてチャットにコマンドを入力",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group delete "
+              }
+            },
+            {
+              "text": "§7» §7/world group §bedit §7<グループ> <プロパティ> <値>",
+              "hover": "",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group edit "
+              }
+            },
+            {
+              "text": "§7» §7/world group §bhelp §7<ページ>",
+              "hover": "",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group help "
+              }
+            },
+            {
+              "text": "§7» §7/world group §blist",
+              "hover": "",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group list "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bヒント: §7§eTab §7キーで自動補完できます!"
+            },
+            {
+              "text": "§bヒント: §7§e矢印キー §7でページを移動できます"
+            },
+            {
+              "text": ""
+            }
+          ]
+        }
+      },
+      "gui": {
+        "usage": "%prefix% §c使用方法: /world gui"
+      },
+      "help": {
+        "usage": "%prefix% §c使用方法: /world help <ページ>",
+        "1": [
+          {
+            "text": "§7» §7/world §bbackup §7<コマンド>",
+            "hover": "§7ワールドのバックアップを管理できます \n \n§9情報: §7詳細はヘルプページをご覧ください \n \n§a§n§oクリックしてヘルプページを開く",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world backup help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bblacklist §7<コマンド>",
+            "hover": "§7ワールドのブラックリストを管理できます \n \n§9情報: §7詳細はヘルプページをご覧ください \n \n§a§n§oクリックしてヘルプページを開く",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world blacklist help 1"
+            }
+          },
+          {
+            "text": "§7» §7/world §bclone §7<ワールド> <名前>",
+            "hover": "§7ワールドをクローンできます \n \n§9例: §7/world clone world cloned_world \n \n§a§n§oクリックしてチャットにコマンドを入力",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world clone "
+            }
+          },
+          {
+            "text": "§7» §7/world §bconfig §7<コマンド>",
+            "hover": "§7デフォルトの設定を管理できます \n \n§9情報: §7詳細はヘルプページをご覧ください \n \n§a§n§oクリックしてヘルプページを開く",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world config help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bconfirm",
+            "hover": "§7保留中の操作を確認して実行します \n \n§9例: §7/world confirm \n \n§a§n§oクリックしてチャットにコマンドを入力",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world confirm "
+            }
+          },
+          {
+            "text": "§7» §7/world §bcreate §7<名前> <環境> <オプション>",
+            "hover": "§7カスタム設定で新しいワールドを作成します \n \n§9例: \n§7/world create Terraform NORMAL -g §eTerraformGenerator \n§7/world create Canyon NORMAL -s §e81781890028 \n§7/world create LargeBiomes NORMAL -t §eLARGE_BIOMES \n \n§9パラメータ: \n§8» §7<名前> §8- §7新しいワールドの名前 \n§8» §7<環境> §8- §7ワールドの環境: \n     §8» §aNORMAL §7(オーバーワールド) \n     §8» §cNETHER §7(ネザー) \n     §8» §5THE_END §7(ジ・エンド) \n \n§a§n§oクリックしてチャットにコマンドを入力",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world create "
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§bヒント: §7§eTab §7キーで自動補完できます!"
+          },
+          {
+            "text": "§bヒント: §7§e矢印キー §7でページを移動できます"
+          },
+          {
+            "text": ""
+          }
+        ],
+        "2": [
+          {
+            "text": "§7» §7/world §bdebug",
+            "hover": "§7デバッグモードを有効にします (問題の調査や開発用) \n \n§a§n§oクリックしてチャットにコマンドを入力",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world debug "
+            }
+          },
+          {
+            "text": "§7» §7/world §bdelete §7<ワールド>",
+            "hover": "§7ワールドを削除できます \n \n§9例: §7/world delete world \n \n§a§n§oクリックしてチャットにコマンドを入力",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world delete "
+            }
+          },
+          {
+            "text": "§7» §7/world §bflag §7<ワールド> <プロパティ> <値>",
+            "hover": "§7ワールドごとのフラグを変更できます \n \n§9例: §7/world flag world SPAWN_ANIMALS false \n \n§a§n§oクリックしてチャットにコマンドを入力",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world flag "
+            }
+          },
+          {
+            "text": "§7» §7/world §bgamerule §7<ワールド> <ゲームルール> <値>",
+            "hover": "§7ワールドごとのゲームルールを変更できます \n \n§9例: §7/world gamerule world doFireTick false \n \n§a§n§oクリックしてチャットにコマンドを入力",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world gamerule "
+            }
+          },
+          {
+            "text": "§7» §7/world §bgroup §7<Create, Delete, Edit, Gui, Help, Info, List>",
+            "hover": "§7ワールドグループを管理します \n \n§9例: §7/world group help 1 \n \n§a§n§oクリックしてチャットにコマンドを入力",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world group help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bhelp §7<ページ>",
+            "hover": "§7ヘルプページを表示します。 \n \n§9例: §7/world help 1 \n \n§a§n§oクリックしてチャットにコマンドを入力",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bimport §7<ワールド> <環境> <-g, -t> <ジェネレーター | タイプ>",
+            "hover": "§7未登録のワールドを MultiWorld のシステムに追加できます \n \n§9例: §7/world import Lobby NORMAL -g VoidWorldGenerator \n \n§a§n§oクリックしてチャットにコマンドを入力",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world import "
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§bヒント: §7§eTab §7キーで自動補完できます!"
+          },
+          {
+            "text": "§bヒント: §7§e矢印キー §7でページを移動できます"
+          },
+          {
+            "text": ""
+          }
+        ],
+        "3": [
+          {
+            "text": "§7» §7/world §binfo §7<ワールド> <ページ>",
+            "hover": "§7ワールドの情報を表示します \n \n§9例: §7/world info world \n \n§a§n§oクリックしてチャットにコマンドを入力",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world info "
+            }
+          },
+          {
+            "text": "§7» §7/world §blink §7<ワールド> <Nether | End> <ワールド>",
+            "hover": "§7複数のワールドを通常のポータルでつなげます\n \n§9例: §7/world link world2 NETHER world_nether \n \n§a§n§oクリックしてチャットにコマンドを入力",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world link "
+            }
+          },
+          {
+            "text": "§7» §7/world §blist",
+            "hover": "§7すべてのワールドの一覧を表示します \n \n§7下線付きのワールドは現在いるワールドです \n \n§9例: /world list \n \n§a§n§oクリックしてコマンドを実行",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world list "
+            }
+          },
+          {
+            "text": "§7» §7/world §bload §7<ワールド>",
+            "hover": "§7ロードされていないワールドをロードします \n \n§9例: §7/world load world_nether \n \n§a§n§oクリックしてチャットにコマンドを入力",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world load "
+            }
+          },
+          {
+            "text": "§7» §7/world §bsetspawn",
+            "hover": "§7現在位置をワールドのスポーン地点に設定します \n \n§9例: §7/world setspawn \n \n§a§n§oクリックしてコマンドを実行",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world setspawn"
+            }
+          },
+          {
+            "text": "§7» §7/world §bteleport §7<セレクター> <ワールド>",
+            "hover": "§7あなたや他のプレイヤーを別のワールドにテレポートします \n \n§9例: \n§7/world teleport @a world_nether \n§7/world teleport world_nether \n§7/world teleport Dev7ex world_nether \n \n§9パラメータ: \n§8» §7@a §8- §7全プレイヤー \n§8» §7@e §8- §7全エンティティ \n§8» §7@p §8- §7最も近いプレイヤー \n§8» §7@r §8- §7ランダムなプレイヤー \n§8» §7@s §8- §7コマンドを実行したプレイヤー \n \n§a§n§oクリックしてチャットにコマンドを入力",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world teleport "
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§bヒント: §7§eTab §7キーで自動補完できます!"
+          },
+          {
+            "text": "§bヒント: §7§e矢印キー §7でページを移動できます"
+          },
+          {
+            "text": ""
+          }
+        ],
+        "4": [
+          {
+            "text": "§7» §7/world §bunload §7<ワールド>",
+            "hover": "§7ロード中のワールドをアンロードします \n \n§9例: §7/world unload Aether \n \n§a§n§oクリックしてチャットにコマンドを入力",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world unload "
+            }
+          },
+          {
+            "text": "§7» §7/world §bversion §7<Check | Help | Report>",
+            "hover": "§7アップデートの確認や不具合の報告ができます \n \n§9情報: §7詳細はヘルプページをご覧ください \n \n§a§n§oクリックしてヘルプページを開く",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world version help 1"
+            }
+          },
+          {
+            "text": "§7» §7/world §bwhitelist §7<ワールド> <Enable | Disable | Add | Remove | List> <名前>",
+            "hover": "§7ワールドのホワイトリストを管理できます \n \n§9情報: §7詳細はヘルプページをご覧ください \n \n§a§n§oクリックしてヘルプページを開く",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world whitelist help 1"
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§bヒント: §7§eTab §7キーで自動補完できます!"
+          },
+          {
+            "text": "§bヒント: §7§e矢印キー §7でページを移動できます"
+          },
+          {
+            "text": ""
+          }
+        ]
+      },
+      "import": {
+        "usage": "%prefix% §c使用方法: /world import <?>"
+      },
+      "info": {
+        "usage": "%prefix% §c使用方法: /world info <ワールド>"
+      },
+      "language": {
+        "help": {
+          "usage": "%prefix% §c使用方法: /world language help <ページ>"
+        },
+        "info": {
+          "usage": "%prefix% §c使用方法: /world language info <言語>",
+          "message": {
+            "1": [
+              {
+                "text": "§7作者: %name%",
+                "hover": "翻訳の作者"
+              },
+              {
+                "text": "§7Webサイト: %website%",
+                "hover": "サイトを開く"
+              },
+              {
+                "text": "§7連絡先: %contact%",
+                "hover": "連絡方法"
+              },
+              {
+                "text": "§7協力者: %contributors%",
+                "hover": "貢献してくださった方々"
+              },
+              {
+                "text": "§7プラグインのバージョン: %version%",
+                "hover": "対応しているプラグインのバージョン"
+              },
+              {
+                "text": "§7備考: %notes%",
+                "hover": "補足情報"
+              },
+              {
+                "text": "§7最終更新: §a%last-update%",
+                "hover": "最後に更新された日付"
+              }
+            ]
+          }
+        },
+        "list": {
+          "usage": "%prefix% §c使用方法: ",
+          "message": "%prefix% §7言語: %locale_names%"
+        }
+      },
+      "link": {
+        "usage": "%prefix% §c使用方法: "
+      },
+      "list": {
+        "usage": "%prefix% §c使用方法: §c/world list",
+        "message": "%prefix% §7ワールド: %world_names%",
+        "hover": "§e§l情報: §7ワールド名をクリックするとテレポートします"
+      },
+      "load": {
+        "usage": "%prefix% §c使用方法: /world load <ワールド>",
+        "starting": "%prefix% §7ワールド §a%world_name% §7をロードしています...",
+        "finishing": "%prefix% §7ワールド §a%world_name% §7をロードしました!",
+        "failed": "%prefix% §cワールド §6%world_name%§c をロードできませんでした。詳細はコンソールをご確認ください"
+      },
+      "rename": {
+        "usage": "%prefix% §c使用方法: "
+      },
+      "setspawn": {
+        "usage": "%prefix% §c使用方法: /world setspawn",
+        "successfully-set": "%prefix% §7ワールド §a%world_name% §7のスポーン地点を設定しました"
+      },
+      "teleport": {
+        "usage": {
+          "admin": "%prefix% §c使用方法: §c/world teleport <セレクター> <ワールド>",
+          "user": "%prefix% §c使用方法: §c/world teleport <ワールド>"
+        },
+        "failure": {
+          "sender": {
+            "missing-permission": "%prefix% §c権限がありません: §6%world_name%§7"
+          },
+          "target": {
+            "already-there": "%prefix% §7現在いるワールド: §6%world_name%"
+          }
+        },
+        "success": {
+          "sender": {
+            "self": "%prefix% §7ワールド §a%world_name%§7 にテレポートしました。",
+            "single": "%prefix% §a%player_name% §7がワールド §a%world_name%§7 にテレポートしました。",
+            "multiple": "%prefix% §7ワールド §a%world_name%§7 にテレポートしたプレイヤー数: %amount%"
+          },
+          "target": {
+            "single": "%prefix% §7§a%sender_name% §7によってワールド §a%world_name%§7 にテレポートされました。",
+            "multiple": "%prefix% §7ワールド §a%world_name%§7 にテレポートしました。"
+          }
+        }
+      },
+      "unload": {
+        "usage": "%prefix% §c使用方法: /world unload <ワールド>",
+        "starting": "%prefix% §7ワールド §a%world_name% §7をアンロードしています...",
+        "finishing": "%prefix% §7ワールド §a%world_name% §7をアンロードしました!",
+        "failed": "%prefix% §cワールド §6%world_name%§c をアンロードできませんでした。詳細はコンソールをご確認ください"
+      },
+      "version": {
+        "check": {
+          "usage": "%prefix% §c使用方法: /version check",
+          "message": {
+            "text": "",
+            "hover": "",
+            "click": {
+              "action": "OPEN_URL",
+              "text": "https://modrinth.com/plugin/multiworld-bukkit"
+            }
+          }
+        },
+        "help": {
+          "usage": "%prefix% §c使用方法: /world version help <ページ>",
+          "1": [
+            {
+              "text": "§7» §7/world version §bcheck",
+              "hover": "§7新しいバージョンがあるか確認します \n \n§9例: §7/world version check \n \n§a§n§oクリックしてコマンドを実行",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world version check "
+              }
+            },
+            {
+              "text": "§7» §7/world version §bhelp §7<ページ>",
+              "hover": "§7ヘルプページを表示します。 \n \n§9例: §7/world version help 1 \n \n§a§n§oクリックしてチャットにコマンドを入力",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world version help "
+              }
+            },
+            {
+              "text": "§7» §7/world version §binfo",
+              "hover": "§7導入しているプラグインの詳細情報を表示します \n \n§9例: \n§7/world version info \n \n§a§n§oクリックしてコマンドを実行",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world version info "
+              }
+            },
+            {
+              "text": "§7» §7/world version §breport",
+              "hover": "§7不具合や問題を報告するためのレポートを作成します \n \n§9例: §7/world backup help 1 \n \n§a§n§oクリックしてコマンドを実行",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world version report "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bヒント: §7§eTab §7キーで自動補完できます!"
+            },
+            {
+              "text": "§bヒント: §7§e矢印キー §7でページを移動できます"
+            }
+          ]
+        },
+        "info": {
+          "usage": "%prefix% §c使用方法: /version info",
+          "message": {
+            "1": [
+              {
+                "text": "§7開発者: §bDev7ex",
+                "hover": "§8» §bDev7ex §8- §7創設者兼リード開発者: §bMultiWorld \n \n§a§n§oクリックしてDiscordに参加",
+                "click": {
+                  "action": "OPEN_URL",
+                  "text": "https://discord.dev7ex.com"
+                }
+              },
+              {
+                "text": "§7コントリビューター: §b%authors%",
+                "hover": "§8» §7開発協力者・共同開発者: §bMultiWorld \n§8» §7ご協力ありがとうございます!"
+              },
+              {
+                "text": "§7プラグインのバージョン: §b%plugin_version%",
+                "hover": "§8» §7現在のバージョン: §bMultiWorld \n§8» §7不具合の報告やご提案: §e/world version report"
+              },
+              {
+                "text": "§7サーバーソフトウェア: §b%server_software%",
+                "hover": "§8» §7使用中のサーバープラットフォーム \n§8» §b例: §ePaper, Purpur"
+              },
+              {
+                "text": "§7Minecraftのバージョン: §b%server_version%",
+                "hover": "§8» §7サーバーの §bMinecraft §7バージョン \n§8» §7プラグインの互換性に重要です"
+              },
+              {
+                "text": "§7Javaのバージョン: §b%java_version%",
+                "hover": "§8» §7使用中の §bJava環境 \n§8» §7推奨: §eJava ${project.source.version} 以上"
+              },
+              {
+                "text": "§7オペレーティングシステム: §b%os_name% §8(§7%os_arch%§8)",
+                "hover": "§8» §7サーバーのOS \n§8» §b例: §eLinux x64, Windows ARM"
+              },
+              {
+                "text": "§7関連リンク: §bModrinth",
+                "hover": "§8» §7Modrinthの §bプラグイン §7ページ \n \n §a§oクリックしてページを開く",
+                "click": {
+                  "action": "OPEN_URL",
+                  "text": "https://modrinth.com/plugin/multiworld"
+                }
+              }
+            ]
+          }
+        },
+        "report": {
+          "usage": "%prefix% §c使用方法: /version report"
+        }
+      },
+      "whitelist": {
+        "add": {
+          "usage": "%prefix% §c使用方法: "
+        },
+        "disable": {
+          "usage": "%prefix% §c使用方法: "
+        },
+        "enable": {
+          "usage": "%prefix% §c使用方法: "
+        },
+        "help": {
+          "usage": "%prefix% §c使用方法: "
+        },
+        "list": {
+          "usage": "%prefix% §c使用方法: "
+        },
+        "remove": {
+          "usage": "%prefix% §c使用方法: "
+        }
+      }
+    },
+    "worlds": {
+      "usage": "%prefix% §c使用方法: /worlds"
+    }
+  },
+  "format": {
+    "date": "dd.MM.yyyy",
+    "date-time": "dd.MM.yyyy-HH:mm:ss",
+    "time": "HH:mm:ss"
+  },
+  "message": {
+    "no-permission": "§c申し訳ありません、このコマンドを実行する権限がありません。誤りだと思われる場合は、サーバー管理者にお問い合わせください。",
+    "no-console-command": "%prefix% §cコマンド §6%command_name% §cはプレイヤーのみ実行できます!",
+    "no-player-command": "%prefix% §cコマンド §6%command_name% §cはコンソールからのみ実行できます!",
+    "no-player-found": "%prefix% §cプレイヤー §6%player_name% §cは見つかりません",
+    "chunk": {
+      "unload": {
+        "starting": "%prefix% §7ワールド §a%world_name% §7のチャンクをアンロードしています...",
+        "finishing": "%prefix% §7ワールド §a%world_name% §7のチャンクをアンロードしました!"
+      }
+    },
+    "layout": {
+      "header": [
+        {
+          "text": " "
+        },
+        {
+          "text": "§8§m                         §r§r %placeholder% §8§m                         §8"
+        },
+        {
+          "text": " "
+        }
+      ],
+      "footer": [
+        {
+          "text": " "
+        },
+        {
+          "text": "§8§m                         §r§r %placeholder% §8§m                         §8"
+        },
+        {
+          "text": " "
+        }
+      ]
+    },
+    "pagination": {
+      "indicator": "§7ページ: ",
+      "previous": "§7前のページ",
+      "next": "§7次のページ",
+      "goto": "§7ページへ移動: §a%page_index%",
+      "not-found": "%prefix% §cページ §6%page% §cは見つかりません",
+      "out-of-range": "%prefix% §cページ番号が無効です。有効範囲: 1 - %maximum_pages%"
+    },
+    "world": {
+      "backup": {
+        "creation-delay": "%prefix% §7ワールド §a%world_name% §7の次のバックアップを作成するまで、あと §a%seconds% §7秒お待ちください",
+        "no-entries": "%prefix% §cワールド §6%world_name% §cにはバックアップがありません",
+        "not-exists": "%prefix% §cタイムスタンプ §6%world_backup_name% §cのバックアップは見つかりません",
+        "in-progress": "%prefix% §cワールド §6%world_name% §cでは既に別のバックアップ操作が実行中です"
+      },
+      "flag": {
+        "successfully-set": "%prefix% §7ワールド §a%world_name% §7のフラグ §a%flag_name% §7を §a%value% §7に設定しました"
+      },
+      "gamerule": {
+        "not-exists": "%prefix% §cゲームルール §6%gamerule% §cは存在しません",
+        "invalid-value": "%prefix% §c値 §6%value% §cはゲームルール §6%gamerule%§c では無効です"
+      },
+      "group": {
+        "already-exists": {
+          "name": "%prefix% §7名前 §a%group_name%§7 のグループは既に存在します",
+          "id": "%prefix% §7ID §a%group_id%§7 のグループは既に存在します"
+        },
+        "delete": {
+          "protected": "%prefix% §7グループ §a%group_colored_display_name% §7は削除から保護されています",
+          "successfully-deleted": ""
+        },
+        "not-exists": {
+          "name": "%prefix% §c名前が次のグループは存在しません: §6%group_name%",
+          "id": "%prefix% §cIDが次のグループは存在しません: §6%group_id%"
+        }
+      },
+      "already-exists": "%prefix% §7名前 §a%world_colored_display_name%§7 のワールドは既に存在します",
+      "already-loaded": "%prefix% §7ワールド §a%world_name% §7は既にロードされています",
+      "delete-protected": "%prefix% §7ワールド §a%world_name% §7は削除から保護されています",
+      "directory-not-found": "%prefix% §7ワールド §a%world_name%§7 のフォルダが見つかりません",
+      "environment-invalid": "%prefix% §7環境 §6%environment_name% §7は§c無効§7です",
+      "generator-invalid": "%prefix% §7ジェネレーター §6%generator_name% §7は§c無効§7です",
+      "not-exists": "%prefix% §cワールド §6%world_name% §cは存在しません§7",
+      "not-loaded": "%prefix% §7ワールド §a%world_name% §7はロードされていません",
+      "invalid-seed": "%prefix% §7指定されたシード §6%seed% §7は§c無効§7です",
+      "invalid-type": "%prefix% §7ワールドタイプ §6%world_type% §7は§c無効§7です",
+      "unload-protected": "%prefix% §7ワールド §a%world_name% §7はアンロードから保護されています",
+      "runtime-unsupported": "%prefix% §7Foliaの動作中は、ワールド §a%world_name% §7を作成、ロード、アンロードできません",
+      "restart-required": "%prefix% §7ワールド §a%world_name% §7を登録しました。次回のサーバー再起動後にロードされ、メインワールドのシードを使用します",
+      "name-invalid": "%prefix% §7ワールド名 §6%world_name% §7は§c無効§7です。使用できる文字: §aA-Z, a-z, 0-9, _ §7と §a- §7(最大64文字)",
+      "directory-exists": "%prefix% §7ワールド §a%world_name% §7のフォルダは既に存在します。次のコマンドを使用してください: §a/world import",
+      "whitelist-blocked": "%prefix% §7ホワイトリストに登録されて§cいない§7ため、このワールドには入れません"
+    },
+    "validation": {
+      "invalid-number": "%prefix% §c入力値 §6%input%§c は数値ではありません",
+      "invalid-boolean": "%prefix% §c入力値 §6%input%§c は真偽値 (true/false) ではありません",
+      "invalid-selector": "%prefix% §c入力値 §6%input%§c は有効なセレクターではありません"
+    }
+  },
+  "meta": {
+    "author": "§aDev7ex",
+    "website": "§9https://github.com/Dev7ex",
+    "contact": "§9https://discord.dev7ex.com",
+    "contributors": [
+      "§eGG-MD"
+    ],
+    "notes": "§7言語ファイル: §bMultiWorld §7/ 作者 §aDev7ex",
+    "file-version": "§a1.0.0",
+    "supported-plugin-version": {
+      "min": "§a1.8.0-SNAPSHOT",
+      "max": "§a1.8.2-SNAPSHOT"
+    },
+    "last-update": 1750275645461
+  }
+}

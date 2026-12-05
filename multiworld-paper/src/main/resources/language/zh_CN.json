@@ -1,0 +1,971 @@
+{
+  "command": {
+    "world": {
+      "backup": {
+        "clear": {
+          "usage": "%prefix% §c用法：/world backup clear <世界>",
+          "starting": "%prefix% §7正在删除世界 §a%world_name% §7的所有备份",
+          "cancelled": "%prefix% §7删除世界 §a%world_name% §7的备份的操作已§c取消 §8[§cREASON§8]",
+          "finishing": "%prefix% §7世界 §a%world_name% §7的所有备份已成功删除"
+        },
+        "create": {
+          "usage": "%prefix% §c用法：/world backup create <世界>",
+          "starting": "%prefix% §7正在创建世界 §a%world_name% §7的备份",
+          "cancelled": "%prefix% §7创建世界 §a%world_name% §7的备份的操作已§c取消 §8[§cREASON§8]",
+          "finishing": "%prefix% §7世界 §a%world_name% §7的备份已成功创建"
+        },
+        "delete": {
+          "usage": "%prefix% §c用法：/world backup delete <世界> <备份>",
+          "starting": "%prefix% §7正在删除世界 §a%world_name% §7的备份 §a%world_backup_name% §7",
+          "cancelled": "%prefix% §7删除备份 §a%world_backup_name% §7的操作已§c取消 §8[§cREASON§8]",
+          "finishing": "%prefix% §7世界 §a%world_name% §7的备份 §a%world_backup_name% §7已成功删除"
+        },
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world backup §bclear §7<世界>",
+              "hover": "§7删除该世界的所有备份 \n \n§9示例：§7/world backup clear world \n \n§a§n§o点击将命令填入聊天栏",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup clear "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §bcreate §7<世界>",
+              "hover": "§7为指定世界创建备份。 \n \n§9示例：§7/world backup create world \n \n§a§n§o点击将命令填入聊天栏",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup create "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §bdelete §7<世界> <备份>",
+              "hover": "§7永久删除所选备份 \n \n§9示例：\n§7/world backup delete world <时间> \n \n§a§n§o点击将命令填入聊天栏",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup delete "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §bhelp §7<页码>",
+              "hover": "§7显示帮助页面。 \n \n§9示例：§7/world backup help 1 \n \n§a§n§o点击将命令填入聊天栏",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup help "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §blist §7<世界>",
+              "hover": "§7显示该世界的所有备份。 \n \n§9示例：§7/world backup list world \n \n§a§n§o点击将命令填入聊天栏",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup list "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §brestore §7<世界> <备份>",
+              "hover": "§7恢复备份。 \n \n§9示例：§7/world backup restore world backup_01 \n \n§a§n§o点击将命令填入聊天栏",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup restore "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§b提示：§7按 §eTab §7键可自动补全！"
+            },
+            {
+              "text": "§b提示：§7使用§e方向键§7进行导航"
+            },
+            {
+              "text": ""
+            }
+          ]
+        },
+        "list": {
+          "usage": "%prefix% §c用法：/world backup list <世界>",
+          "message": "%prefix% §7备份：%world_backup_names%"
+        },
+        "restore": {
+          "usage": "%prefix% §c用法：/world backup restore <世界> <备份>",
+          "starting": "%prefix% §7正在为世界 §a%world_name% §7恢复备份 §a%world_backup_name%§7...",
+          "cancelled": "%prefix% §7恢复备份 §a%world_backup_name% §7的操作已§c取消 §8[§cREASON§8]",
+          "finishing": "%prefix% §7世界 §a%world_name% §7的备份 §a%world_backup_name% §7已成功恢复",
+          "failed": "%prefix% §c无法为世界 §6%world_name% §c恢复备份 §6%world_backup_name% §c（详情请查看控制台）"
+        }
+      },
+      "blacklist": {
+        "add": {
+          "usage": "%prefix% §c用法：/world blacklist <世界> add <玩家>",
+          "already-added": "%prefix% §7玩家 §a%user_name% §7已在黑名单中",
+          "cancelled": "%prefix% §7玩家 §a%user_name% §7尚§c未§7添加，操作已取消 §8[§cREASON§8]",
+          "successfully-added": "%prefix% §7您已将玩家 §a%user_name% §7加入世界 §a%world_name% §7的黑名单"
+        },
+        "disable": {
+          "usage": "%prefix% §c用法：/world blacklist <世界> disable",
+          "already-disabled": "%prefix% §7世界 §a%world_name% §7的黑名单已处于关闭状态",
+          "cancelled": "%prefix% §7关闭世界 §a%world_name% §7黑名单的操作已取消 §8[§cREASON§8]",
+          "successfully-disabled": "%prefix% §7您已关闭世界 §a%world_name%§7 的黑名单"
+        },
+        "enable": {
+          "usage": "%prefix% §c用法：/world blacklist <世界> enable",
+          "already-enabled": "%prefix% §7世界 §a%world_name% §7的黑名单已处于开启状态",
+          "cancelled": "%prefix% §7开启世界 §a%world_name% §7黑名单的操作已取消 §8[§cREASON§8]",
+          "successfully-enabled": "%prefix% §7您已开启世界 §a%world_name%§7 的黑名单"
+        },
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world blacklist §badd §7<世界> <玩家>",
+              "hover": "§7将玩家加入黑名单。 \n \n§9示例：§7/world blacklist add world Dev7ex \n \n§a§n§o点击将命令填入聊天栏",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist add "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §bdisable §7<世界>",
+              "hover": "§7关闭指定世界的黑名单。 \n \n§9示例：§7/world blacklist disable world \n \n§a§n§o点击将命令填入聊天栏",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist disable "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §benable §7<世界>",
+              "hover": "§7开启指定世界的黑名单。 \n \n§9示例：§7/world blacklist enable world\n\n§a§n§o点击将命令填入聊天栏",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist enable "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §bhelp",
+              "hover": "§7显示此帮助页面。 \n \n§9示例：§7/world blacklist help 1 \n \n§a§n§o点击将命令填入聊天栏",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist help"
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §blist §7<世界>",
+              "hover": "§7显示该世界黑名单中的所有条目。 \n \n§9示例：§7/world blacklist list world \n \n§a§n§o点击将命令填入聊天栏",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist list "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §bremove §7<世界> <玩家>",
+              "hover": "§7将玩家移出黑名单。 \n \n§9示例：§7/world blacklist remove world Dev7ex \n \n§a§n§o点击将命令填入聊天栏",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist remove "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§b提示：§7按 §eTab §7键可自动补全！"
+            },
+            {
+              "text": "§b提示：§7使用§e方向键§7进行导航"
+            },
+            {
+              "text": ""
+            }
+          ]
+        },
+        "list": {
+          "usage": "%prefix% §c用法：/world blacklist <世界> list",
+          "message": "%prefix% §7玩家：%user_names%"
+        },
+        "remove": {
+          "usage": "%prefix% §c用法：/world blacklist <世界> remove <玩家>",
+          "already-removed": "%prefix% §7玩家 §a%user_name% §7不在黑名单中",
+          "cancelled": "%prefix% §7玩家 §a%user_name% §7尚§c未§7被移除，操作已取消 §8[§cREASON§8]",
+          "successfully-removed": "%prefix% §7您已将玩家 §a%user_name% §7移出世界 §a%world_name% §7的黑名单"
+        }
+      },
+      "clone": {
+        "usage": "%prefix% §c用法：/world clone <世界> <名称>",
+        "starting": "%prefix% §7正在克隆世界 §a%world_name% §7...",
+        "cancelled": "%prefix% §7克隆世界 §a%world_name% §7的操作已取消",
+        "finishing": "%prefix% §7世界 §a%world_name% §7已成功克隆为 §a%clone_world_name%"
+      },
+      "config": {
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world config §bhelp §7<页码>",
+              "hover": "§7显示帮助页面。 \n \n§9示例：§7/world config help 1 \n \n§a§n§o点击将命令填入聊天栏",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world config help "
+              }
+            },
+            {
+              "text": "§7» §7/world config §breload",
+              "hover": "§7重新加载 MultiWorld 插件的 config.json \n \n§9信息：§c建议重启服务器 \n \n§a§n§o点击执行命令",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world config reload"
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§b提示：§7按 §eTab §7键可自动补全！"
+            },
+            {
+              "text": "§b提示：§7使用§e方向键§7进行导航"
+            },
+            {
+              "text": ""
+            }
+          ]
+        },
+        "reload": {
+          "usage": "%prefix% §c用法：/world config reload",
+          "starting": "%prefix% §7正在重新加载§a配置文件§7...",
+          "finishing": "%prefix% §7§a配置文件§7已成功重新加载"
+        }
+      },
+      "confirm": {
+        "usage": "%prefix% §c用法：/world confirm",
+        "request-starting": "%prefix% §7需要确认。请在 %seconds% 秒内使用命令 §a/world confirm §7确认。",
+        "request-cancelled": "%prefix% §c确认请求已取消",
+        "request-expired": "%prefix% §c确认已超时，请重试",
+        "successfully-confirmed": "%prefix% §a已确认，操作已执行"
+      },
+      "create": {
+        "usage": "%prefix% §c用法：/world create <名称> <维度> <-g, -s, -t> <生成器 | 种子 | 类型>",
+        "starting": "%prefix% §7正在创建世界 §a%world_name% §7...",
+        "cancelled": "%prefix% §7创建世界 §a%world_name% §7的操作已§c取消",
+        "finishing": "%prefix% §7世界 §a%world_name% §7已成功创建",
+        "failed": "%prefix% §7世界 §a%world_name% §7创建§c失败§7"
+      },
+      "debug": {
+        "usage": "%prefix% §c用法：/world debug",
+        "enabled": "%prefix% §7调试模式已§a开启",
+        "disabled": "%prefix% §7调试模式已§c关闭"
+      },
+      "delete": {
+        "usage": "%prefix% §c用法：/world delete <世界>",
+        "starting": "%prefix% §7正在删除世界 §a%world_name% §7...",
+        "cancelled": "%prefix% §7删除世界 §a%world_name% §7的操作已§c取消",
+        "finishing": "%prefix% §7世界 §a%world_name% §7已成功删除！",
+        "failed": "%prefix% §c无法删除世界 §6%world_name%§c，详情请查看控制台"
+      },
+      "flag": {
+        "usage": "%prefix% §c用法：/world flag <世界> <标志> <值>"
+      },
+      "gamerule": {
+        "usage": "%prefix% §c用法：/world gamerule <世界> <游戏规则> <值>",
+        "successfully-set": "%prefix% §7您已将游戏规则 §a%gamerule% §7设置为 §a%value%§7。"
+      },
+      "generator": {
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world generator §bhelp §7<页码>",
+              "hover": "§7显示帮助页面。 \n \n§9示例：§7/world generator help 1 \n \n§a§n§o点击将命令填入聊天栏",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world config help "
+              }
+            },
+            {
+              "text": "§7» §7/world generator §binfo §7<生成器>",
+              "hover": "§7显示世界生成器的信息\n \n§9示例：§7/world generator info TerraformGenerator \n \n§a§n§o点击执行命令",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world generator info "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§b提示：§7按 §eTab §7键可自动补全！"
+            },
+            {
+              "text": "§b提示：§7使用§e方向键§7进行导航"
+            },
+            {
+              "text": ""
+            }
+          ]
+        }
+      },
+      "group": {
+        "create": {
+          "usage": "%prefix% §c用法：/world group create <名称> <ID>",
+          "successfully-created": "%prefix% §7世界组 §a%colored_group_display_name% §7（ID §a%group_id%§7）已成功创建"
+        },
+        "delete": {
+          "usage": "%prefix% §c用法：/world group delete <组>"
+        },
+        "edit": {
+          "usage": "%prefix% §c用法：/world group edit <组> <属性> <值>"
+        },
+        "gui": {
+          "usage": "%prefix% §c用法：/world group gui"
+        },
+        "info": {
+          "usage": "%prefix% §c用法：/world group info <组>"
+        },
+        "list": {
+          "usage": "%prefix% §c用法：/world group list",
+          "message": "%prefix% §7世界组：%world_group_names%"
+        },
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world group §bcreate §7<名称> <ID>",
+              "hover": "§7创建新的世界组 \n \n§9示例：§7/world group create farming 5 \n \n§a§n§o点击将命令填入聊天栏",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group create "
+              }
+            },
+            {
+              "text": "§7» §7/world group §bdelete §7<组>",
+              "hover": "§7删除已有的世界组 \n \n§9示例：§7/world group delete farming \n \n§a§n§o点击将命令填入聊天栏",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group delete "
+              }
+            },
+            {
+              "text": "§7» §7/world group §bedit §7<组> <属性> <值>",
+              "hover": "",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group edit "
+              }
+            },
+            {
+              "text": "§7» §7/world group §bhelp §7<页码>",
+              "hover": "",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group help "
+              }
+            },
+            {
+              "text": "§7» §7/world group §blist",
+              "hover": "",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group list "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§b提示：§7按 §eTab §7键可自动补全！"
+            },
+            {
+              "text": "§b提示：§7使用§e方向键§7进行导航"
+            },
+            {
+              "text": ""
+            }
+          ]
+        }
+      },
+      "gui": {
+        "usage": "%prefix% §c用法：/world gui"
+      },
+      "help": {
+        "usage": "%prefix% §c用法：/world help <页码>",
+        "1": [
+          {
+            "text": "§7» §7/world §bbackup §7<命令>",
+            "hover": "§7用于管理世界备份 \n \n§9信息：§7详情请查看帮助页面 \n \n§a§n§o点击打开帮助页面",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world backup help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bblacklist §7<命令>",
+            "hover": "§7用于管理世界黑名单 \n \n§9信息：§7详情请查看帮助页面 \n \n§a§n§o点击打开帮助页面",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world blacklist help 1"
+            }
+          },
+          {
+            "text": "§7» §7/world §bclone §7<世界> <名称>",
+            "hover": "§7用于克隆世界 \n \n§9示例：§7/world clone world cloned_world \n \n§a§n§o点击将命令填入聊天栏",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world clone "
+            }
+          },
+          {
+            "text": "§7» §7/world §bconfig §7<命令>",
+            "hover": "§7用于管理默认配置 \n \n§9信息：§7详情请查看帮助页面 \n \n§a§n§o点击打开帮助页面",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world config help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bconfirm",
+            "hover": "§7确认待处理的操作 \n \n§9示例：§7/world confirm \n \n§a§n§o点击将命令填入聊天栏",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world confirm "
+            }
+          },
+          {
+            "text": "§7» §7/world §bcreate §7<名称> <维度> <选项>",
+            "hover": "§7使用自定义设置创建新世界 \n \n§9示例：\n§7/world create Terraform NORMAL -g §eTerraformGenerator \n§7/world create Canyon NORMAL -s §e81781890028 \n§7/world create LargeBiomes NORMAL -t §eLARGE_BIOMES \n \n§9参数：\n§8» §7<名称> §8- §7新世界的名称 \n§8» §7<维度> §8- §7世界的维度： \n     §8» §aNORMAL §7（主世界） \n     §8» §cNETHER §7（下界） \n     §8» §5THE_END §7（末地） \n \n§a§n§o点击将命令填入聊天栏",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world create "
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§b提示：§7按 §eTab §7键可自动补全！"
+          },
+          {
+            "text": "§b提示：§7使用§e方向键§7进行导航"
+          },
+          {
+            "text": ""
+          }
+        ],
+        "2": [
+          {
+            "text": "§7» §7/world §bdebug",
+            "hover": "§7开启调试模式（用于排查问题或开发） \n \n§a§n§o点击将命令填入聊天栏",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world debug "
+            }
+          },
+          {
+            "text": "§7» §7/world §bdelete §7<世界>",
+            "hover": "§7用于删除世界 \n \n§9示例：§7/world delete world \n \n§a§n§o点击将命令填入聊天栏",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world delete "
+            }
+          },
+          {
+            "text": "§7» §7/world §bflag §7<世界> <属性> <值>",
+            "hover": "§7用于修改世界的单项标志 \n \n§9示例：§7/world flag world SPAWN_ANIMALS false \n \n§a§n§o点击将命令填入聊天栏",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world flag "
+            }
+          },
+          {
+            "text": "§7» §7/world §bgamerule §7<世界> <游戏规则> <值>",
+            "hover": "§7用于修改世界的单项游戏规则 \n \n§9示例：§7/world gamerule world doFireTick false \n \n§a§n§o点击将命令填入聊天栏",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world gamerule "
+            }
+          },
+          {
+            "text": "§7» §7/world §bgroup §7<Create, Delete, Edit, Gui, Help, Info, List>",
+            "hover": "§7用于管理世界组 \n \n§9示例：§7/world group help 1 \n \n§a§n§o点击将命令填入聊天栏",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world group help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bhelp §7<页码>",
+            "hover": "§7显示帮助页面。 \n \n§9示例：§7/world help 1 \n \n§a§n§o点击将命令填入聊天栏",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bimport §7<世界> <维度> <-g, -t> <生成器 | 类型>",
+            "hover": "§7用于将未注册的世界导入 MultiWorld 系统 \n \n§9示例：§7/world import Lobby NORMAL -g VoidWorldGenerator \n \n§a§n§o点击将命令填入聊天栏",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world import "
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§b提示：§7按 §eTab §7键可自动补全！"
+          },
+          {
+            "text": "§b提示：§7使用§e方向键§7进行导航"
+          },
+          {
+            "text": ""
+          }
+        ],
+        "3": [
+          {
+            "text": "§7» §7/world §binfo §7<世界> <页码>",
+            "hover": "§7显示世界信息 \n \n§9示例：§7/world info world \n \n§a§n§o点击将命令填入聊天栏",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world info "
+            }
+          },
+          {
+            "text": "§7» §7/world §blink §7<世界> <Nether | End> <世界>",
+            "hover": "§7通过标准传送门连接多个世界\n \n§9示例：§7/world link world2 NETHER world_nether \n \n§a§n§o点击将命令填入聊天栏",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world link "
+            }
+          },
+          {
+            "text": "§7» §7/world §blist",
+            "hover": "§7显示所有世界的列表 \n \n§7带下划线的世界即为您当前所在的世界 \n \n§9示例：/world list \n \n§a§n§o点击执行命令",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world list "
+            }
+          },
+          {
+            "text": "§7» §7/world §bload §7<世界>",
+            "hover": "§7加载未启用的世界 \n \n§9示例：§7/world load world_nether \n \n§a§n§o点击将命令填入聊天栏",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world load "
+            }
+          },
+          {
+            "text": "§7» §7/world §bsetspawn",
+            "hover": "§7将世界出生点设置在您当前的位置 \n \n§9示例：§7/world setspawn \n \n§a§n§o点击执行命令",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world setspawn"
+            }
+          },
+          {
+            "text": "§7» §7/world §bteleport §7<选择器> <世界>",
+            "hover": "§7将您和/或其他玩家传送到另一个世界 \n \n§9示例：\n§7/world teleport @a world_nether \n§7/world teleport world_nether \n§7/world teleport Dev7ex world_nether \n \n§9参数：\n§8» §7@a §8- §7所有玩家 \n§8» §7@e §8- §7所有实体 \n§8» §7@p §8- §7最近的玩家 \n§8» §7@r §8- §7随机玩家 \n§8» §7@s §8- §7执行此命令的玩家 \n \n§a§n§o点击将命令填入聊天栏",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world teleport "
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§b提示：§7按 §eTab §7键可自动补全！"
+          },
+          {
+            "text": "§b提示：§7使用§e方向键§7进行导航"
+          },
+          {
+            "text": ""
+          }
+        ],
+        "4": [
+          {
+            "text": "§7» §7/world §bunload §7<世界>",
+            "hover": "§7卸载已启用的世界 \n \n§9示例：§7/world unload Aether \n \n§a§n§o点击将命令填入聊天栏",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world unload "
+            }
+          },
+          {
+            "text": "§7» §7/world §bversion §7<Check | Help | Report>",
+            "hover": "§7用于检查更新和反馈问题 \n \n§9信息：§7详情请查看帮助页面 \n \n§a§n§o点击打开帮助页面",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world version help 1"
+            }
+          },
+          {
+            "text": "§7» §7/world §bwhitelist §7<世界> <Enable | Disable | Add | Remove | List> <名称>",
+            "hover": "§7用于管理世界白名单 \n \n§9信息：§7详情请查看帮助页面 \n \n§a§n§o点击打开帮助页面",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world whitelist help 1"
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§b提示：§7按 §eTab §7键可自动补全！"
+          },
+          {
+            "text": "§b提示：§7使用§e方向键§7进行导航"
+          },
+          {
+            "text": ""
+          }
+        ]
+      },
+      "import": {
+        "usage": "%prefix% §c用法：/world import <?>"
+      },
+      "info": {
+        "usage": "%prefix% §c用法：/world info <世界>"
+      },
+      "language": {
+        "help": {
+          "usage": "%prefix% §c用法：/world language help <页码>"
+        },
+        "info": {
+          "usage": "%prefix% §c用法：/world language info <语言>",
+          "message": {
+            "1": [
+              {
+                "text": "§7作者：%name%",
+                "hover": "翻译作者"
+              },
+              {
+                "text": "§7网站：%website%",
+                "hover": "打开网站"
+              },
+              {
+                "text": "§7联系方式：%contact%",
+                "hover": "如何联系"
+              },
+              {
+                "text": "§7贡献者：%contributors%",
+                "hover": "所有做出贡献的人员"
+              },
+              {
+                "text": "§7插件版本：%version%",
+                "hover": "支持的插件版本"
+              },
+              {
+                "text": "§7备注：%notes%",
+                "hover": "附加信息"
+              },
+              {
+                "text": "§7最后更新：§a%last-update%",
+                "hover": "最后更新日期"
+              }
+            ]
+          }
+        },
+        "list": {
+          "usage": "%prefix% §c用法：",
+          "message": "%prefix% §7语言：%locale_names%"
+        }
+      },
+      "link": {
+        "usage": "%prefix% §c用法："
+      },
+      "list": {
+        "usage": "%prefix% §c用法：§c/world list",
+        "message": "%prefix% §7世界：%world_names%",
+        "hover": "§e§l信息：§7点击世界名称即可传送到该世界"
+      },
+      "load": {
+        "usage": "%prefix% §c用法：/world load <世界>",
+        "starting": "%prefix% §7正在加载世界 §a%world_name% §7...",
+        "finishing": "%prefix% §7世界 §a%world_name% §7已成功加载！",
+        "failed": "%prefix% §c无法加载世界 §6%world_name%§c，详情请查看控制台"
+      },
+      "rename": {
+        "usage": "%prefix% §c用法："
+      },
+      "setspawn": {
+        "usage": "%prefix% §c用法：/world setspawn",
+        "successfully-set": "%prefix% §7您已设置世界 §a%world_name% §7的出生点"
+      },
+      "teleport": {
+        "usage": {
+          "admin": "%prefix% §c用法：§c/world teleport <选择器> <世界>",
+          "user": "%prefix% §c用法：§c/world teleport <世界>"
+        },
+        "failure": {
+          "sender": {
+            "missing-permission": "%prefix% §c您无权进入世界 §6%world_name%§7"
+          },
+          "target": {
+            "already-there": "%prefix% §7您已经在世界 §6%world_name%"
+          }
+        },
+        "success": {
+          "sender": {
+            "self": "%prefix% §7您已被传送至世界 §a%world_name%§7。",
+            "single": "%prefix% §a%player_name% §7已被传送至世界 §a%world_name%§7。",
+            "multiple": "%prefix% §7已将 %amount% 名玩家传送至世界 §a%world_name%§7。"
+          },
+          "target": {
+            "single": "%prefix% §7玩家 §a%sender_name% §7已将您传送至世界 §a%world_name%§7。",
+            "multiple": "%prefix% §7您已被传送至世界 §a%world_name%§7。"
+          }
+        }
+      },
+      "unload": {
+        "usage": "%prefix% §c用法：/world unload <世界>",
+        "starting": "%prefix% §7正在卸载世界 §a%world_name% §7...",
+        "finishing": "%prefix% §7世界 §a%world_name% §7已成功卸载！",
+        "failed": "%prefix% §c无法卸载世界 §6%world_name%§c，详情请查看控制台"
+      },
+      "version": {
+        "check": {
+          "usage": "%prefix% §c用法：/version check",
+          "message": {
+            "text": "",
+            "hover": "",
+            "click": {
+              "action": "OPEN_URL",
+              "text": "https://modrinth.com/plugin/multiworld-bukkit"
+            }
+          }
+        },
+        "help": {
+          "usage": "%prefix% §c用法：/world version help <页码>",
+          "1": [
+            {
+              "text": "§7» §7/world version §bcheck",
+              "hover": "§7检查是否有新版本可用 \n \n§9示例：§7/world version check \n \n§a§n§o点击执行命令",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world version check "
+              }
+            },
+            {
+              "text": "§7» §7/world version §bhelp §7<页码>",
+              "hover": "§7显示帮助页面。 \n \n§9示例：§7/world version help 1 \n \n§a§n§o点击将命令填入聊天栏",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world version help "
+              }
+            },
+            {
+              "text": "§7» §7/world version §binfo",
+              "hover": "§7显示已安装插件版本的详细信息 \n \n§9示例：\n§7/world version info \n \n§a§n§o点击执行命令",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world version info "
+              }
+            },
+            {
+              "text": "§7» §7/world version §breport",
+              "hover": "§7生成报告，用于反馈错误或问题 \n \n§9示例：§7/world backup help 1 \n \n§a§n§o点击执行命令",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world version report "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§b提示：§7按 §eTab §7键可自动补全！"
+            },
+            {
+              "text": "§b提示：§7使用§e方向键§7进行导航"
+            }
+          ]
+        },
+        "info": {
+          "usage": "%prefix% §c用法：/version info",
+          "message": {
+            "1": [
+              {
+                "text": "§7开发者：§bDev7ex",
+                "hover": "§8» §bDev7ex §8- §bMultiWorld §7的创始人兼主要开发者 \n \n§a§n§o点击加入 Discord",
+                "click": {
+                  "action": "OPEN_URL",
+                  "text": "https://discord.dev7ex.com"
+                }
+              },
+              {
+                "text": "§7贡献者：§b%authors%",
+                "hover": "§8» §bMultiWorld §7的协助者与共同开发者 \n§8» §7感谢您的贡献！"
+              },
+              {
+                "text": "§7插件版本：§b%plugin_version%",
+                "hover": "§8» §bMultiWorld §7的当前版本 \n§8» §7反馈错误或建议：§e/world version report"
+              },
+              {
+                "text": "§7服务端软件：§b%server_software%",
+                "hover": "§8» §7正在使用的服务端平台 \n§8» §b示例：§ePaper, Purpur"
+              },
+              {
+                "text": "§7Minecraft 版本：§b%server_version%",
+                "hover": "§8» §7服务器当前的 §bMinecraft §7版本 \n§8» §7对插件兼容性至关重要"
+              },
+              {
+                "text": "§7Java 版本：§b%java_version%",
+                "hover": "§8» §7正在使用的 §bJava 环境 \n§8» §7推荐：§eJava ${project.source.version} 或更高版本"
+              },
+              {
+                "text": "§7操作系统：§b%os_name% §8(§7%os_arch%§8)",
+                "hover": "§8» §7服务器的操作系统 \n§8» §b示例：§eLinux x64, Windows ARM"
+              },
+              {
+                "text": "§7实用链接：§bModrinth",
+                "hover": "§8» §7Modrinth 上的§b插件§7页面 \n \n §a§o点击打开页面",
+                "click": {
+                  "action": "OPEN_URL",
+                  "text": "https://modrinth.com/plugin/multiworld"
+                }
+              }
+            ]
+          }
+        },
+        "report": {
+          "usage": "%prefix% §c用法：/version report"
+        }
+      },
+      "whitelist": {
+        "add": {
+          "usage": "%prefix% §c用法："
+        },
+        "disable": {
+          "usage": "%prefix% §c用法："
+        },
+        "enable": {
+          "usage": "%prefix% §c用法："
+        },
+        "help": {
+          "usage": "%prefix% §c用法："
+        },
+        "list": {
+          "usage": "%prefix% §c用法："
+        },
+        "remove": {
+          "usage": "%prefix% §c用法："
+        }
+      }
+    },
+    "worlds": {
+      "usage": "%prefix% §c用法：/worlds"
+    }
+  },
+  "format": {
+    "date": "dd.MM.yyyy",
+    "date-time": "dd.MM.yyyy-HH:mm:ss",
+    "time": "HH:mm:ss"
+  },
+  "message": {
+    "no-permission": "§c抱歉，您没有权限执行此命令。如果您认为这是错误，请联系服务器管理员。",
+    "no-console-command": "%prefix% §c命令 §6%command_name% §c只能由玩家执行！",
+    "no-player-command": "%prefix% §c命令 §6%command_name% §c只能在控制台中执行！",
+    "no-player-found": "%prefix% §c玩家 §6%player_name% §c未找到",
+    "chunk": {
+      "unload": {
+        "starting": "%prefix% §7正在卸载世界 §a%world_name% §7中的区块...",
+        "finishing": "%prefix% §7世界 §a%world_name% §7中的区块已成功卸载！"
+      }
+    },
+    "layout": {
+      "header": [
+        {
+          "text": " "
+        },
+        {
+          "text": "§8§m                         §r§r %placeholder% §8§m                         §8"
+        },
+        {
+          "text": " "
+        }
+      ],
+      "footer": [
+        {
+          "text": " "
+        },
+        {
+          "text": "§8§m                         §r§r %placeholder% §8§m                         §8"
+        },
+        {
+          "text": " "
+        }
+      ]
+    },
+    "pagination": {
+      "indicator": "§7页码：",
+      "previous": "§7上一页",
+      "next": "§7下一页",
+      "goto": "§7跳转到页码：§a%page_index%",
+      "not-found": "%prefix% §c未找到第 §6%page% §c页",
+      "out-of-range": "%prefix% §c页码无效，有效范围：1 - %maximum_pages%"
+    },
+    "world": {
+      "backup": {
+        "creation-delay": "%prefix% §7请再等待 §a%seconds% §7秒，然后才能再次创建世界 §a%world_name% §7的备份",
+        "no-entries": "%prefix% §c世界 §6%world_name% §c没有备份",
+        "not-exists": "%prefix% §c未找到时间戳为 §6%world_backup_name% §c的备份",
+        "in-progress": "%prefix% §c世界 §6%world_name% §c正在执行另一项备份操作"
+      },
+      "flag": {
+        "successfully-set": "%prefix% §7您已将世界 §a%world_name% §7中标志 §a%flag_name% §7的值设置为 §a%value%§7"
+      },
+      "gamerule": {
+        "not-exists": "%prefix% §c游戏规则 §6%gamerule% §c不存在",
+        "invalid-value": "%prefix% §c值 §6%value% §c对游戏规则 §6%gamerule%§c 无效"
+      },
+      "group": {
+        "already-exists": {
+          "name": "%prefix% §7名为 §a%group_name%§7 的世界组已存在",
+          "id": "%prefix% §7ID 为 §a%group_id%§7 的世界组已存在"
+        },
+        "delete": {
+          "protected": "%prefix% §7世界组 §a%group_colored_display_name% §7受到删除保护",
+          "successfully-deleted": ""
+        },
+        "not-exists": {
+          "name": "%prefix% §c未找到世界组，名称：§6%group_name%",
+          "id": "%prefix% §c未找到世界组，ID：§6%group_id%"
+        }
+      },
+      "already-exists": "%prefix% §7名为 §a%world_colored_display_name%§7 的世界已存在",
+      "already-loaded": "%prefix% §7世界 §a%world_name% §7已加载",
+      "delete-protected": "%prefix% §7世界 §a%world_name% §7受到删除保护",
+      "directory-not-found": "%prefix% §7未找到名为 §a%world_name%§7 的世界文件夹",
+      "environment-invalid": "%prefix% §7维度 §6%environment_name% §7§c无效§7",
+      "generator-invalid": "%prefix% §7生成器 §6%generator_name% §7§c无效§7",
+      "not-exists": "%prefix% §c世界 §6%world_name% §c不存在§7",
+      "not-loaded": "%prefix% §7世界 §a%world_name% §7未加载",
+      "invalid-seed": "%prefix% §7指定的种子 §6%seed% §7§c无效§7",
+      "invalid-type": "%prefix% §7世界类型 §6%world_type% §7§c无效§7",
+      "unload-protected": "%prefix% §7世界 §a%world_name% §7受到卸载保护",
+      "runtime-unsupported": "%prefix% §7世界 §a%world_name% §7在 Folia 上运行时无法创建、加载或卸载",
+      "restart-required": "%prefix% §7世界 §a%world_name% §7已注册，将在服务器下次重启后加载，并使用主世界的种子",
+      "name-invalid": "%prefix% §7世界名称 §6%world_name% §7§c无效§7。允许使用 §aA-Z, a-z, 0-9, _ §7和 §a- §7（最多 64 个字符）",
+      "directory-exists": "%prefix% §7名为 §a%world_name% §7的世界文件夹已存在。请使用 §a/world import",
+      "whitelist-blocked": "%prefix% §7您无法进入此世界，因为您§c不在§7白名单中"
+    },
+    "validation": {
+      "invalid-number": "%prefix% §c输入的值 §6%input%§c 不是数字",
+      "invalid-boolean": "%prefix% §c输入的值 §6%input%§c 不是布尔值（true/false）",
+      "invalid-selector": "%prefix% §c输入的值 §6%input%§c 不是有效的选择器"
+    }
+  },
+  "meta": {
+    "author": "§aDev7ex",
+    "website": "§9https://github.com/Dev7ex",
+    "contact": "§9https://discord.dev7ex.com",
+    "contributors": [
+      "§eGG-MD"
+    ],
+    "notes": "§7§bMultiWorld §7语言文件，作者 §aDev7ex",
+    "file-version": "§a1.0.0",
+    "supported-plugin-version": {
+      "min": "§a1.8.0-SNAPSHOT",
+      "max": "§a1.8.2-SNAPSHOT"
+    },
+    "last-update": 1750275645461
+  }
+}

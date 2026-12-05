@@ -1,0 +1,971 @@
+{
+  "command": {
+    "world": {
+      "backup": {
+        "clear": {
+          "usage": "%prefix% §cВикористання: /world backup clear <Світ>",
+          "starting": "%prefix% §7Усі резервні копії світу §a%world_name% §7видаляються",
+          "cancelled": "%prefix% §7Видалення резервних копій світу §a%world_name% §7було §cскасовано §8[§cREASON§8]",
+          "finishing": "%prefix% §7Усі резервні копії світу §a%world_name% §7успішно видалено"
+        },
+        "create": {
+          "usage": "%prefix% §cВикористання: /world backup create <Світ>",
+          "starting": "%prefix% §7Резервна копія світу §a%world_name% §7створюється",
+          "cancelled": "%prefix% §7Створення резервної копії світу §a%world_name% §7було §cскасовано §8[§cREASON§8]",
+          "finishing": "%prefix% §7Резервну копію світу §a%world_name% §7успішно створено"
+        },
+        "delete": {
+          "usage": "%prefix% §cВикористання: /world backup delete <Світ> <Копія>",
+          "starting": "%prefix% §7Резервна копія §a%world_backup_name% §7світу §a%world_name% §7видаляється",
+          "cancelled": "%prefix% §7Видалення резервної копії §a%world_backup_name% §7було §cскасовано §8[§cREASON§8]",
+          "finishing": "%prefix% §7Резервну копію §a%world_backup_name% §7світу §a%world_name% §7успішно видалено"
+        },
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world backup §bclear §7<Світ>",
+              "hover": "§7Видаляє всі резервні копії цього світу \n \n§9Приклад: §7/world backup clear world \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup clear "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §bcreate §7<Світ>",
+              "hover": "§7Створює резервну копію вказаного світу. \n \n§9Приклад: §7/world backup create world \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup create "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §bdelete §7<Світ> <Копія>",
+              "hover": "§7Безповоротно видаляє вибрану резервну копію \n \n§9Приклад: \n§7/world backup delete world <Час> \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup delete "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §bhelp §7<Сторінка>",
+              "hover": "§7Показує сторінку довідки. \n \n§9Приклад: §7/world backup help 1 \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup help "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §blist §7<Світ>",
+              "hover": "§7Показує всі резервні копії світу. \n \n§9Приклад: §7/world backup list world \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup list "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §brestore §7<Світ> <Копія>",
+              "hover": "§7Відновлює резервну копію. \n \n§9Приклад: §7/world backup restore world backup_01 \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup restore "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bПорада: §7Використовуйте §eTab §7для автодоповнення!"
+            },
+            {
+              "text": "§bПорада: §7Використовуйте §eстрілки §7для навігації"
+            },
+            {
+              "text": ""
+            }
+          ]
+        },
+        "list": {
+          "usage": "%prefix% §cВикористання: /world backup list <Світ>",
+          "message": "%prefix% §7Резервні копії: %world_backup_names%"
+        },
+        "restore": {
+          "usage": "%prefix% §cВикористання: /world backup restore <Світ> <Копія>",
+          "starting": "%prefix% §7Відновлення резервної копії §a%world_backup_name% §7для світу §a%world_name%§7...",
+          "cancelled": "%prefix% §7Відновлення резервної копії §a%world_backup_name% §7було §cскасовано §8[§cREASON§8]",
+          "finishing": "%prefix% §7Резервну копію §a%world_backup_name% §7для світу §a%world_name% §7успішно відновлено",
+          "failed": "%prefix% §cНе вдалося відновити резервну копію §6%world_backup_name% §cдля світу §6%world_name% §c(подробиці в консолі)"
+        }
+      },
+      "blacklist": {
+        "add": {
+          "usage": "%prefix% §cВикористання: /world blacklist <Світ> add <Гравець>",
+          "already-added": "%prefix% §7Гравець §a%user_name% §7вже в чорному списку",
+          "cancelled": "%prefix% §7Гравця §a%user_name% §7було §cне §7додано. Операцію скасовано §8[§cREASON§8]",
+          "successfully-added": "%prefix% §7Ви додали гравця §a%user_name% §7до чорного списку світу §a%world_name% §7"
+        },
+        "disable": {
+          "usage": "%prefix% §cВикористання: /world blacklist <Світ> disable",
+          "already-disabled": "%prefix% §7Чорний список світу §a%world_name% §7вже вимкнено",
+          "cancelled": "%prefix% §7Вимкнення чорного списку у світі §a%world_name% §7скасовано §8[§cREASON§8]",
+          "successfully-disabled": "%prefix% §7Ви вимкнули чорний список у світі §a%world_name%§7"
+        },
+        "enable": {
+          "usage": "%prefix% §cВикористання: /world blacklist <Світ> enable",
+          "already-enabled": "%prefix% §7Чорний список світу §a%world_name% §7вже ввімкнено",
+          "cancelled": "%prefix% §7Ввімкнення чорного списку у світі §a%world_name% §7скасовано §8[§cREASON§8]",
+          "successfully-enabled": "%prefix% §7Ви ввімкнули чорний список у світі §a%world_name%§7"
+        },
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world blacklist §badd §7<Світ> <Гравець>",
+              "hover": "§7Додає гравця до чорного списку. \n \n§9Приклад: §7/world blacklist add world Dev7ex \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist add "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §bdisable §7<Світ>",
+              "hover": "§7Вимикає чорний список у вказаному світі. \n \n§9Приклад: §7/world blacklist disable world \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist disable "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §benable §7<Світ>",
+              "hover": "§7Вмикає чорний список у вказаному світі. \n \n§9Приклад: §7/world blacklist enable world \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist enable "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §bhelp",
+              "hover": "§7Показує сторінку довідки. \n \n§9Приклад: §7/world blacklist help 1 \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist help"
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §blist §7<Світ>",
+              "hover": "§7Показує всі записи в чорному списку цього світу. \n \n§9Приклад: §7/world blacklist list world \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist list "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §bremove §7<Світ> <Гравець>",
+              "hover": "§7Прибирає гравця з чорного списку. \n \n§9Приклад: §7/world blacklist remove world Dev7ex \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist remove "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bПорада: §7Використовуйте §eTab §7для автодоповнення!"
+            },
+            {
+              "text": "§bПорада: §7Використовуйте §eстрілки §7для навігації"
+            },
+            {
+              "text": ""
+            }
+          ]
+        },
+        "list": {
+          "usage": "%prefix% §cВикористання: /world blacklist <Світ> list",
+          "message": "%prefix% §7Гравці: %user_names%"
+        },
+        "remove": {
+          "usage": "%prefix% §cВикористання: /world blacklist <Світ> remove <Гравець>",
+          "already-removed": "%prefix% §7Гравця §a%user_name% §7немає в чорному списку",
+          "cancelled": "%prefix% §7Гравця §a%user_name% §7було §cне §7прибрано зі списку. Операцію скасовано §8[§cREASON§8]",
+          "successfully-removed": "%prefix% §7Ви прибрали гравця §a%user_name% §7із чорного списку світу §a%world_name% §7"
+        }
+      },
+      "clone": {
+        "usage": "%prefix% §cВикористання: /world clone <Світ> <Назва>",
+        "starting": "%prefix% §7Клонування світу §a%world_name% §7починається...",
+        "cancelled": "%prefix% §7Клонування світу §a%world_name% §7скасовано",
+        "finishing": "%prefix% §7Світ §a%world_name% §7успішно клоновано як §a%clone_world_name%"
+      },
+      "config": {
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world config §bhelp §7<Сторінка>",
+              "hover": "§7Показує сторінку довідки. \n \n§9Приклад: §7/world config help 1 \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world config help "
+              }
+            },
+            {
+              "text": "§7» §7/world config §breload",
+              "hover": "§7Перезавантажує config.json плагіна MultiWorld \n \n§9Інфо: §cРекомендується перезапуск сервера \n \n§a§n§oНатисніть, щоб виконати команду",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world config reload"
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bПорада: §7Використовуйте §eTab §7для автодоповнення!"
+            },
+            {
+              "text": "§bПорада: §7Використовуйте §eстрілки §7для навігації"
+            },
+            {
+              "text": ""
+            }
+          ]
+        },
+        "reload": {
+          "usage": "%prefix% §cВикористання: /world config reload",
+          "starting": "%prefix% §7Перезавантажується §aфайл конфігурації§7...",
+          "finishing": "%prefix% §7§aФайл конфігурації §7успішно перезавантажено"
+        }
+      },
+      "confirm": {
+        "usage": "%prefix% §cВикористання: /world confirm",
+        "request-starting": "%prefix% §7Потрібне підтвердження. Підтвердьте командою §a/world confirm §7протягом %seconds% с.",
+        "request-cancelled": "%prefix% §cЗапит на підтвердження скасовано",
+        "request-expired": "%prefix% §cЧас підтвердження минув. Спробуйте ще раз",
+        "successfully-confirmed": "%prefix% §aПідтвердження прийнято. Операцію виконано"
+      },
+      "create": {
+        "usage": "%prefix% §cВикористання: /world create <Назва> <Вимір> <-g, -s, -t> <Генератор | Зерно | Тип>",
+        "starting": "%prefix% §7Світ §a%world_name% §7створюється...",
+        "cancelled": "%prefix% §7Створення світу §a%world_name% §7було §cскасовано",
+        "finishing": "%prefix% §7Світ §a%world_name% §7успішно створено",
+        "failed": "%prefix% §7Світ §a%world_name% §7не вдалося §cстворити§7"
+      },
+      "debug": {
+        "usage": "%prefix% §cВикористання: /world debug",
+        "enabled": "%prefix% §7Режим налагодження §aувімкнено",
+        "disabled": "%prefix% §7Режим налагодження §cвимкнено"
+      },
+      "delete": {
+        "usage": "%prefix% §cВикористання: /world delete <Світ>",
+        "starting": "%prefix% §7Світ §a%world_name% §7видаляється...",
+        "cancelled": "%prefix% §7Видалення світу §a%world_name% §7було §cскасовано",
+        "finishing": "%prefix% §7Світ §a%world_name% §7успішно видалено!",
+        "failed": "%prefix% §cНе вдалося видалити світ §6%world_name%§c. Подробиці в консолі"
+      },
+      "flag": {
+        "usage": "%prefix% §cВикористання: /world flag <Світ> <Прапорець> <Значення>"
+      },
+      "gamerule": {
+        "usage": "%prefix% §cВикористання: /world gamerule <Світ> <ІгровеПравило> <Значення>",
+        "successfully-set": "%prefix% §7Ви встановили ігрове правило §a%gamerule% §7зі значенням §a%value%§7."
+      },
+      "generator": {
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world generator §bhelp §7<Сторінка>",
+              "hover": "§7Показує сторінку довідки. \n \n§9Приклад: §7/world generator help 1 \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world config help "
+              }
+            },
+            {
+              "text": "§7» §7/world generator §binfo §7<Генератор>",
+              "hover": "§7Показує інформацію про генератор світу \n \n§9Приклад: §7/world generator info TerraformGenerator \n \n§a§n§oНатисніть, щоб виконати команду",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world generator info "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bПорада: §7Використовуйте §eTab §7для автодоповнення!"
+            },
+            {
+              "text": "§bПорада: §7Використовуйте §eстрілки §7для навігації"
+            },
+            {
+              "text": ""
+            }
+          ]
+        }
+      },
+      "group": {
+        "create": {
+          "usage": "%prefix% §cВикористання: /world group create <Назва> <ID>",
+          "successfully-created": "%prefix% §7Групу §a%colored_group_display_name% §7з ID §a%group_id% §7успішно створено"
+        },
+        "delete": {
+          "usage": "%prefix% §cВикористання: /world group delete <Група>"
+        },
+        "edit": {
+          "usage": "%prefix% §cВикористання: /world group edit <Група> <Властивість> <Значення>"
+        },
+        "gui": {
+          "usage": "%prefix% §cВикористання: /world group gui"
+        },
+        "info": {
+          "usage": "%prefix% §cВикористання: /world group info <Група>"
+        },
+        "list": {
+          "usage": "%prefix% §cВикористання: /world group list",
+          "message": "%prefix% §7Групи: %world_group_names%"
+        },
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world group §bcreate §7<Назва> <ID>",
+              "hover": "§7Створює нову групу світів \n \n§9Приклад: §7/world group create farming 5 \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group create "
+              }
+            },
+            {
+              "text": "§7» §7/world group §bdelete §7<Група>",
+              "hover": "§7Видаляє наявну групу світів \n \n§9Приклад: §7/world group delete farming \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group delete "
+              }
+            },
+            {
+              "text": "§7» §7/world group §bedit §7<Група> <Властивість> <Значення>",
+              "hover": "",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group edit "
+              }
+            },
+            {
+              "text": "§7» §7/world group §bhelp §7<Сторінка>",
+              "hover": "",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group help "
+              }
+            },
+            {
+              "text": "§7» §7/world group §blist",
+              "hover": "",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group list "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bПорада: §7Використовуйте §eTab §7для автодоповнення!"
+            },
+            {
+              "text": "§bПорада: §7Використовуйте §eстрілки §7для навігації"
+            },
+            {
+              "text": ""
+            }
+          ]
+        }
+      },
+      "gui": {
+        "usage": "%prefix% §cВикористання: /world gui"
+      },
+      "help": {
+        "usage": "%prefix% §cВикористання: /world help <Сторінка>",
+        "1": [
+          {
+            "text": "§7» §7/world §bbackup §7<Команда>",
+            "hover": "§7Дозволяє керувати резервними копіями світів \n \n§9Інфо: §7Використовуйте сторінку довідки для подробиць \n \n§a§n§oНатисніть, щоб відкрити сторінку довідки",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world backup help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bblacklist §7<Команда>",
+            "hover": "§7Дозволяє керувати чорним списком світу \n \n§9Інфо: §7Використовуйте сторінку довідки для подробиць \n \n§a§n§oНатисніть, щоб відкрити сторінку довідки",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world blacklist help 1"
+            }
+          },
+          {
+            "text": "§7» §7/world §bclone §7<Світ> <Назва>",
+            "hover": "§7Дозволяє клонувати світ \n \n§9Приклад: §7/world clone world cloned_world \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world clone "
+            }
+          },
+          {
+            "text": "§7» §7/world §bconfig §7<Команда>",
+            "hover": "§7Дозволяє керувати типовою конфігурацією \n \n§9Інфо: §7Використовуйте сторінку довідки для подробиць \n \n§a§n§oНатисніть, щоб відкрити сторінку довідки",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world config help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bconfirm",
+            "hover": "§7Підтверджує операцію, яка очікує підтвердження \n \n§9Приклад: §7/world confirm \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world confirm "
+            }
+          },
+          {
+            "text": "§7» §7/world §bcreate §7<Назва> <Вимір> <Параметр>",
+            "hover": "§7Створює новий світ із користувацькими налаштуваннями \n \n§9Приклад: \n§7/world create Terraform NORMAL -g §eTerraformGenerator \n§7/world create Canyon NORMAL -s §e81781890028 \n§7/world create LargeBiomes NORMAL -t §eLARGE_BIOMES \n \n§9Параметри: \n§8» §7<Назва> §8- §7Назва нового світу \n§8» §7<Вимір> §8- §7Вимір світу: \n     §8» §aNORMAL §7(Верхній світ) \n     §8» §cNETHER §7(Нижній світ) \n     §8» §5THE_END §7(Край) \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world create "
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§bПорада: §7Використовуйте §eTab §7для автодоповнення!"
+          },
+          {
+            "text": "§bПорада: §7Використовуйте §eстрілки §7для навігації"
+          },
+          {
+            "text": ""
+          }
+        ],
+        "2": [
+          {
+            "text": "§7» §7/world §bdebug",
+            "hover": "§7Вмикає режим налагодження (для пошуку проблем або розробки) \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world debug "
+            }
+          },
+          {
+            "text": "§7» §7/world §bdelete §7<Світ>",
+            "hover": "§7Дозволяє видаляти світи \n \n§9Приклад: §7/world delete world \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world delete "
+            }
+          },
+          {
+            "text": "§7» §7/world §bflag §7<Світ> <Властивість> <Значення>",
+            "hover": "§7Дозволяє змінювати окремі прапорці світу \n \n§9Приклад: §7/world flag world SPAWN_ANIMALS false \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world flag "
+            }
+          },
+          {
+            "text": "§7» §7/world §bgamerule §7<Світ> <ІгровеПравило> <Значення>",
+            "hover": "§7Дозволяє змінювати окремі ігрові правила світу \n \n§9Приклад: §7/world gamerule world doFireTick false \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world gamerule "
+            }
+          },
+          {
+            "text": "§7» §7/world §bgroup §7<Create, Delete, Edit, Gui, Help, Info, List>",
+            "hover": "§7Керує групами світів \n \n§9Приклад: §7/world group help 1 \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world group help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bhelp §7<Сторінка>",
+            "hover": "§7Показує сторінку довідки. \n \n§9Приклад: §7/world help 1 \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bimport §7<Світ> <Вимір> <-g, -t> <Генератор | Тип>",
+            "hover": "§7Дозволяє додати незареєстрований світ до системи MultiWorld \n \n§9Приклад: §7/world import Lobby NORMAL -g VoidWorldGenerator \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world import "
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§bПорада: §7Використовуйте §eTab §7для автодоповнення!"
+          },
+          {
+            "text": "§bПорада: §7Використовуйте §eстрілки §7для навігації"
+          },
+          {
+            "text": ""
+          }
+        ],
+        "3": [
+          {
+            "text": "§7» §7/world §binfo §7<Світ> <Сторінка>",
+            "hover": "§7Показує інформацію про світ \n \n§9Приклад: §7/world info world \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world info "
+            }
+          },
+          {
+            "text": "§7» §7/world §blink §7<Світ> <Nether | End> <Світ>",
+            "hover": "§7Зв'язує кілька світів через стандартні портали \n \n§9Приклад: §7/world link world2 NETHER world_nether \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world link "
+            }
+          },
+          {
+            "text": "§7» §7/world §blist",
+            "hover": "§7Показує список усіх світів \n \n§7Підкреслений світ - той, у якому Ви перебуваєте \n \n§9Приклад: /world list \n \n§a§n§oНатисніть, щоб виконати команду",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world list "
+            }
+          },
+          {
+            "text": "§7» §7/world §bload §7<Світ>",
+            "hover": "§7Завантажує неактивний світ \n \n§9Приклад: §7/world load world_nether \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world load "
+            }
+          },
+          {
+            "text": "§7» §7/world §bsetspawn",
+            "hover": "§7Встановлює точку відродження світу на Вашій поточній позиції \n \n§9Приклад: §7/world setspawn \n \n§a§n§oНатисніть, щоб виконати команду",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world setspawn"
+            }
+          },
+          {
+            "text": "§7» §7/world §bteleport §7<Селектор> <Світ>",
+            "hover": "§7Телепортує Вас та/або інших гравців до іншого світу \n \n§9Приклад: \n§7/world teleport @a world_nether \n§7/world teleport world_nether \n§7/world teleport Dev7ex world_nether \n \n§9Параметри: \n§8» §7@a §8- §7Усі гравці \n§8» §7@e §8- §7Усі сутності \n§8» §7@p §8- §7Найближчий гравець \n§8» §7@r §8- §7Випадковий гравець \n§8» §7@s §8- §7Гравець, який виконує цю команду \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world teleport "
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§bПорада: §7Використовуйте §eTab §7для автодоповнення!"
+          },
+          {
+            "text": "§bПорада: §7Використовуйте §eстрілки §7для навігації"
+          },
+          {
+            "text": ""
+          }
+        ],
+        "4": [
+          {
+            "text": "§7» §7/world §bunload §7<Світ>",
+            "hover": "§7Вивантажує активний світ \n \n§9Приклад: §7/world unload Aether \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world unload "
+            }
+          },
+          {
+            "text": "§7» §7/world §bversion §7<Check | Help | Report>",
+            "hover": "§7Дозволяє перевіряти оновлення та повідомляти про помилки \n \n§9Інфо: §7Використовуйте сторінку довідки для подробиць \n \n§a§n§oНатисніть, щоб відкрити сторінку довідки",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world version help 1"
+            }
+          },
+          {
+            "text": "§7» §7/world §bwhitelist §7<Світ> <Enable | Disable | Add | Remove | List> <Ім'я>",
+            "hover": "§7Дозволяє керувати білим списком світу \n \n§9Інфо: §7Використовуйте сторінку довідки для подробиць \n \n§a§n§oНатисніть, щоб відкрити сторінку довідки",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world whitelist help 1"
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§bПорада: §7Використовуйте §eTab §7для автодоповнення!"
+          },
+          {
+            "text": "§bПорада: §7Використовуйте §eстрілки §7для навігації"
+          },
+          {
+            "text": ""
+          }
+        ]
+      },
+      "import": {
+        "usage": "%prefix% §cВикористання: /world import <?>"
+      },
+      "info": {
+        "usage": "%prefix% §cВикористання: /world info <Світ>"
+      },
+      "language": {
+        "help": {
+          "usage": "%prefix% §cВикористання: /world language help <Сторінка>"
+        },
+        "info": {
+          "usage": "%prefix% §cВикористання: /world language info <Мова>",
+          "message": {
+            "1": [
+              {
+                "text": "§7Автор: %name%",
+                "hover": "Автор перекладу"
+              },
+              {
+                "text": "§7Сайт: %website%",
+                "hover": "Відкрити сайт"
+              },
+              {
+                "text": "§7Контакти: %contact%",
+                "hover": "Як зв'язатися"
+              },
+              {
+                "text": "§7Учасники: %contributors%",
+                "hover": "Усі, хто зробив внесок"
+              },
+              {
+                "text": "§7Версія плагіна: %version%",
+                "hover": "Підтримувані версії плагіна"
+              },
+              {
+                "text": "§7Нотатки: %notes%",
+                "hover": "Додаткова інформація"
+              },
+              {
+                "text": "§7Останнє оновлення: §a%last-update%",
+                "hover": "Дата останнього оновлення"
+              }
+            ]
+          }
+        },
+        "list": {
+          "usage": "%prefix% §cВикористання: ",
+          "message": "%prefix% §7Мови: %locale_names%"
+        }
+      },
+      "link": {
+        "usage": "%prefix% §cВикористання: "
+      },
+      "list": {
+        "usage": "%prefix% §cВикористання: §c/world list",
+        "message": "%prefix% §7Світи: %world_names%",
+        "hover": "§e§lІнфо: §7Натисніть на світ, щоб телепортуватися до нього"
+      },
+      "load": {
+        "usage": "%prefix% §cВикористання: /world load <Світ>",
+        "starting": "%prefix% §7Світ §a%world_name% §7завантажується...",
+        "finishing": "%prefix% §7Світ §a%world_name% §7успішно завантажено!",
+        "failed": "%prefix% §cНе вдалося завантажити світ §6%world_name%§c. Подробиці в консолі"
+      },
+      "rename": {
+        "usage": "%prefix% §cВикористання: "
+      },
+      "setspawn": {
+        "usage": "%prefix% §cВикористання: /world setspawn",
+        "successfully-set": "%prefix% §7Ви встановили точку відродження світу §a%world_name% §7"
+      },
+      "teleport": {
+        "usage": {
+          "admin": "%prefix% §cВикористання: §c/world teleport <Селектор> <Світ>",
+          "user": "%prefix% §cВикористання: §c/world teleport <Світ>"
+        },
+        "failure": {
+          "sender": {
+            "missing-permission": "%prefix% §cУ Вас немає доступу до світу §6%world_name%§7"
+          },
+          "target": {
+            "already-there": "%prefix% §7Ви вже перебуваєте у світі §6%world_name%"
+          }
+        },
+        "success": {
+          "sender": {
+            "self": "%prefix% §7Вас телепортовано до світу §a%world_name%§7.",
+            "single": "%prefix% §a%player_name% §7телепортовано до світу §a%world_name%§7.",
+            "multiple": "%prefix% §7Гравців телепортовано до світу §a%world_name%§7: %amount%."
+          },
+          "target": {
+            "single": "%prefix% §7Гравець §a%sender_name% §7телепортував Вас до світу §a%world_name%§7.",
+            "multiple": "%prefix% §7Вас телепортовано до світу §a%world_name%§7."
+          }
+        }
+      },
+      "unload": {
+        "usage": "%prefix% §cВикористання: /world unload <Світ>",
+        "starting": "%prefix% §7Світ §a%world_name% §7вивантажується...",
+        "finishing": "%prefix% §7Світ §a%world_name% §7успішно вивантажено!",
+        "failed": "%prefix% §cНе вдалося вивантажити світ §6%world_name%§c. Подробиці в консолі"
+      },
+      "version": {
+        "check": {
+          "usage": "%prefix% §cВикористання: /version check",
+          "message": {
+            "text": "",
+            "hover": "",
+            "click": {
+              "action": "OPEN_URL",
+              "text": "https://modrinth.com/plugin/multiworld-bukkit"
+            }
+          }
+        },
+        "help": {
+          "usage": "%prefix% §cВикористання: /world version help <Сторінка>",
+          "1": [
+            {
+              "text": "§7» §7/world version §bcheck",
+              "hover": "§7Перевіряє, чи доступна нова версія \n \n§9Приклад: §7/world version check \n \n§a§n§oНатисніть, щоб виконати команду",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world version check "
+              }
+            },
+            {
+              "text": "§7» §7/world version §bhelp §7<Сторінка>",
+              "hover": "§7Показує сторінку довідки. \n \n§9Приклад: §7/world version help 1 \n \n§a§n§oНатисніть, щоб вставити команду в чат",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world version help "
+              }
+            },
+            {
+              "text": "§7» §7/world version §binfo",
+              "hover": "§7Показує докладну інформацію про встановлену версію плагіна \n \n§9Приклад: \n§7/world version info \n \n§a§n§oНатисніть, щоб виконати команду",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world version info "
+              }
+            },
+            {
+              "text": "§7» §7/world version §breport",
+              "hover": "§7Створює звіт, щоб повідомити про помилки чи проблеми \n \n§9Приклад: §7/world backup help 1 \n \n§a§n§oНатисніть, щоб виконати команду",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world version report "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bПорада: §7Використовуйте §eTab §7для автодоповнення!"
+            },
+            {
+              "text": "§bПорада: §7Використовуйте §eстрілки §7для навігації"
+            }
+          ]
+        },
+        "info": {
+          "usage": "%prefix% §cВикористання: /version info",
+          "message": {
+            "1": [
+              {
+                "text": "§7Розробник: §bDev7ex",
+                "hover": "§8» §bDev7ex §8- §7Засновник і провідний розробник §bMultiWorld \n \n§a§n§oНатисніть, щоб приєднатися до Discord",
+                "click": {
+                  "action": "OPEN_URL",
+                  "text": "https://discord.dev7ex.com"
+                }
+              },
+              {
+                "text": "§7Учасники: §b%authors%",
+                "hover": "§8» §7Помічники та співрозробники §bMultiWorld \n§8» §7Дякуємо за Ваш внесок!"
+              },
+              {
+                "text": "§7Версія плагіна: §b%plugin_version%",
+                "hover": "§8» §7Поточна версія §bMultiWorld \n§8» §7Про помилки та ідеї: §e/world version report"
+              },
+              {
+                "text": "§7Серверне ПЗ: §b%server_software%",
+                "hover": "§8» §7Використовувана серверна платформа \n§8» §bПриклад: §ePaper, Purpur"
+              },
+              {
+                "text": "§7Версія Minecraft: §b%server_version%",
+                "hover": "§8» §7Поточна версія §bMinecraft §7сервера \n§8» §7Важливо для сумісності плагінів"
+              },
+              {
+                "text": "§7Версія Java: §b%java_version%",
+                "hover": "§8» §7Використовуване §bсередовище Java \n§8» §7Рекомендовано: §eJava ${project.source.version} або новіша"
+              },
+              {
+                "text": "§7Операційна система: §b%os_name% §8(§7%os_arch%§8)",
+                "hover": "§8» §7Операційна система сервера \n§8» §bПриклад: §eLinux x64, Windows ARM"
+              },
+              {
+                "text": "§7Корисні посилання: §bModrinth",
+                "hover": "§8» §7Сторінка §bплагіна §7на Modrinth \n \n §a§oНатисніть, щоб відкрити сторінку",
+                "click": {
+                  "action": "OPEN_URL",
+                  "text": "https://modrinth.com/plugin/multiworld"
+                }
+              }
+            ]
+          }
+        },
+        "report": {
+          "usage": "%prefix% §cВикористання: /version report"
+        }
+      },
+      "whitelist": {
+        "add": {
+          "usage": "%prefix% §cВикористання: "
+        },
+        "disable": {
+          "usage": "%prefix% §cВикористання: "
+        },
+        "enable": {
+          "usage": "%prefix% §cВикористання: "
+        },
+        "help": {
+          "usage": "%prefix% §cВикористання: "
+        },
+        "list": {
+          "usage": "%prefix% §cВикористання: "
+        },
+        "remove": {
+          "usage": "%prefix% §cВикористання: "
+        }
+      }
+    },
+    "worlds": {
+      "usage": "%prefix% §cВикористання: /worlds"
+    }
+  },
+  "format": {
+    "date": "dd.MM.yyyy",
+    "date-time": "dd.MM.yyyy-HH:mm:ss",
+    "time": "HH:mm:ss"
+  },
+  "message": {
+    "no-permission": "§cВибачте, у Вас немає прав на виконання цієї команди. Якщо Ви вважаєте, що це помилка, зверніться до адміністрації сервера.",
+    "no-console-command": "%prefix% §cКоманду §6%command_name% §cможе виконати лише гравець!",
+    "no-player-command": "%prefix% §cКоманду §6%command_name% §cможна виконати лише з консолі!",
+    "no-player-found": "%prefix% §cГравця §6%player_name% §cне знайдено",
+    "chunk": {
+      "unload": {
+        "starting": "%prefix% §7Чанки у світі §a%world_name% §7вивантажуються...",
+        "finishing": "%prefix% §7Чанки у світі §a%world_name% §7успішно вивантажено!"
+      }
+    },
+    "layout": {
+      "header": [
+        {
+          "text": " "
+        },
+        {
+          "text": "§8§m                         §r§r %placeholder% §8§m                         §8"
+        },
+        {
+          "text": " "
+        }
+      ],
+      "footer": [
+        {
+          "text": " "
+        },
+        {
+          "text": "§8§m                         §r§r %placeholder% §8§m                         §8"
+        },
+        {
+          "text": " "
+        }
+      ]
+    },
+    "pagination": {
+      "indicator": "§7Сторінка: ",
+      "previous": "§7Попередня сторінка",
+      "next": "§7Наступна сторінка",
+      "goto": "§7Перейти на сторінку: §a%page_index%",
+      "not-found": "%prefix% §cСторінку §6%page% §cне знайдено",
+      "out-of-range": "%prefix% §cНеприпустима сторінка. Припустимий діапазон: 1 - %maximum_pages%"
+    },
+    "world": {
+      "backup": {
+        "creation-delay": "%prefix% §7Зачекайте ще §a%seconds% §7с перед створенням наступної резервної копії світу §a%world_name%§7",
+        "no-entries": "%prefix% §cУ світу §6%world_name% §cнемає резервних копій",
+        "not-exists": "%prefix% §cРезервну копію з міткою часу §6%world_backup_name% §cне знайдено",
+        "in-progress": "%prefix% §cДля світу §6%world_name% §cвже виконується інша операція з резервною копією"
+      },
+      "flag": {
+        "successfully-set": "%prefix% §7Ви встановили значення §a%value% §7прапорця §a%flag_name% §7у світі §a%world_name%§7"
+      },
+      "gamerule": {
+        "not-exists": "%prefix% §cІгрового правила §6%gamerule% §cне існує",
+        "invalid-value": "%prefix% §cЗначення §6%value% §cнеприпустиме для ігрового правила §6%gamerule%§c"
+      },
+      "group": {
+        "already-exists": {
+          "name": "%prefix% §7Група з назвою §a%group_name%§7 вже існує",
+          "id": "%prefix% §7Група з ID §a%group_id%§7 вже існує"
+        },
+        "delete": {
+          "protected": "%prefix% §7Групу §a%group_colored_display_name% §7захищено від видалення",
+          "successfully-deleted": ""
+        },
+        "not-exists": {
+          "name": "%prefix% §cНемає групи з назвою §6%group_name%",
+          "id": "%prefix% §cНемає групи з ID §6%group_id%"
+        }
+      },
+      "already-exists": "%prefix% §7Світ із назвою §a%world_colored_display_name%§7 вже існує",
+      "already-loaded": "%prefix% §7Світ §a%world_name% §7вже завантажено",
+      "delete-protected": "%prefix% §7Світ §a%world_name% §7захищено від видалення",
+      "directory-not-found": "%prefix% §7Теку світу з назвою §a%world_name%§7 не знайдено",
+      "environment-invalid": "%prefix% §7Вимір §6%environment_name% §7§cнеприпустимий§7",
+      "generator-invalid": "%prefix% §7Генератор §6%generator_name% §7§cнеприпустимий§7",
+      "not-exists": "%prefix% §cСвіту §6%world_name% §cне існує§7",
+      "not-loaded": "%prefix% §7Світ §a%world_name% §7не завантажено",
+      "invalid-seed": "%prefix% §7Вказане зерно §6%seed% §7§cнеприпустиме§7",
+      "invalid-type": "%prefix% §7Тип світу §6%world_type% §7§cнеприпустимий§7",
+      "unload-protected": "%prefix% §7Світ §a%world_name% §7захищено від вивантаження",
+      "runtime-unsupported": "%prefix% §7Світ §a%world_name% §7не можна створити, завантажити чи вивантажити під час роботи на Folia",
+      "restart-required": "%prefix% §7Світ §a%world_name% §7зареєстровано. Він завантажиться після наступного перезапуску сервера та використовуватиме зерно основного світу",
+      "name-invalid": "%prefix% §7Назва світу §6%world_name% §7§cнеприпустима§7. Дозволені §aA-Z, a-z, 0-9, _ §7та §a- §7(макс. 64 символи)",
+      "directory-exists": "%prefix% §7Тека світу з назвою §a%world_name% §7вже існує. Використовуйте §a/world import",
+      "whitelist-blocked": "%prefix% §7Ви не можете увійти до цього світу, оскільки Вас §cнемає §7в білому списку"
+    },
+    "validation": {
+      "invalid-number": "%prefix% §cВведене значення §6%input%§c не є числом",
+      "invalid-boolean": "%prefix% §cВведене значення §6%input%§c не є логічним значенням (true/false)",
+      "invalid-selector": "%prefix% §cВведене значення §6%input%§c не є припустимим селектором"
+    }
+  },
+  "meta": {
+    "author": "§aDev7ex",
+    "website": "§9https://github.com/Dev7ex",
+    "contact": "§9https://discord.dev7ex.com",
+    "contributors": [
+      "§eGG-MD"
+    ],
+    "notes": "§7Мовний файл для §bMultiWorld §7від §aDev7ex",
+    "file-version": "§a1.0.0",
+    "supported-plugin-version": {
+      "min": "§a1.8.0-SNAPSHOT",
+      "max": "§a1.8.2-SNAPSHOT"
+    },
+    "last-update": 1750275645461
+  }
+}

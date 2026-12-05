@@ -1,0 +1,971 @@
+{
+  "command": {
+    "world": {
+      "backup": {
+        "clear": {
+          "usage": "%prefix% §cKullanım: /world backup clear <Dünya>",
+          "starting": "%prefix% §7Dünya §a%world_name% §7için tüm yedekler siliniyor",
+          "cancelled": "%prefix% §7Dünya §a%world_name% §7için yedeklerin silinmesi §ciptal edildi §8[§cREASON§8]",
+          "finishing": "%prefix% §7Dünya §a%world_name% §7için tüm yedekler başarıyla silindi"
+        },
+        "create": {
+          "usage": "%prefix% §cKullanım: /world backup create <Dünya>",
+          "starting": "%prefix% §7Dünya §a%world_name% §7için yedek hazırlanıyor",
+          "cancelled": "%prefix% §7Dünya §a%world_name% §7için yedek oluşturma §ciptal edildi §8[§cREASON§8]",
+          "finishing": "%prefix% §7Dünya §a%world_name% §7için yedek başarıyla oluşturuldu"
+        },
+        "delete": {
+          "usage": "%prefix% §cKullanım: /world backup delete <Dünya> <Yedek>",
+          "starting": "%prefix% §7Dünya §a%world_name% §7için §a%world_backup_name% §7yedeği siliniyor",
+          "cancelled": "%prefix% §7Yedek §a%world_backup_name% §7silme işlemi §ciptal edildi §8[§cREASON§8]",
+          "finishing": "%prefix% §7Dünya §a%world_name% §7için §a%world_backup_name% §7yedeği başarıyla silindi"
+        },
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world backup §bclear §7<Dünya>",
+              "hover": "§7Bu dünyanın tüm yedeklerini siler \n \n§9Örnek: §7/world backup clear world \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup clear "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §bcreate §7<Dünya>",
+              "hover": "§7Belirtilen dünyanın yedeğini oluşturur. \n \n§9Örnek: §7/world backup create world \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup create "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §bdelete §7<Dünya> <Yedek>",
+              "hover": "§7Seçilen yedeği kalıcı olarak siler \n \n§9Örnek: \n§7/world backup delete world <Zaman> \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup delete "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §bhelp §7<Sayfa>",
+              "hover": "§7Yardım sayfasını gösterir. \n \n§9Örnek: §7/world backup help 1 \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup help "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §blist §7<Dünya>",
+              "hover": "§7Dünyanın tüm yedeklerini listeler. \n \n§9Örnek: §7/world backup list world \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup list "
+              }
+            },
+            {
+              "text": "§7» §7/world backup §brestore §7<Dünya> <Yedek>",
+              "hover": "§7Bir yedeği geri yükler. \n \n§9Örnek: §7/world backup restore world backup_01 \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world backup restore "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bİpucu: §7Otomatik tamamlama için §eTab §7tuşunu kullanın!"
+            },
+            {
+              "text": "§bİpucu: §7Gezinmek için §eok tuşlarını §7kullanın"
+            },
+            {
+              "text": ""
+            }
+          ]
+        },
+        "list": {
+          "usage": "%prefix% §cKullanım: /world backup list <Dünya>",
+          "message": "%prefix% §7Yedekler: %world_backup_names%"
+        },
+        "restore": {
+          "usage": "%prefix% §cKullanım: /world backup restore <Dünya> <Yedek>",
+          "starting": "%prefix% §7Dünya §a%world_name% §7için §a%world_backup_name% §7yedeği geri yükleniyor...",
+          "cancelled": "%prefix% §7Yedek §a%world_backup_name% §7geri yükleme işlemi §ciptal edildi §8[§cREASON§8]",
+          "finishing": "%prefix% §7Dünya §a%world_name% §7için §a%world_backup_name% §7yedeği başarıyla geri yüklendi",
+          "failed": "%prefix% §cDünya §6%world_name% §ciçin §6%world_backup_name% §cyedeği geri yüklenemedi. Ayrıntılar için konsola bakın"
+        }
+      },
+      "blacklist": {
+        "add": {
+          "usage": "%prefix% §cKullanım: /world blacklist <Dünya> add <Oyuncu>",
+          "already-added": "%prefix% §7Oyuncu §a%user_name% §7zaten kara listede",
+          "cancelled": "%prefix% §7Oyuncu §a%user_name% §7kara listeye §ceklenmedi§7. İşlem iptal edildi §8[§cREASON§8]",
+          "successfully-added": "%prefix% §7Oyuncu §a%user_name% §7şu dünyanın kara listesine eklendi: §a%world_name% §7"
+        },
+        "disable": {
+          "usage": "%prefix% §cKullanım: /world blacklist <Dünya> disable",
+          "already-disabled": "%prefix% §7Dünya §a%world_name% §7için kara liste zaten devre dışı",
+          "cancelled": "%prefix% §7Dünya §a%world_name% §7için kara listeyi devre dışı bırakma işlemi iptal edildi §8[§cREASON§8]",
+          "successfully-disabled": "%prefix% §7Kara liste şu dünyada devre dışı bırakıldı: §a%world_name%§7"
+        },
+        "enable": {
+          "usage": "%prefix% §cKullanım: /world blacklist <Dünya> enable",
+          "already-enabled": "%prefix% §7Dünya §a%world_name% §7için kara liste zaten etkin",
+          "cancelled": "%prefix% §7Dünya §a%world_name% §7için kara listeyi etkinleştirme işlemi iptal edildi §8[§cREASON§8]",
+          "successfully-enabled": "%prefix% §7Kara liste şu dünyada etkinleştirildi: §a%world_name%§7"
+        },
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world blacklist §badd §7<Dünya> <Oyuncu>",
+              "hover": "§7Bir oyuncuyu kara listeye ekler. \n \n§9Örnek: §7/world blacklist add world Dev7ex \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist add "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §bdisable §7<Dünya>",
+              "hover": "§7Belirtilen dünyada kara listeyi devre dışı bırakır. \n \n§9Örnek: §7/world blacklist disable world \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist disable "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §benable §7<Dünya>",
+              "hover": "§7Belirtilen dünyada kara listeyi etkinleştirir. \n \n§9Örnek: §7/world blacklist enable world\n\n§a§n§oKomutu sohbete eklemek için tıklayın",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist enable "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §bhelp",
+              "hover": "§7Bu yardım sayfasını gösterir. \n \n§9Örnek: §7/world blacklist help 1 \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist help"
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §blist §7<Dünya>",
+              "hover": "§7Bu dünyanın kara listesindeki tüm kayıtları gösterir. \n \n§9Örnek: §7/world blacklist list world \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist list "
+              }
+            },
+            {
+              "text": "§7» §7/world blacklist §bremove §7<Dünya> <Oyuncu>",
+              "hover": "§7Bir oyuncuyu kara listeden çıkarır. \n \n§9Örnek: §7/world blacklist remove world Dev7ex \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world blacklist remove "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bİpucu: §7Otomatik tamamlama için §eTab §7tuşunu kullanın!"
+            },
+            {
+              "text": "§bİpucu: §7Gezinmek için §eok tuşlarını §7kullanın"
+            },
+            {
+              "text": ""
+            }
+          ]
+        },
+        "list": {
+          "usage": "%prefix% §cKullanım: /world blacklist <Dünya> list",
+          "message": "%prefix% §7Oyuncular: %user_names%"
+        },
+        "remove": {
+          "usage": "%prefix% §cKullanım: /world blacklist <Dünya> remove <Oyuncu>",
+          "already-removed": "%prefix% §7Oyuncu §a%user_name% §7kara listede değil",
+          "cancelled": "%prefix% §7Oyuncu §a%user_name% §7kara listeden §cçıkarılmadı§7. İşlem iptal edildi §8[§cREASON§8]",
+          "successfully-removed": "%prefix% §7Oyuncu §a%user_name% §7şu dünyanın kara listesinden çıkarıldı: §a%world_name% §7"
+        }
+      },
+      "clone": {
+        "usage": "%prefix% §cKullanım: /world clone <Dünya> <Ad>",
+        "starting": "%prefix% §7Dünya §a%world_name% §7klonlanıyor...",
+        "cancelled": "%prefix% §7Dünya §a%world_name% §7için klonlama iptal edildi",
+        "finishing": "%prefix% §7Dünya §a%world_name% §7başarıyla klonlandı, yeni ad: §a%clone_world_name%"
+      },
+      "config": {
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world config §bhelp §7<Sayfa>",
+              "hover": "§7Yardım sayfasını gösterir. \n \n§9Örnek: §7/world config help 1 \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world config help "
+              }
+            },
+            {
+              "text": "§7» §7/world config §breload",
+              "hover": "§7MultiWorld eklentisinin config.json dosyasını yeniden yükler \n \n§9Bilgi: §cSunucuyu yeniden başlatmanız önerilir \n \n§a§n§oKomutu çalıştırmak için tıklayın",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world config reload"
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bİpucu: §7Otomatik tamamlama için §eTab §7tuşunu kullanın!"
+            },
+            {
+              "text": "§bİpucu: §7Gezinmek için §eok tuşlarını §7kullanın"
+            },
+            {
+              "text": ""
+            }
+          ]
+        },
+        "reload": {
+          "usage": "%prefix% §cKullanım: /world config reload",
+          "starting": "%prefix% §7Yeniden yükleniyor: §ayapılandırma dosyası§7...",
+          "finishing": "%prefix% §7§aYapılandırma dosyası §7başarıyla yeniden yüklendi"
+        }
+      },
+      "confirm": {
+        "usage": "%prefix% §cKullanım: /world confirm",
+        "request-starting": "%prefix% §7Onay gerekiyor. %seconds% sn. içinde §a/world confirm §7komutuyla onaylayın",
+        "request-cancelled": "%prefix% §cOnay isteği iptal edildi",
+        "request-expired": "%prefix% §cOnay süresi doldu. Lütfen tekrar deneyin",
+        "successfully-confirmed": "%prefix% §aOnay alındı. İşlem gerçekleştirildi"
+      },
+      "create": {
+        "usage": "%prefix% §cKullanım: /world create <Ad> <Ortam> <-g, -s, -t> <Üreteç | Tohum | Tür>",
+        "starting": "%prefix% §7Dünya §a%world_name% §7oluşturuluyor...",
+        "cancelled": "%prefix% §7Dünya §a%world_name% §7için oluşturma işlemi §ciptal edildi",
+        "finishing": "%prefix% §7Dünya §a%world_name% §7başarıyla oluşturuldu",
+        "failed": "%prefix% §7Dünya §a%world_name% §7için §coluşturma başarısız oldu§7"
+      },
+      "debug": {
+        "usage": "%prefix% §cKullanım: /world debug",
+        "enabled": "%prefix% §7Hata ayıklama modu §aetkinleştirildi",
+        "disabled": "%prefix% §7Hata ayıklama modu §cdevre dışı bırakıldı"
+      },
+      "delete": {
+        "usage": "%prefix% §cKullanım: /world delete <Dünya>",
+        "starting": "%prefix% §7Dünya §a%world_name% §7siliniyor...",
+        "cancelled": "%prefix% §7Dünya §a%world_name% §7için silme işlemi §ciptal edildi",
+        "finishing": "%prefix% §7Dünya §a%world_name% §7başarıyla silindi!",
+        "failed": "%prefix% §cDünya §6%world_name%§c silinemedi. Ayrıntılar için konsola bakın"
+      },
+      "flag": {
+        "usage": "%prefix% §cKullanım: /world flag <Dünya> <Bayrak> <Değer>"
+      },
+      "gamerule": {
+        "usage": "%prefix% §cKullanım: /world gamerule <Dünya> <OyunKuralı> <Değer>",
+        "successfully-set": "%prefix% §7Oyun kuralı §a%gamerule% §7şu değere ayarlandı: §a%value%§7."
+      },
+      "generator": {
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world generator §bhelp §7<Sayfa>",
+              "hover": "§7Yardım sayfasını gösterir. \n \n§9Örnek: §7/world generator help 1 \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world config help "
+              }
+            },
+            {
+              "text": "§7» §7/world generator §binfo §7<Üreteç>",
+              "hover": "§7Dünya üretecinin bilgilerini gösterir\n \n§9Örnek: §7/world generator info TerraformGenerator \n \n§a§n§oKomutu çalıştırmak için tıklayın",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world generator info "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bİpucu: §7Otomatik tamamlama için §eTab §7tuşunu kullanın!"
+            },
+            {
+              "text": "§bİpucu: §7Gezinmek için §eok tuşlarını §7kullanın"
+            },
+            {
+              "text": ""
+            }
+          ]
+        }
+      },
+      "group": {
+        "create": {
+          "usage": "%prefix% §cKullanım: /world group create <Ad> <ID>",
+          "successfully-created": "%prefix% §7Grup §a%colored_group_display_name% §7(ID: §a%group_id%§7) başarıyla oluşturuldu"
+        },
+        "delete": {
+          "usage": "%prefix% §cKullanım: /world group delete <Grup>"
+        },
+        "edit": {
+          "usage": "%prefix% §cKullanım: /world group edit <Grup> <Özellik> <Değer>"
+        },
+        "gui": {
+          "usage": "%prefix% §cKullanım: /world group gui"
+        },
+        "info": {
+          "usage": "%prefix% §cKullanım: /world group info <Grup>"
+        },
+        "list": {
+          "usage": "%prefix% §cKullanım: /world group list",
+          "message": "%prefix% §7Gruplar: %world_group_names%"
+        },
+        "help": {
+          "1": [
+            {
+              "text": "§7» §7/world group §bcreate §7<Ad> <ID>",
+              "hover": "§7Yeni bir dünya grubu oluşturur \n \n§9Örnek: §7/world group create farming 5 \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group create "
+              }
+            },
+            {
+              "text": "§7» §7/world group §bdelete §7<Grup>",
+              "hover": "§7Mevcut bir dünya grubunu siler \n \n§9Örnek: §7/world group delete farming \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group delete "
+              }
+            },
+            {
+              "text": "§7» §7/world group §bedit §7<Grup> <Özellik> <Değer>",
+              "hover": "",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group edit "
+              }
+            },
+            {
+              "text": "§7» §7/world group §bhelp §7<Sayfa>",
+              "hover": "",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group help "
+              }
+            },
+            {
+              "text": "§7» §7/world group §blist",
+              "hover": "",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group list "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bİpucu: §7Otomatik tamamlama için §eTab §7tuşunu kullanın!"
+            },
+            {
+              "text": "§bİpucu: §7Gezinmek için §eok tuşlarını §7kullanın"
+            },
+            {
+              "text": ""
+            }
+          ]
+        }
+      },
+      "gui": {
+        "usage": "%prefix% §cKullanım: /world gui"
+      },
+      "help": {
+        "usage": "%prefix% §cKullanım: /world help <Sayfa>",
+        "1": [
+          {
+            "text": "§7» §7/world §bbackup §7<Komut>",
+            "hover": "§7Dünya yedeklerini yönetmenizi sağlar \n \n§9Bilgi: §7Ayrıntılar için yardım sayfasını kullanın \n \n§a§n§oYardım sayfasını açmak için tıklayın",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world backup help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bblacklist §7<Komut>",
+            "hover": "§7Dünyanın kara listesini yönetmenizi sağlar \n \n§9Bilgi: §7Ayrıntılar için yardım sayfasını kullanın \n \n§a§n§oYardım sayfasını açmak için tıklayın",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world blacklist help 1"
+            }
+          },
+          {
+            "text": "§7» §7/world §bclone §7<Dünya> <Ad>",
+            "hover": "§7Bir dünyayı klonlamanızı sağlar \n \n§9Örnek: §7/world clone world cloned_world \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world clone "
+            }
+          },
+          {
+            "text": "§7» §7/world §bconfig §7<Komut>",
+            "hover": "§7Varsayılan yapılandırmayı yönetmenizi sağlar \n \n§9Bilgi: §7Ayrıntılar için yardım sayfasını kullanın \n \n§a§n§oYardım sayfasını açmak için tıklayın",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world config help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bconfirm",
+            "hover": "§7Bekleyen işlemi onaylar \n \n§9Örnek: §7/world confirm \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world confirm "
+            }
+          },
+          {
+            "text": "§7» §7/world §bcreate §7<Ad> <Ortam> <Seçenek>",
+            "hover": "§7Özel ayarlarla yeni bir dünya oluşturur \n \n§9Örnek: \n§7/world create Terraform NORMAL -g §eTerraformGenerator \n§7/world create Canyon NORMAL -s §e81781890028 \n§7/world create LargeBiomes NORMAL -t §eLARGE_BIOMES \n \n§9Parametreler: \n§8» §7<Ad> §8- §7Yeni dünyanın adı \n§8» §7<Ortam> §8- §7Dünya ortamı: \n     §8» §aNORMAL §7(Ana Dünya) \n     §8» §cNETHER §7(Nether) \n     §8» §5THE_END §7(End) \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world create "
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§bİpucu: §7Otomatik tamamlama için §eTab §7tuşunu kullanın!"
+          },
+          {
+            "text": "§bİpucu: §7Gezinmek için §eok tuşlarını §7kullanın"
+          },
+          {
+            "text": ""
+          }
+        ],
+        "2": [
+          {
+            "text": "§7» §7/world §bdebug",
+            "hover": "§7Hata ayıklama modunu açar (sorun giderme veya geliştirme amaçlı) \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world debug "
+            }
+          },
+          {
+            "text": "§7» §7/world §bdelete §7<Dünya>",
+            "hover": "§7Dünyaları silmenizi sağlar \n \n§9Örnek: §7/world delete world \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world delete "
+            }
+          },
+          {
+            "text": "§7» §7/world §bflag §7<Dünya> <Özellik> <Değer>",
+            "hover": "§7Dünyanın bayraklarını tek tek değiştirmenizi sağlar \n \n§9Örnek: §7/world flag world SPAWN_ANIMALS false \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world flag "
+            }
+          },
+          {
+            "text": "§7» §7/world §bgamerule §7<Dünya> <OyunKuralı> <Değer>",
+            "hover": "§7Dünyanın oyun kurallarını tek tek değiştirmenizi sağlar \n \n§9Örnek: §7/world gamerule world doFireTick false \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world gamerule "
+            }
+          },
+          {
+            "text": "§7» §7/world §bgroup §7<Create, Delete, Edit, Gui, Help, Info, List>",
+            "hover": "§7Dünya gruplarını yönetmenizi sağlar \n \n§9Örnek: §7/world group help 1 \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world group help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bhelp §7<Sayfa>",
+            "hover": "§7Yardım sayfasını gösterir. \n \n§9Örnek: §7/world help 1 \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world help "
+            }
+          },
+          {
+            "text": "§7» §7/world §bimport §7<Dünya> <Ortam> <-g, -t> <Üreteç | Tür>",
+            "hover": "§7Kayıtlı olmayan bir dünyayı MultiWorld sistemine eklemenizi sağlar \n \n§9Örnek: §7/world import Lobby NORMAL -g VoidWorldGenerator \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world import "
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§bİpucu: §7Otomatik tamamlama için §eTab §7tuşunu kullanın!"
+          },
+          {
+            "text": "§bİpucu: §7Gezinmek için §eok tuşlarını §7kullanın"
+          },
+          {
+            "text": ""
+          }
+        ],
+        "3": [
+          {
+            "text": "§7» §7/world §binfo §7<Dünya> <Sayfa>",
+            "hover": "§7Dünya hakkında bilgi gösterir \n \n§9Örnek: §7/world info world \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world info "
+            }
+          },
+          {
+            "text": "§7» §7/world §blink §7<Dünya> <Nether | End> <Dünya>",
+            "hover": "§7Birden fazla dünyayı standart portallar üzerinden bağlar\n \n§9Örnek: §7/world link world2 NETHER world_nether \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world link "
+            }
+          },
+          {
+            "text": "§7» §7/world §blist",
+            "hover": "§7Tüm dünyaların listesini gösterir \n \n§7Altı çizili dünya, şu anda bulunduğunuz dünyadır \n \n§9Örnek: /world list \n \n§a§n§oKomutu çalıştırmak için tıklayın",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world list "
+            }
+          },
+          {
+            "text": "§7» §7/world §bload §7<Dünya>",
+            "hover": "§7Etkin olmayan bir dünyayı yükler \n \n§9Örnek: §7/world load world_nether \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world load "
+            }
+          },
+          {
+            "text": "§7» §7/world §bsetspawn",
+            "hover": "§7Dünyanın doğma noktasını şu anki konumunuza ayarlar \n \n§9Örnek: §7/world setspawn \n \n§a§n§oKomutu çalıştırmak için tıklayın",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world setspawn"
+            }
+          },
+          {
+            "text": "§7» §7/world §bteleport §7<Seçici> <Dünya>",
+            "hover": "§7Sizi ve/veya diğer oyuncuları başka bir dünyaya ışınlar \n \n§9Örnek: \n§7/world teleport @a world_nether \n§7/world teleport world_nether \n§7/world teleport Dev7ex world_nether \n \n§9Parametreler: \n§8» §7@a §8- §7Tüm oyuncular \n§8» §7@e §8- §7Tüm varlıklar \n§8» §7@p §8- §7En yakın oyuncu \n§8» §7@r §8- §7Rastgele oyuncu \n§8» §7@s §8- §7Komutu çalıştıran oyuncu \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world teleport "
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§bİpucu: §7Otomatik tamamlama için §eTab §7tuşunu kullanın!"
+          },
+          {
+            "text": "§bİpucu: §7Gezinmek için §eok tuşlarını §7kullanın"
+          },
+          {
+            "text": ""
+          }
+        ],
+        "4": [
+          {
+            "text": "§7» §7/world §bunload §7<Dünya>",
+            "hover": "§7Etkin bir dünyanın yüklemesini kaldırır \n \n§9Örnek: §7/world unload Aether \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+            "click": {
+              "action": "SUGGEST_COMMAND",
+              "text": "/world unload "
+            }
+          },
+          {
+            "text": "§7» §7/world §bversion §7<Check | Help | Report>",
+            "hover": "§7Güncellemeleri kontrol etmenizi ve hata bildirmenizi sağlar \n \n§9Bilgi: §7Ayrıntılar için yardım sayfasını kullanın \n \n§a§n§oYardım sayfasını açmak için tıklayın",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world version help 1"
+            }
+          },
+          {
+            "text": "§7» §7/world §bwhitelist §7<Dünya> <Enable | Disable | Add | Remove | List> <Ad>",
+            "hover": "§7Dünyanın beyaz listesini yönetmenizi sağlar \n \n§9Bilgi: §7Ayrıntılar için yardım sayfasını kullanın \n \n§a§n§oYardım sayfasını açmak için tıklayın",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world whitelist help 1"
+            }
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§bİpucu: §7Otomatik tamamlama için §eTab §7tuşunu kullanın!"
+          },
+          {
+            "text": "§bİpucu: §7Gezinmek için §eok tuşlarını §7kullanın"
+          },
+          {
+            "text": ""
+          }
+        ]
+      },
+      "import": {
+        "usage": "%prefix% §cKullanım: /world import <?>"
+      },
+      "info": {
+        "usage": "%prefix% §cKullanım: /world info <Dünya>"
+      },
+      "language": {
+        "help": {
+          "usage": "%prefix% §cKullanım: /world language help <Sayfa>"
+        },
+        "info": {
+          "usage": "%prefix% §cKullanım: /world language info <Dil>",
+          "message": {
+            "1": [
+              {
+                "text": "§7Yazar: %name%",
+                "hover": "Çeviri yazarı"
+              },
+              {
+                "text": "§7Web sitesi: %website%",
+                "hover": "Siteyi aç"
+              },
+              {
+                "text": "§7İletişim: %contact%",
+                "hover": "İletişim yolu"
+              },
+              {
+                "text": "§7Katkıda bulunanlar: %contributors%",
+                "hover": "Katkıda bulunan herkes"
+              },
+              {
+                "text": "§7Eklenti sürümü: %version%",
+                "hover": "Desteklenen eklenti sürümleri"
+              },
+              {
+                "text": "§7Notlar: %notes%",
+                "hover": "Ek bilgi"
+              },
+              {
+                "text": "§7Son güncelleme: §a%last-update%",
+                "hover": "Son güncelleme tarihi"
+              }
+            ]
+          }
+        },
+        "list": {
+          "usage": "%prefix% §cKullanım: ",
+          "message": "%prefix% §7Diller: %locale_names%"
+        }
+      },
+      "link": {
+        "usage": "%prefix% §cKullanım: "
+      },
+      "list": {
+        "usage": "%prefix% §cKullanım: §c/world list",
+        "message": "%prefix% §7Dünyalar: %world_names%",
+        "hover": "§e§lBilgi: §7Dünyaya ışınlanmak için üzerine tıklayın"
+      },
+      "load": {
+        "usage": "%prefix% §cKullanım: /world load <Dünya>",
+        "starting": "%prefix% §7Dünya §a%world_name% §7yükleniyor...",
+        "finishing": "%prefix% §7Dünya §a%world_name% §7başarıyla yüklendi!",
+        "failed": "%prefix% §cDünya §6%world_name%§c yüklenemedi. Ayrıntılar için konsola bakın"
+      },
+      "rename": {
+        "usage": "%prefix% §cKullanım: "
+      },
+      "setspawn": {
+        "usage": "%prefix% §cKullanım: /world setspawn",
+        "successfully-set": "%prefix% §7Dünya §a%world_name% §7için doğma noktası ayarlandı"
+      },
+      "teleport": {
+        "usage": {
+          "admin": "%prefix% §cKullanım: §c/world teleport <Seçici> <Dünya>",
+          "user": "%prefix% §cKullanım: §c/world teleport <Dünya>"
+        },
+        "failure": {
+          "sender": {
+            "missing-permission": "%prefix% §cŞu dünyaya erişim izniniz yok: §6%world_name%§7"
+          },
+          "target": {
+            "already-there": "%prefix% §7Zaten şu dünyadasınız: §6%world_name%"
+          }
+        },
+        "success": {
+          "sender": {
+            "self": "%prefix% §7Şu dünyaya ışınlandınız: §a%world_name%§7.",
+            "single": "%prefix% §a%player_name% §7şu dünyaya ışınlandı: §a%world_name%§7.",
+            "multiple": "%prefix% §7%amount% oyuncu şu dünyaya ışınlandı: §a%world_name%§7."
+          },
+          "target": {
+            "single": "%prefix% §7Sizi §a%sender_name% §7şu dünyaya ışınladı: §a%world_name%§7.",
+            "multiple": "%prefix% §7Şu dünyaya ışınlandınız: §a%world_name%§7."
+          }
+        }
+      },
+      "unload": {
+        "usage": "%prefix% §cKullanım: /world unload <Dünya>",
+        "starting": "%prefix% §7Dünya §a%world_name% §7yüklemesi kaldırılıyor...",
+        "finishing": "%prefix% §7Dünya §a%world_name% §7yüklemesi başarıyla kaldırıldı!",
+        "failed": "%prefix% §cDünya §6%world_name%§c yüklemesi kaldırılamadı. Ayrıntılar için konsola bakın"
+      },
+      "version": {
+        "check": {
+          "usage": "%prefix% §cKullanım: /version check",
+          "message": {
+            "text": "",
+            "hover": "",
+            "click": {
+              "action": "OPEN_URL",
+              "text": "https://modrinth.com/plugin/multiworld-bukkit"
+            }
+          }
+        },
+        "help": {
+          "usage": "%prefix% §cKullanım: /world version help <Sayfa>",
+          "1": [
+            {
+              "text": "§7» §7/world version §bcheck",
+              "hover": "§7Yeni bir sürüm olup olmadığını denetler \n \n§9Örnek: §7/world version check \n \n§a§n§oKomutu çalıştırmak için tıklayın",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world version check "
+              }
+            },
+            {
+              "text": "§7» §7/world version §bhelp §7<Sayfa>",
+              "hover": "§7Yardım sayfasını gösterir. \n \n§9Örnek: §7/world version help 1 \n \n§a§n§oKomutu sohbete eklemek için tıklayın",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world version help "
+              }
+            },
+            {
+              "text": "§7» §7/world version §binfo",
+              "hover": "§7Kurulu eklenti sürümü hakkında ayrıntılı bilgi gösterir \n \n§9Örnek: \n§7/world version info \n \n§a§n§oKomutu çalıştırmak için tıklayın",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world version info "
+              }
+            },
+            {
+              "text": "§7» §7/world version §breport",
+              "hover": "§7Hataları veya sorunları bildirmek için rapor oluşturur \n \n§9Örnek: §7/world backup help 1 \n \n§a§n§oKomutu çalıştırmak için tıklayın",
+              "click": {
+                "action": "RUN_COMMAND",
+                "text": "/world version report "
+              }
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§bİpucu: §7Otomatik tamamlama için §eTab §7tuşunu kullanın!"
+            },
+            {
+              "text": "§bİpucu: §7Gezinmek için §eok tuşlarını §7kullanın"
+            }
+          ]
+        },
+        "info": {
+          "usage": "%prefix% §cKullanım: /version info",
+          "message": {
+            "1": [
+              {
+                "text": "§7Geliştirici: §bDev7ex",
+                "hover": "§8» §bDev7ex §8- §7Kurucu ve baş geliştirici: §bMultiWorld \n \n§a§n§oDiscord sunucusuna katılmak için tıklayın",
+                "click": {
+                  "action": "OPEN_URL",
+                  "text": "https://discord.dev7ex.com"
+                }
+              },
+              {
+                "text": "§7Katkıda bulunanlar: §b%authors%",
+                "hover": "§8» §7Yardımcılar ve ortak geliştiriciler: §bMultiWorld \n§8» §7Katkılarınız için teşekkürler!"
+              },
+              {
+                "text": "§7Eklenti sürümü: §b%plugin_version%",
+                "hover": "§8» §7Mevcut sürüm: §bMultiWorld  \n§8» §7Hatalar ve fikirler için: §e/world version report"
+              },
+              {
+                "text": "§7Sunucu yazılımı: §b%server_software%",
+                "hover": "§8» §7Kullanılan sunucu platformu \n§8» §bÖrnek: §ePaper, Purpur"
+              },
+              {
+                "text": "§7Minecraft sürümü: §b%server_version%",
+                "hover": "§8» §7Sunucunun mevcut §bMinecraft §7sürümü \n§8» §7Eklenti uyumluluğu için önemlidir"
+              },
+              {
+                "text": "§7Java sürümü: §b%java_version%",
+                "hover": "§8» §7Kullanılan §bJava ortamı \n§8» §7Önerilen: §eJava ${project.source.version} veya üzeri"
+              },
+              {
+                "text": "§7İşletim sistemi: §b%os_name% §8(§7%os_arch%§8)",
+                "hover": "§8» §7Sunucunun işletim sistemi \n§8» §bÖrnek: §eLinux x64, Windows ARM"
+              },
+              {
+                "text": "§7Faydalı bağlantılar: §bModrinth",
+                "hover": "§8» §7Modrinth üzerindeki §beklenti §7sayfası \n \n §a§oSayfayı açmak için tıklayın",
+                "click": {
+                  "action": "OPEN_URL",
+                  "text": "https://modrinth.com/plugin/multiworld"
+                }
+              }
+            ]
+          }
+        },
+        "report": {
+          "usage": "%prefix% §cKullanım: /version report"
+        }
+      },
+      "whitelist": {
+        "add": {
+          "usage": "%prefix% §cKullanım: "
+        },
+        "disable": {
+          "usage": "%prefix% §cKullanım: "
+        },
+        "enable": {
+          "usage": "%prefix% §cKullanım: "
+        },
+        "help": {
+          "usage": "%prefix% §cKullanım: "
+        },
+        "list": {
+          "usage": "%prefix% §cKullanım: "
+        },
+        "remove": {
+          "usage": "%prefix% §cKullanım: "
+        }
+      }
+    },
+    "worlds": {
+      "usage": "%prefix% §cKullanım: /worlds"
+    }
+  },
+  "format": {
+    "date": "dd.MM.yyyy",
+    "date-time": "dd.MM.yyyy-HH:mm:ss",
+    "time": "HH:mm:ss"
+  },
+  "message": {
+    "no-permission": "§cÜzgünüz, bu komutu kullanma izniniz yok. Bunun bir hata olduğunu düşünüyorsanız sunucu yönetimiyle iletişime geçin.",
+    "no-console-command": "%prefix% §cKomut §6%command_name% §cyalnızca oyuncular tarafından kullanılabilir!",
+    "no-player-command": "%prefix% §cKomut §6%command_name% §cyalnızca konsoldan kullanılabilir!",
+    "no-player-found": "%prefix% §cOyuncu §6%player_name% §cbulunamadı",
+    "chunk": {
+      "unload": {
+        "starting": "%prefix% §7Dünya §a%world_name% §7için chunk yüklemesi kaldırılıyor...",
+        "finishing": "%prefix% §7Dünya §a%world_name% §7için chunk yüklemesi başarıyla kaldırıldı!"
+      }
+    },
+    "layout": {
+      "header": [
+        {
+          "text": " "
+        },
+        {
+          "text": "§8§m                         §r§r %placeholder% §8§m                         §8"
+        },
+        {
+          "text": " "
+        }
+      ],
+      "footer": [
+        {
+          "text": " "
+        },
+        {
+          "text": "§8§m                         §r§r %placeholder% §8§m                         §8"
+        },
+        {
+          "text": " "
+        }
+      ]
+    },
+    "pagination": {
+      "indicator": "§7Sayfa: ",
+      "previous": "§7Önceki sayfa",
+      "next": "§7Sonraki sayfa",
+      "goto": "§7Sayfaya git: §a%page_index%",
+      "not-found": "%prefix% §cSayfa §6%page% §cbulunamadı",
+      "out-of-range": "%prefix% §cGeçersiz sayfa. Geçerli aralık: 1 - %maximum_pages%"
+    },
+    "world": {
+      "backup": {
+        "creation-delay": "%prefix% §7Dünya §a%world_name%§7 için sonraki yedeği oluşturmadan önce §a%seconds% §7sn. bekleyin",
+        "no-entries": "%prefix% §cDünya §6%world_name% §ciçin yedek yok",
+        "not-exists": "%prefix% §cZaman damgası §6%world_backup_name% §colan yedek bulunamadı",
+        "in-progress": "%prefix% §cDünya §6%world_name% §ciçin başka bir yedek işlemi zaten sürüyor"
+      },
+      "flag": {
+        "successfully-set": "%prefix% §7Dünya §a%world_name% §7için §a%flag_name% §7bayrağının değeri §a%value% §7olarak ayarlandı"
+      },
+      "gamerule": {
+        "not-exists": "%prefix% §cOyun kuralı §6%gamerule% §cmevcut değil",
+        "invalid-value": "%prefix% §cDeğer §6%value% §coyun kuralı §6%gamerule%§c için geçersiz"
+      },
+      "group": {
+        "already-exists": {
+          "name": "%prefix% §7Adı §a%group_name%§7 olan grup zaten var",
+          "id": "%prefix% §7ID: §a%group_id%§7 olan grup zaten var"
+        },
+        "delete": {
+          "protected": "%prefix% §7Grup §a%group_colored_display_name% §7silmeye karşı korumalı",
+          "successfully-deleted": ""
+        },
+        "not-exists": {
+          "name": "%prefix% §cŞu adda grup yok: §6%group_name%",
+          "id": "%prefix% §cŞu ID ile grup yok: §6%group_id%"
+        }
+      },
+      "already-exists": "%prefix% §7Adı §a%world_colored_display_name%§7 olan dünya zaten var",
+      "already-loaded": "%prefix% §7Dünya §a%world_name% §7zaten yüklü",
+      "delete-protected": "%prefix% §7Dünya §a%world_name% §7silmeye karşı korumalı",
+      "directory-not-found": "%prefix% §7Adı §a%world_name%§7 olan dünya klasörü bulunamadı",
+      "environment-invalid": "%prefix% §7Ortam §6%environment_name% §7§cgeçersiz§7",
+      "generator-invalid": "%prefix% §7Üreteç §6%generator_name% §7§cgeçersiz§7",
+      "not-exists": "%prefix% §cDünya §6%world_name% §cmevcut değil§7",
+      "not-loaded": "%prefix% §7Dünya §a%world_name% §7yüklü değil",
+      "invalid-seed": "%prefix% §7Belirtilen tohum §6%seed% §7§cgeçersiz§7",
+      "invalid-type": "%prefix% §7Dünya türü §6%world_type% §7§cgeçersiz§7",
+      "unload-protected": "%prefix% §7Dünya §a%world_name% §7yüklemesinin kaldırılmasına karşı korumalı",
+      "runtime-unsupported": "%prefix% §7Dünya §a%world_name% §7Folia üzerinde çalışırken oluşturulamaz, yüklenemez veya yüklemesi kaldırılamaz",
+      "restart-required": "%prefix% §7Dünya §a%world_name% §7kaydedildi ve sunucu yeniden başlatıldıktan sonra yüklenecek; ana dünyanın tohumunu kullanır",
+      "name-invalid": "%prefix% §7Dünya adı §6%world_name% §7§cgeçersiz§7. İzin verilenler: §aA-Z, a-z, 0-9, _ §7ve §a- §7(en çok 64 karakter)",
+      "directory-exists": "%prefix% §7Adı §a%world_name% §7olan dünya klasörü zaten var. Şunu kullanın: §a/world import",
+      "whitelist-blocked": "%prefix% §7Bu dünyaya giremezsiniz, çünkü beyaz listede §cdeğilsiniz§7"
+    },
+    "validation": {
+      "invalid-number": "%prefix% §cGirilen değer §6%input%§c bir sayı değil",
+      "invalid-boolean": "%prefix% §cGirilen değer §6%input%§c bir mantıksal değer (true/false) değil",
+      "invalid-selector": "%prefix% §cGirilen değer §6%input%§c geçerli bir seçici değil"
+    }
+  },
+  "meta": {
+    "author": "§aDev7ex",
+    "website": "§9https://github.com/Dev7ex",
+    "contact": "§9https://discord.dev7ex.com",
+    "contributors": [
+      "§eGG-MD"
+    ],
+    "notes": "§7Dil dosyası: §bMultiWorld §7- yazar §aDev7ex",
+    "file-version": "§a1.0.0",
+    "supported-plugin-version": {
+      "min": "§a1.8.0-SNAPSHOT",
+      "max": "§a1.8.2-SNAPSHOT"
+    },
+    "last-update": 1750275645461
+  }
+}

@@ -56,6 +56,16 @@ public class DefaultWorldLocalizationRegistry extends DefaultWorldModule impleme
         super.getMultiWorldApi().saveResource("language/de_DE.json", true);
         super.getMultiWorldApi().saveResource("language/en_US.json", true);
         super.getMultiWorldApi().saveResource("language/ru_RU.json", true);
+        super.getMultiWorldApi().saveResource("language/es_ES.json", true);
+        super.getMultiWorldApi().saveResource("language/fr_FR.json", true);
+        super.getMultiWorldApi().saveResource("language/it_IT.json", true);
+        super.getMultiWorldApi().saveResource("language/ja_JP.json", true);
+        super.getMultiWorldApi().saveResource("language/ko_KR.json", true);
+        super.getMultiWorldApi().saveResource("language/pl_PL.json", true);
+        super.getMultiWorldApi().saveResource("language/pt_BR.json", true);
+        super.getMultiWorldApi().saveResource("language/tr_TR.json", true);
+        super.getMultiWorldApi().saveResource("language/uk_UA.json", true);
+        super.getMultiWorldApi().saveResource("language/zh_CN.json", true);
 
         for (final File file : Files.getFiles(Objects.requireNonNull(super.getMultiWorldApi().getLanguageDirectory()))) {
             if ((file.isFile()) && (file.getName().endsWith(".json"))) {
