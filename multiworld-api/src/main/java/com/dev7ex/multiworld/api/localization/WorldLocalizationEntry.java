@@ -210,8 +210,8 @@ public enum WorldLocalizationEntry {
 
     MESSAGE_WORLD_FLAG_SUCCESSFULLY_SET("message.world.flag.successfully-set"),
 
-    MESSAGE_WORLD_GAMERULE_NOT_EXISTS,
-    MESSAGE_WORLD_GAMERULE_INVALID_VALUE,
+    MESSAGE_WORLD_GAMERULE_NOT_EXISTS("message.world.gamerule.not-exists"),
+    MESSAGE_WORLD_GAMERULE_INVALID_VALUE("message.world.gamerule.invalid-value"),
 
 
     MESSAGE_WORLD_GROUP_ALREADY_EXISTS_NAME("message.world.group.already-exists.name"),
