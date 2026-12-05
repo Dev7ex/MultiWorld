@@ -7,8 +7,10 @@ import com.dev7ex.multicommon.api.command.completer.EmptyTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
+import com.dev7ex.multiworld.api.scheduler.WorldScheduler;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -24,10 +26,12 @@ public class SetSpawnCommand extends PaperCommand implements EmptyTabCompleter {
     private static final Sound SUCCESS_SOUND = Sound.sound(Key.key("entity.player.levelup"), Sound.Source.MASTER, 1.0F, 1.0F);
 
     private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldScheduler scheduler;
 
     public SetSpawnCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
         this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.scheduler = plugin.getScheduler();
     }
 
     @Override
@@ -43,12 +47,23 @@ public class SetSpawnCommand extends PaperCommand implements EmptyTabCompleter {
             return;
         }
         final World world = player.getWorld();
+        final Location location = player.getLocation();
 
-        world.setSpawnLocation(player.getLocation());
+        final Runnable reply = () -> {
+            player.sendMessage(this.localizationRegistry.getComponent(player, WorldLocalizationEntry.COMMAND_WORLD_SETSPAWN_SUCCESSFULLY_SET)
+                    .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(world.getName())));
+            player.playSound(SetSpawnCommand.SUCCESS_SOUND);
+        };
 
-        player.sendMessage(this.localizationRegistry.getComponent(player, WorldLocalizationEntry.COMMAND_WORLD_SETSPAWN_SUCCESSFULLY_SET)
-                .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(world.getName())));
-        player.playSound(SetSpawnCommand.SUCCESS_SOUND);
+        this.scheduler.runGlobal(() -> {
+            world.setSpawnLocation(location);
+
+            if (!this.scheduler.isRegionized()) {
+                reply.run();
+                return;
+            }
+            this.scheduler.runOnEntity(player, reply);
+        });
     }
 
 }
