@@ -15,8 +15,10 @@ import com.dev7ex.multiworld.api.world.result.WorldLifecycleResult;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.identity.Identity;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.util.TriState;
 import org.apache.commons.io.FileUtils;
 import org.bukkit.Bukkit;
+import org.bukkit.GameRule;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -50,6 +52,7 @@ public class DefaultWorldManager implements WorldManager {
     private static final String DIMENSIONS_DIRECTORY = "dimensions";
     private static final Pattern WORLD_NAME_PATTERN = Pattern.compile("^[A-Za-z0-9_-]{1,64}$");
     private static final String UNKNOWN_CREATOR = "Unknown";
+    private static final String SPAWN_CHUNK_RADIUS_RULE = "spawnChunkRadius";
     private static final Pattern LEFTOVER_PATTERN = Pattern.compile("^(.+)\\.(previous|restoring|deleted)-\\d{13}$");
     private static final Set<NamespacedKey> PROTECTED_WORLD_KEYS = Set.of(
             NamespacedKey.minecraft("overworld"),
@@ -128,12 +131,21 @@ public class DefaultWorldManager implements WorldManager {
             return this.createInDimensionPack(audience, context, directory);
         }
         World world = null;
+        final GameRule<?> spawnChunkRadius = GameRule.getByName(DefaultWorldManager.SPAWN_CHUNK_RADIUS_RULE);
+        final boolean deferSpawnChunks = (spawnChunkRadius != null) && (this.isSpawnLoadingUnset(worldCreator));
 
         try {
+            if (deferSpawnChunks) {
+                worldCreator.keepSpawnLoaded(TriState.FALSE);
+            }
             world = worldCreator.createWorld();
 
             if (world == null) {
                 throw new IllegalStateException("The server returned no World");
+            }
+
+            if (deferSpawnChunks) {
+                this.restoreGameRule(world, spawnChunkRadius);
             }
             context.setKey(world.getKey());
             context.setName(world.getName());
@@ -164,9 +176,31 @@ public class DefaultWorldManager implements WorldManager {
                 this.multiWorldApi.getLogger().log(Level.SEVERE, String.format("Can't roll back the failed World %s", worldName), rollbackException);
             }
             return null;
+
+        } finally {
+            if (deferSpawnChunks) {
+                worldCreator.keepSpawnLoaded(TriState.NOT_SET);
+            }
         }
         this.sendMessage(audience, WorldLocalizationEntry.COMMAND_WORLD_CREATE_FINISHING, worldName);
         return context;
+    }
+
+    private boolean isSpawnLoadingUnset(@NotNull final WorldCreator worldCreator) {
+        try {
+            return worldCreator.keepSpawnLoaded() == TriState.NOT_SET;
+
+        } catch (final LinkageError error) {
+            return false;
+        }
+    }
+
+    private <T> void restoreGameRule(@NotNull final World world, @NotNull final GameRule<T> gameRule) {
+        final T defaultValue = world.getGameRuleDefault(gameRule);
+
+        if (defaultValue != null) {
+            world.setGameRule(gameRule, defaultValue);
+        }
     }
 
     @Override
