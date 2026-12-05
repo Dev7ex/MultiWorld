@@ -124,7 +124,7 @@ public class DefaultWorldResolver implements WorldResolver {
     }
 
     @Nullable
-    private Path getLevelDirectory() {
+    public Path getLevelDirectory() {
         if (this.levelDirectoryMethod == null) {
             return null;
         }
