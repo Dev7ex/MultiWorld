@@ -12,7 +12,8 @@
           "usage": "%prefix% §cUso: /world backup create <Mundo>",
           "starting": "%prefix% §7O backup do mundo §a%world_name% §7está sendo criado",
           "cancelled": "%prefix% §7A criação do backup do mundo §a%world_name% §7foi §ccancelada §8[§cREASON§8]",
-          "finishing": "%prefix% §7Backup do mundo §a%world_name% §7criado com sucesso"
+          "finishing": "%prefix% §7Backup do mundo §a%world_name% §7criado com sucesso",
+          "failed": "%prefix% §cNão foi possível criar o backup do mundo §6%world_name%§c. Veja o console para mais detalhes"
         },
         "delete": {
           "usage": "%prefix% §cUso: /world backup delete <Mundo> <Backup>",
