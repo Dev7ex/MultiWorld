@@ -70,6 +70,18 @@ public class DefaultWorldManager implements WorldManager {
     public @Nullable WorldContext create(@NotNull final Audience audience, @NotNull final WorldCreator worldCreator) {
         BukkitUtil.checkPrimaryThread();
 
+        if ((this.isCanvas()) && (!this.multiWorldApi.getScheduler().isGlobalThread())) {
+            this.multiWorldApi.getScheduler().runTask(() -> {
+                try {
+                    this.create(audience, worldCreator);
+
+                } catch (final RuntimeException exception) {
+                    this.multiWorldApi.getLogger().log(Level.SEVERE, String.format("Can't create World %s", worldCreator.name()), exception);
+                    this.sendMessage(audience, WorldLocalizationEntry.COMMAND_WORLD_CREATE_FAILED, worldCreator.name());
+                }
+            });
+            return null;
+        }
         final String worldName = worldCreator.name();
         final boolean dimensionPack = this.isDimensionPackCreate(worldCreator);
 
@@ -235,6 +247,11 @@ public class DefaultWorldManager implements WorldManager {
             return WorldLifecycleResult.FAILED;
         }
 
+        if ((this.isCanvas()) && (!this.multiWorldApi.getScheduler().isGlobalThread())) {
+            this.multiWorldApi.getLogger().warning(String.format("Can't load World %s: Worlds can only be loaded on the global region thread", context.getName()));
+            return WorldLifecycleResult.FAILED;
+        }
+
         if ((!this.multiWorldApi.getWorldResolver().isDimensionLayout()) && (!new File(directory, DefaultWorldManager.LEVEL_FILE).isFile())) {
             this.multiWorldApi.getLogger().warning(String.format("Can't load World %s: %s not found", context.getName(), DefaultWorldManager.LEVEL_FILE));
             return WorldLifecycleResult.FAILED;
@@ -395,8 +412,12 @@ public class DefaultWorldManager implements WorldManager {
         });
     }
 
+    private boolean isCanvas() {
+        return CanvasWorldUnloader.isCanvas(this.multiWorldApi.getScheduler());
+    }
+
     private boolean isDimensionPackCreate(@NotNull final WorldCreator worldCreator) {
-        if ((!this.multiWorldApi.getScheduler().isRegionized()) || (!this.multiWorldApi.getWorldResolver().isDimensionLayout())) {
+        if ((!this.multiWorldApi.getScheduler().isRegionized()) || (this.isCanvas()) || (!this.multiWorldApi.getWorldResolver().isDimensionLayout())) {
             return false;
         }
         return (worldCreator instanceof final WorldBuilder worldBuilder) && (!DefaultWorldManager.isKnownGenerator(worldBuilder.getGeneratorName()));
