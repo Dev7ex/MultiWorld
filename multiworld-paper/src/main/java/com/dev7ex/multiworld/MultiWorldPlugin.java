@@ -70,9 +70,6 @@ import java.util.Arrays;
 @Setter(AccessLevel.PUBLIC)
 public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, ConfigurationHolder {
 
-    private static final String PAPER_SCHEDULER_CLASS = "io.papermc.paper.threadedregions.scheduler.GlobalRegionScheduler";
-    private static final String FOLIA_SERVER_CLASS = "io.papermc.paper.threadedregions.RegionizedServer";
-
     private MultiWorldConfiguration configuration;
 
     private WorldGeneratorRepository generatorRepository;
@@ -188,11 +185,11 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
     }
 
     private void registerScheduler() {
-        if (!BukkitUtil.isClassPresent(MultiWorldPlugin.PAPER_SCHEDULER_CLASS)) {
+        if (!BukkitUtil.isPaperSchedulerPresent()) {
             this.scheduler = new BukkitWorldScheduler(this);
             return;
         }
-        this.scheduler = new PaperWorldScheduler(this, BukkitUtil.isClassPresent(MultiWorldPlugin.FOLIA_SERVER_CLASS));
+        this.scheduler = new PaperWorldScheduler(this, BukkitUtil.isFoliaPresent());
     }
 
     @Override
