@@ -13,6 +13,10 @@ import java.util.concurrent.CompletableFuture;
  */
 public interface WorldUserRepository {
 
+    void open();
+
+    void close();
+
     @NotNull
     CompletableFuture<Optional<WorldUser>> find(@NotNull final UUID uniqueId);
 
