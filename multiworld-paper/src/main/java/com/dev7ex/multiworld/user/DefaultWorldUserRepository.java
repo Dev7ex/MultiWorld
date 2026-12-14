@@ -74,6 +74,7 @@ public class DefaultWorldUserRepository implements WorldUserRepository {
         });
     }
 
+    @Override
     public void open() {
         this.submit(() -> {
             this.getConnection();
@@ -81,6 +82,7 @@ public class DefaultWorldUserRepository implements WorldUserRepository {
         });
     }
 
+    @Override
     public void close() {
         this.submit(() -> {
             this.closeConnection();
