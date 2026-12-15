@@ -1,8 +1,8 @@
-package com.dev7ex.multiworld.inventory;
+package com.dev7ex.multiworld.inventory.menu;
 
 import com.dev7ex.multiworld.api.MultiWorldApi;
 import com.dev7ex.multiworld.api.inventory.WorldInventoryHolder;
-import com.dev7ex.multiworld.api.inventory.WorldInventoryRegistry;
+import com.dev7ex.multiworld.api.inventory.menu.WorldInventoryMenuRegistry;
 import com.dev7ex.multiworld.api.scheduler.WorldScheduler;
 import com.dev7ex.multiworld.module.DefaultWorldModule;
 import lombok.AccessLevel;
@@ -23,11 +23,11 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * @since 12.06.2025
  */
 @Getter(AccessLevel.PUBLIC)
-public class DefaultWorldInventoryRegistry extends DefaultWorldModule implements WorldInventoryRegistry {
+public class DefaultWorldInventoryMenuRegistry extends DefaultWorldModule implements WorldInventoryMenuRegistry {
 
     private final Map<Class<? extends WorldInventoryHolder>, List<WorldInventoryHolder>> inventories = new ConcurrentHashMap<>();
 
-    public DefaultWorldInventoryRegistry(@NotNull final MultiWorldApi multiWorldApi) {
+    public DefaultWorldInventoryMenuRegistry(@NotNull final MultiWorldApi multiWorldApi) {
         super(multiWorldApi);
     }
 
