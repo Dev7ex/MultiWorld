@@ -6,6 +6,10 @@ import com.dev7ex.multiworld.api.world.generator.WorldGeneratorProvider;
 import com.dev7ex.multiworld.api.world.generator.WorldGeneratorRegistry;
 import com.dev7ex.multiworld.api.world.generator.WorldGeneratorSource;
 import com.dev7ex.multiworld.module.DefaultWorldModule;
+import com.dev7ex.multiworld.world.generator.provider.PluginWorldGeneratorProvider;
+import org.bukkit.Bukkit;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -13,6 +17,7 @@ import java.util.Comparator;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 /**
  * @author Dev7ex
@@ -28,6 +33,38 @@ public class DefaultWorldGeneratorRegistry extends DefaultWorldModule implements
 
     @Override
     public void onEnable() {
+        this.discoverServerGenerators();
+
+        super.getMultiWorldApi().getLogger().info(() -> String.format("Registered [%d] World Generator(s): %s",
+                this.providers.size(),
+                this.providers.keySet().stream()
+                        .map(WorldGeneratorKey::toString)
+                        .sorted()
+                        .collect(Collectors.joining(", "))));
+    }
+
+    private void discoverServerGenerators() {
+        for (final Plugin plugin : Bukkit.getPluginManager().getPlugins()) {
+            if (!plugin.isEnabled() || !this.hasWorldGenerator(plugin)) {
+                continue;
+            }
+
+            final WorldGeneratorProvider provider = new PluginWorldGeneratorProvider(plugin, "default");
+
+            this.providers.putIfAbsent(provider.key(), provider);
+
+            super.getMultiWorldApi().getLogger().info(String.format("Discovered external World Generator [%s]", provider.key()));
+        }
+    }
+
+    private boolean hasWorldGenerator(@NotNull final Plugin plugin) {
+        try {
+            return plugin.getClass()
+                    .getMethod("getDefaultWorldGenerator", String.class, String.class)
+                    .getDeclaringClass() != JavaPlugin.class;
+        } catch (final NoSuchMethodException exception) {
+            return false;
+        }
     }
 
     @Override
