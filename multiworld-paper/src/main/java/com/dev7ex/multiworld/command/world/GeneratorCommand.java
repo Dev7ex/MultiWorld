@@ -10,6 +10,7 @@ import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.command.world.generator.HelpCommand;
 import com.dev7ex.multiworld.command.world.generator.InfoCommand;
+import com.dev7ex.multiworld.command.world.generator.ListCommand;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 
@@ -33,6 +34,7 @@ public class GeneratorCommand extends PaperCommand implements ArgumentTabComplet
 
         this.registerSubCommand(this.helpCommand);
         this.registerSubCommand(new InfoCommand(plugin));
+        this.registerSubCommand(new ListCommand(plugin));
     }
 
     @Override
