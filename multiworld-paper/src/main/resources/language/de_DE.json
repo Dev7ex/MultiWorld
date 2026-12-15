@@ -221,6 +221,30 @@
             {"text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"},
             {"text": ""}
           ]
+        },
+        "info": {
+          "usage": "%prefix% §7Verwendung: §b/world generator info §7<Generator>",
+          "message": [
+            {"text": "§7Informationen zum Generator §b%generator_key%"},
+            {"text": ""},
+            {"text": "§7» §7Schlüssel: §b%generator_key%"},
+            {"text": "§7» §7Namespace: §b%generator_namespace%"},
+            {"text": "§7» §7Name: §b%generator_name%"},
+            {"text": "§7» §7Besitzer: §b%generator_owner%"},
+            {"text": "§7» §7Quelle: §b%generator_source%"},
+            {"text": ""}
+          ]
+        },
+        "list": {
+          "message": "§7Registrierte Generatoren §8(§b%generator_count%§8)",
+          "entry": {
+            "text": "§7» §b%generator_key% §8(§7%generator_source%§8)",
+            "hover": "§7Namespace: §b%generator_namespace%\n§7Name: §b%generator_name%\n§7Besitzer: §b%generator_owner%\n§7Quelle: §b%generator_source%\n \n§a§n§oKlicke um weitere Informationen anzuzeigen",
+            "click": {
+              "action": "RUN_COMMAND",
+              "text": "/world generator info %generator_key%"
+            }
+          }
         }
       },
       "group": {
