@@ -3,7 +3,7 @@ package com.dev7ex.multiworld.api.event;
 
 import com.dev7ex.multiworld.api.MultiWorldApi;
 import com.dev7ex.multiworld.api.MultiWorldApiConfiguration;
-import com.dev7ex.multiworld.api.inventory.WorldInventoryRegistry;
+import com.dev7ex.multiworld.api.inventory.menu.WorldInventoryMenuRegistry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.module.WorldModuleManager;
 import com.dev7ex.multiworld.api.user.WorldUserFactory;
@@ -77,8 +77,8 @@ public abstract class MultiWorldListener implements Listener {
         return this.multiWorldApi.getUserDirectory();
     }
 
-    public WorldInventoryRegistry getInventoryRegistry() {
-        return this.multiWorldApi.getInventoryRegistry();
+    public WorldInventoryMenuRegistry getInventoryMenuRegistry() {
+        return this.multiWorldApi.getInventoryMenuRegistry();
     }
 
     @NotNull

@@ -1,7 +1,8 @@
 package com.dev7ex.multiworld.api;
 
 import com.dev7ex.multicommon.api.configuration.ConfigurationHolder;
-import com.dev7ex.multiworld.api.inventory.WorldInventoryRegistry;
+import com.dev7ex.multiworld.api.inventory.menu.WorldInventoryMenuRegistry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.module.WorldModuleManager;
 import com.dev7ex.multiworld.api.scheduler.WorldScheduler;
@@ -18,6 +19,10 @@ import com.dev7ex.multiworld.api.world.backup.WorldBackupRegistry;
 import com.dev7ex.multiworld.api.world.flag.WorldFlagRegistry;
 import com.dev7ex.multiworld.api.world.generator.WorldGeneratorFactory;
 import com.dev7ex.multiworld.api.world.generator.WorldGeneratorRegistry;
+import com.dev7ex.multiworld.api.world.generator.WorldGeneratorRepository;
+import com.dev7ex.multiworld.api.world.generator.WorldGeneratorResolver;
+import com.dev7ex.multiworld.api.world.generator.terrain.WorldTerrainProviderRegistry;
+import com.dev7ex.multiworld.api.world.generator.terrain.layer.GenerationLayerRegistry;
 import com.dev7ex.multiworld.api.world.group.WorldGroupFactory;
 import com.dev7ex.multiworld.api.world.group.WorldGroupManager;
 import com.dev7ex.multiworld.api.world.group.WorldGroupRegistry;
@@ -38,6 +43,9 @@ public interface MultiWorldApi extends Plugin, ConfigurationHolder {
 
     @NotNull
     MultiWorldApiConfiguration getConfiguration();
+
+    @NotNull
+    WorldScheduler getScheduler();
 
     @Nullable
     File getBackupDirectory();
@@ -69,7 +77,14 @@ public interface MultiWorldApi extends Plugin, ConfigurationHolder {
 
     void setUserDirectory(@NotNull final File userDirectory);
 
-    @NotNull WorldInventoryRegistry getInventoryRegistry();
+    @NotNull
+    WorldInventoryMenuRegistry getInventoryMenuRegistry();
+
+    void setInventoryMenuRegistry(@NotNull final WorldInventoryMenuRegistry inventoryMenuRegistry);
+
+    @NotNull WorldLocalizationManager getLocalizationManager();
+
+    void setLocalizationManager(@NotNull final WorldLocalizationManager localizationManager);
 
     @NotNull
     WorldLocalizationRegistry getLocalizationRegistry();
@@ -106,6 +121,10 @@ public interface MultiWorldApi extends Plugin, ConfigurationHolder {
 
     void setUserRegistry(@NotNull final WorldUserRegistry userRegistry);
 
+    WorldUserRepository getUserRepository();
+
+    void setUserRepository(@NotNull final WorldUserRepository userRepository);
+
     @NotNull WorldBackupFactory getBackupFactory();
 
     void setBackupFactory(@NotNull final WorldBackupFactory backupFactory);
@@ -136,6 +155,26 @@ public interface MultiWorldApi extends Plugin, ConfigurationHolder {
     void setGeneratorRegistry(@NotNull final WorldGeneratorRegistry generatorRegistry);
 
     @NotNull
+    WorldGeneratorRepository getGeneratorRepository();
+
+    void setGeneratorRepository(@NotNull final WorldGeneratorRepository generatorRepository);
+
+    @NotNull
+    WorldGeneratorResolver getGeneratorResolver();
+
+    void setGeneratorResolver(@NotNull final WorldGeneratorResolver generatorResolver);
+
+    @NotNull
+    WorldTerrainProviderRegistry getTerrainProviderRegistry();
+
+    void setTerrainProviderRegistry(@NotNull final WorldTerrainProviderRegistry terrainProviderRegistry);
+
+    @NotNull
+    GenerationLayerRegistry getGenerationLayerRegistry();
+
+    void setGenerationLayerRegistry(@NotNull final GenerationLayerRegistry generationLayerRegistry);
+
+    @NotNull
     WorldGroupFactory getGroupFactory();
 
     void setGroupFactory(@NotNull final WorldGroupFactory groupFactory);
@@ -149,6 +188,10 @@ public interface MultiWorldApi extends Plugin, ConfigurationHolder {
 
     void setGroupRegistry(@NotNull final WorldGroupRegistry groupRegistry);
 
+    WorldGroupRepository getGroupRepository();
+
+    void setGroupRepository(@NotNull final WorldGroupRepository groupRepository);
+
     @NotNull
     WorldFactory getWorldFactory();
 
@@ -160,12 +203,6 @@ public interface MultiWorldApi extends Plugin, ConfigurationHolder {
     void setWorldManager(@NotNull final WorldManager worldManager);
 
     @NotNull
-    WorldResolver getWorldResolver();
-
-    @NotNull
-    WorldScheduler getScheduler();
-
-    @NotNull
     WorldRegistry getWorldRegistry();
 
     void setWorldRegistry(@NotNull final WorldRegistry worldRegistry);
@@ -174,13 +211,10 @@ public interface MultiWorldApi extends Plugin, ConfigurationHolder {
 
     void setWorldRepository(@NotNull final WorldRepository worldRepository);
 
-    WorldGroupRepository getGroupRepository();
+    @NotNull
+    WorldResolver getWorldResolver();
 
-    void setGroupRepository(@NotNull final WorldGroupRepository groupRepository);
-
-    WorldUserRepository getUserRepository();
-
-    void setUserRepository(@NotNull final WorldUserRepository userRepository);
+    void setWorldResolver(@NotNull final WorldResolver resolver);
 
 
 }

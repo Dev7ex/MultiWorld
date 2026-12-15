@@ -7,5 +7,4 @@ import com.dev7ex.multicommon.api.inventory.handler.InventoryEventHandler;
  * @author Dev7ex
  * @since 12.06.2025
  */
-public interface WorldInventoryHolder extends InventoryMenuContext, InventoryEventHandler {
-}
+public interface WorldInventoryHolder extends InventoryMenuContext, InventoryEventHandler {}
