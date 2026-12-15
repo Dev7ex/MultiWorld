@@ -50,7 +50,7 @@ public class PlayerInteractInventoryListener extends MultiWorldListener {
         if (!(event.getInventory().getHolder(false) instanceof final WorldInventoryHolder inventoryHolder)) {
             return;
         }
-        super.getInventoryRegistry().unregister(inventoryHolder);
+        super.getInventoryMenuRegistry().unregister(inventoryHolder);
         inventoryHolder.onClose(event);
     }
 
@@ -70,7 +70,7 @@ public class PlayerInteractInventoryListener extends MultiWorldListener {
         if (!(event.getInventory().getHolder(false) instanceof final WorldInventoryHolder inventoryHolder)) {
             return;
         }
-        super.getInventoryRegistry().register(inventoryHolder);
+        super.getInventoryMenuRegistry().register(inventoryHolder);
         inventoryHolder.onOpen(event);
 
 
