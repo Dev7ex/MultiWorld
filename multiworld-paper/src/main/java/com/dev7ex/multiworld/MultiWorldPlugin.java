@@ -5,7 +5,9 @@ import com.dev7ex.multicommon.api.plugin.AdvancedPlugin;
 import com.dev7ex.multicommon.api.plugin.PluginFileMonitor;
 import com.dev7ex.multiworld.api.MultiWorldApi;
 import com.dev7ex.multiworld.api.MultiWorldApiProvider;
-import com.dev7ex.multiworld.api.inventory.WorldInventoryRegistry;
+import com.dev7ex.multiworld.api.confirmation.WorldConfirmationRegistry;
+import com.dev7ex.multiworld.api.inventory.menu.WorldInventoryMenuRegistry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.module.WorldModuleManager;
 import com.dev7ex.multiworld.api.permission.MultiWorldPermission;
@@ -25,12 +27,16 @@ import com.dev7ex.multiworld.api.world.flag.WorldFlagRegistry;
 import com.dev7ex.multiworld.api.world.generator.WorldGeneratorFactory;
 import com.dev7ex.multiworld.api.world.generator.WorldGeneratorRegistry;
 import com.dev7ex.multiworld.api.world.generator.WorldGeneratorRepository;
+import com.dev7ex.multiworld.api.world.generator.WorldGeneratorResolver;
+import com.dev7ex.multiworld.api.world.generator.terrain.WorldTerrainProviderRegistry;
+import com.dev7ex.multiworld.api.world.generator.terrain.layer.GenerationLayerRegistry;
 import com.dev7ex.multiworld.api.world.group.WorldGroupFactory;
 import com.dev7ex.multiworld.api.world.group.WorldGroupManager;
 import com.dev7ex.multiworld.api.world.group.WorldGroupRegistry;
 import com.dev7ex.multiworld.api.world.group.WorldGroupRepository;
 import com.dev7ex.multiworld.command.WorldCommand;
-import com.dev7ex.multiworld.inventory.DefaultWorldInventoryRegistry;
+import com.dev7ex.multiworld.confirmation.DefaultWorldConfirmationRegistry;
+import com.dev7ex.multiworld.inventory.menu.DefaultWorldInventoryMenuRegistry;
 import com.dev7ex.multiworld.listener.player.PlayerConnectionListener;
 import com.dev7ex.multiworld.listener.player.PlayerInteractInventoryListener;
 import com.dev7ex.multiworld.listener.plugin.MultiWorldFileChangeListener;
@@ -42,13 +48,17 @@ import com.dev7ex.multiworld.user.DefaultWorldUserFactory;
 import com.dev7ex.multiworld.user.DefaultWorldUserManager;
 import com.dev7ex.multiworld.user.DefaultWorldUserRegistry;
 import com.dev7ex.multiworld.user.DefaultWorldUserRepository;
+import com.dev7ex.multiworld.user.inventory.DefaultWorldUserInventoryRegistry;
 import com.dev7ex.multiworld.world.*;
 import com.dev7ex.multiworld.world.backup.DefaultWorldBackupFactory;
 import com.dev7ex.multiworld.world.backup.DefaultWorldBackupManager;
 import com.dev7ex.multiworld.world.backup.DefaultWorldBackupRegistry;
 import com.dev7ex.multiworld.world.flag.DefaultWorldFlagRegistry;
+import com.dev7ex.multiworld.world.generator.DefaultWorldGeneratorFactory;
 import com.dev7ex.multiworld.world.generator.DefaultWorldGeneratorRegistry;
 import com.dev7ex.multiworld.world.generator.DefaultWorldGeneratorRepository;
+import com.dev7ex.multiworld.world.generator.terrain.DefaultWorldTerrainProviderRegistry;
+import com.dev7ex.multiworld.world.generator.terrain.layer.DefaultGenerationLayerRegistry;
 import com.dev7ex.multiworld.world.group.DefaultWorldGroupFactory;
 import com.dev7ex.multiworld.world.group.DefaultWorldGroupManager;
 import com.dev7ex.multiworld.world.group.DefaultWorldGroupRegistry;
@@ -72,32 +82,37 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
 
     private MultiWorldConfiguration configuration;
 
-    private WorldGeneratorRepository generatorRepository;
-    private WorldGroupRepository groupRepository;
-    private WorldRepository worldRepository;
-
-    private WorldModuleManager moduleManager;
-    private WorldBackupManager backupManager;
-    private WorldGroupManager groupManager;
-    private WorldManager worldManager;
-    private WorldUserManager userManager;
-
+    private WorldGeneratorResolver generatorResolver;
     private WorldResolver worldResolver;
     private WorldScheduler scheduler;
 
-    private WorldInventoryRegistry inventoryRegistry;
+    private WorldUserRepository userRepository;
+    private WorldRepository worldRepository;
+    private WorldGeneratorRepository generatorRepository;
+    private WorldGroupRepository groupRepository;
+
+    private WorldLocalizationManager localizationManager;
+    private WorldModuleManager moduleManager;
+    private WorldUserManager userManager;
+    private WorldBackupManager backupManager;
+    private WorldGroupManager groupManager;
+    private WorldManager worldManager;
+
+    private WorldConfirmationRegistry confirmationRegistry;
+    private WorldInventoryMenuRegistry inventoryMenuRegistry;
     private WorldLocalizationRegistry localizationRegistry;
     private WorldUserInventoryRegistry userInventoryRegistry;
     private WorldUserRegistry userRegistry;
     private WorldBackupRegistry backupRegistry;
     private WorldFlagRegistry flagRegistry;
+    private GenerationLayerRegistry generationLayerRegistry;
+    private WorldTerrainProviderRegistry terrainProviderRegistry;
     private WorldGeneratorRegistry generatorRegistry;
     private WorldGroupRegistry groupRegistry;
     private WorldRegistry worldRegistry;
 
     private WorldUserInventoryFactory userInventoryFactory;
     private WorldUserFactory userFactory;
-    private WorldUserRepository userRepository;
     private WorldBackupFactory backupFactory;
     private WorldGeneratorFactory generatorFactory;
     private WorldGroupFactory groupFactory;
@@ -201,6 +216,7 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
     public void registerFactories() {
         this.userFactory = new DefaultWorldUserFactory(this.scheduler);
         this.backupFactory = new DefaultWorldBackupFactory(this);
+        this.generatorFactory = new DefaultWorldGeneratorFactory(this);
         this.groupFactory = new DefaultWorldGroupFactory();
         this.worldFactory = new DefaultWorldFactory(this);
     }
@@ -214,6 +230,7 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
 
     @Override
     public void registerManagers() {
+
         this.backupManager = new DefaultWorldBackupManager(this);
         this.groupManager = new DefaultWorldGroupManager(this);
         this.userManager = new DefaultWorldUserManager(this);
@@ -224,14 +241,18 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
 
     @Override
     public void registerModules() {
-        this.moduleManager.register(this.inventoryRegistry = new DefaultWorldInventoryRegistry(this));
+        this.moduleManager.register(this.confirmationRegistry = new DefaultWorldConfirmationRegistry(this));
+        this.moduleManager.register(this.inventoryMenuRegistry = new DefaultWorldInventoryMenuRegistry(this));
         this.moduleManager.register(this.localizationRegistry = new DefaultWorldLocalizationRegistry(this));
+        this.moduleManager.register(this.userInventoryRegistry = new DefaultWorldUserInventoryRegistry(this));
         this.moduleManager.register(this.userRegistry = new DefaultWorldUserRegistry(this));
         this.moduleManager.register(this.flagRegistry = new DefaultWorldFlagRegistry(this));
         this.moduleManager.register(this.groupRegistry = new DefaultWorldGroupRegistry(this));
         this.moduleManager.register(this.worldRegistry = new DefaultWorldRegistry(this));
         this.moduleManager.register(this.backupRegistry = new DefaultWorldBackupRegistry(this));
         this.moduleManager.register(this.generatorRegistry = new DefaultWorldGeneratorRegistry(this));
+        this.moduleManager.register(this.generationLayerRegistry = new DefaultGenerationLayerRegistry(this));
+        this.moduleManager.register(this.terrainProviderRegistry = new DefaultWorldTerrainProviderRegistry(this));
     }
 
     @Override
