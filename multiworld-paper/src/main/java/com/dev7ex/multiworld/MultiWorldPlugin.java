@@ -40,6 +40,7 @@ import com.dev7ex.multiworld.inventory.menu.DefaultWorldInventoryMenuRegistry;
 import com.dev7ex.multiworld.listener.player.PlayerConnectionListener;
 import com.dev7ex.multiworld.listener.player.PlayerInteractInventoryListener;
 import com.dev7ex.multiworld.listener.plugin.MultiWorldFileChangeListener;
+import com.dev7ex.multiworld.localization.DefaultWorldLocalizationManager;
 import com.dev7ex.multiworld.localization.DefaultWorldLocalizationRegistry;
 import com.dev7ex.multiworld.module.DefaultWorldModuleManager;
 import com.dev7ex.multiworld.scheduler.BukkitWorldScheduler;
@@ -230,7 +231,7 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
 
     @Override
     public void registerManagers() {
-
+        this.localizationManager = new DefaultWorldLocalizationManager(this);
         this.backupManager = new DefaultWorldBackupManager(this);
         this.groupManager = new DefaultWorldGroupManager(this);
         this.userManager = new DefaultWorldUserManager(this);
