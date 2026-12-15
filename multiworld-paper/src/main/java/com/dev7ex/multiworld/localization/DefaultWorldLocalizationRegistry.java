@@ -14,6 +14,7 @@ import com.dev7ex.multiworld.module.DefaultWorldModule;
 import lombok.AccessLevel;
 import lombok.Getter;
 import net.kyori.adventure.audience.Audience;
+import net.kyori.adventure.identity.Identity;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.TextComponent;
@@ -154,18 +155,22 @@ public class DefaultWorldLocalizationRegistry extends DefaultWorldModule impleme
     }
 
     @Override
-    public @NotNull Locale resolveLocale(@NotNull final Audience audience) {
-        return null;
+    @NotNull
+    public Locale resolveLocale(@NotNull final Audience audience) {
+        return audience.getOrDefault(Identity.LOCALE, this.defaultLocale);
     }
 
     @Override
-    public @NotNull Optional<FileConfiguration> findConfiguration(@NotNull final Locale locale) {
-        return Optional.empty();
+    @NotNull
+    public Optional<FileConfiguration> findConfiguration(@NotNull final Locale locale) {
+        return Optional.ofNullable(this.translationConfigurations.get(locale));
     }
 
     @Override
-    public @NotNull FileConfiguration getDefaultConfiguration() {
-        return null;
+    @NotNull
+    public FileConfiguration getDefaultConfiguration() {
+        return this.findConfiguration(this.defaultLocale)
+                .orElseThrow(() -> new IllegalStateException("Default localization configuration is not registered"));
     }
 
     @Override
