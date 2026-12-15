@@ -154,6 +154,21 @@ public class DefaultWorldLocalizationRegistry extends DefaultWorldModule impleme
     }
 
     @Override
+    public @NotNull Locale resolveLocale(@NotNull final Audience audience) {
+        return null;
+    }
+
+    @Override
+    public @NotNull Optional<FileConfiguration> findConfiguration(@NotNull final Locale locale) {
+        return Optional.empty();
+    }
+
+    @Override
+    public @NotNull FileConfiguration getDefaultConfiguration() {
+        return null;
+    }
+
+    @Override
     public int getMaxAvailablePages(@NotNull final Audience audience, @NotNull final String path) {
         final Locale locale = (audience instanceof final Player player) ? player.locale() : this.defaultLocale;
         final FileConfiguration translationConfiguration = this.translationConfigurations.getOrDefault(locale, this.translationConfigurations.get(this.defaultLocale));
