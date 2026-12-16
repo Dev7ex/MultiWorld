@@ -25,12 +25,7 @@ import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import java.util.logging.Level;
@@ -84,8 +79,8 @@ public class DefaultWorldBackupFactory implements WorldBackupFactory {
 
         return this.sync(() -> {
             if (this.multiWorldApi.getBackupRegistry().isLocked(context)) {
-                audience.sendMessage(this.multiWorldApi.getLocalizationRegistry()
-                        .getComponent(audience, WorldLocalizationEntry.MESSAGE_WORLD_BACKUP_IN_PROGRESS)
+                audience.sendMessage(this.multiWorldApi.getLocalizationManager()
+                        .resolveComponent(audience, WorldLocalizationEntry.MESSAGE_WORLD_BACKUP_IN_PROGRESS)
                         .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(context.getName())));
                 return null;
             }
@@ -105,8 +100,8 @@ public class DefaultWorldBackupFactory implements WorldBackupFactory {
 
             if (event.isCancelled()) {
                 if (event.isNotifyOnCancel()) {
-                    audience.sendMessage(this.multiWorldApi.getLocalizationRegistry()
-                            .getComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_CREATE_CANCELLED)
+                    audience.sendMessage(this.multiWorldApi.getLocalizationManager()
+                            .resolveComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_CREATE_CANCELLED)
                             .replaceText(builder -> builder.match("%world_name%").replacement(context.getName())));
                 }
                 return null;
@@ -154,8 +149,8 @@ public class DefaultWorldBackupFactory implements WorldBackupFactory {
 
                     this.multiWorldApi.getBackupRegistry().register(event.getContext(), backup);
 
-                    audience.sendMessage(this.multiWorldApi.getLocalizationRegistry()
-                            .getComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_CREATE_FINISHING)
+                    audience.sendMessage(this.multiWorldApi.getLocalizationManager()
+                            .resolveComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_CREATE_FINISHING)
                             .replaceText(builder -> builder.match("%world_name%").replacement(context.getName())));
 
                     return backup;
@@ -177,8 +172,8 @@ public class DefaultWorldBackupFactory implements WorldBackupFactory {
         final Throwable cause = ((throwable instanceof CompletionException) && (throwable.getCause() != null)) ? throwable.getCause() : throwable;
 
         this.multiWorldApi.getLogger().log(Level.SEVERE, String.format("Can't create Backup for World %s", context.getName()), cause);
-        audience.sendMessage(this.multiWorldApi.getLocalizationRegistry()
-                .getComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_CREATE_FAILED)
+        audience.sendMessage(this.multiWorldApi.getLocalizationManager()
+                .resolveComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_CREATE_FAILED)
                 .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(context.getName())));
     }
 
@@ -327,15 +322,15 @@ public class DefaultWorldBackupFactory implements WorldBackupFactory {
 
             if (event.isCancelled()) {
                 if (event.isNotifyOnCancel()) {
-                    audience.sendMessage(this.multiWorldApi.getLocalizationRegistry()
-                            .getComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_CLEAR_CANCELLED)
+                    audience.sendMessage(this.multiWorldApi.getLocalizationManager()
+                            .resolveComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_CLEAR_CANCELLED)
                             .replaceText(builder -> builder.match("%world_name%").replacement(context.getName())));
                 }
                 return false;
             }
 
-            audience.sendMessage(this.multiWorldApi.getLocalizationRegistry()
-                    .getComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_CLEAR_STARTING)
+            audience.sendMessage(this.multiWorldApi.getLocalizationManager()
+                    .resolveComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_CLEAR_STARTING)
                     .replaceText(builder -> builder.match("%world_name%").replacement(context.getName())));
 
             return true;
@@ -375,8 +370,8 @@ public class DefaultWorldBackupFactory implements WorldBackupFactory {
                         .toList()
                         .forEach(backup -> this.multiWorldApi.getBackupRegistry().unregister(context, backup));
 
-                audience.sendMessage(this.multiWorldApi.getLocalizationRegistry()
-                        .getComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_CLEAR_FINISHING)
+                audience.sendMessage(this.multiWorldApi.getLocalizationManager()
+                        .resolveComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_CLEAR_FINISHING)
                         .replaceText(builder -> builder.match("%world_name%").replacement(context.getName())));
 
                 return deleted;
@@ -402,16 +397,16 @@ public class DefaultWorldBackupFactory implements WorldBackupFactory {
 
             if (event.isCancelled()) {
                 if (event.isNotifyOnCancel()) {
-                    audience.sendMessage(this.multiWorldApi.getLocalizationRegistry()
-                            .getComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_DELETE_CANCELLED)
+                    audience.sendMessage(this.multiWorldApi.getLocalizationManager()
+                            .resolveComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_DELETE_CANCELLED)
                             .replaceText(builder -> builder.match("%world_name%").replacement(context.getName())));
                 }
                 return null;
             }
 
-            audience.sendMessage(this.multiWorldApi.getLocalizationRegistry()
-                    .getComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_DELETE_STARTING)
-                    .replaceText(builder -> builder.match("%world_backup_name%").replacement(backup.getFormattedName(this.multiWorldApi.getLocalizationRegistry().getDateTimeFormat(audience))))
+            audience.sendMessage(this.multiWorldApi.getLocalizationManager()
+                    .resolveComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_DELETE_STARTING)
+                    .replaceText(builder -> builder.match("%world_backup_name%").replacement(backup.getFormattedName(this.multiWorldApi.getLocalizationManager().resolveDateTimeFormatter(audience))))
                     .replaceText(builder -> builder.match("%world_name%").replacement(context.getDisplayName())));
 
             return context;
@@ -430,9 +425,9 @@ public class DefaultWorldBackupFactory implements WorldBackupFactory {
                 if (Boolean.TRUE.equals(deleted)) {
                     this.multiWorldApi.getBackupRegistry().unregister(context, backup);
 
-                    audience.sendMessage(this.multiWorldApi.getLocalizationRegistry()
-                            .getComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_DELETE_FINISHING)
-                            .replaceText(builder -> builder.match("%world_backup_name%").replacement(backup.getFormattedName(this.multiWorldApi.getLocalizationRegistry().getDateTimeFormat(audience))))
+                    audience.sendMessage(this.multiWorldApi.getLocalizationManager()
+                            .resolveComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_DELETE_FINISHING)
+                            .replaceText(builder -> builder.match("%world_backup_name%").replacement(backup.getFormattedName(this.multiWorldApi.getLocalizationManager().resolveDateTimeFormatter(audience))))
                             .replaceText(builder -> builder.match("%world_name%").replacement(context.getDisplayName())));
                 }
 

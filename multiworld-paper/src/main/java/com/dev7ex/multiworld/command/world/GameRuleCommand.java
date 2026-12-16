@@ -8,6 +8,7 @@ import com.dev7ex.multicommon.api.util.Booleans;
 import com.dev7ex.multicommon.api.util.Numbers;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.scheduler.WorldScheduler;
 import com.dev7ex.multiworld.api.world.WorldContext;
@@ -34,15 +35,14 @@ import java.util.List;
  */
 @PaperCommandProperties(name = "gamerule", permission = "multiworld.command.world.gamerule")
 public class GameRuleCommand extends PaperCommand implements ArgumentTabCompleter {
-
-
-    private final WorldLocalizationRegistry localizationRegistry;
+    
+    private final WorldLocalizationManager localizationManager;
     private final WorldRegistry worldRegistry;
     private final WorldScheduler scheduler;
 
     public GameRuleCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
-        this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
         this.worldRegistry = plugin.getWorldRegistry();
         this.scheduler = plugin.getScheduler();
     }
@@ -57,7 +57,7 @@ public class GameRuleCommand extends PaperCommand implements ArgumentTabComplete
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
         if (arguments.length != 4) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GAMERULE_USAGE));
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GAMERULE_USAGE));
             return;
         }
 
@@ -68,15 +68,14 @@ public class GameRuleCommand extends PaperCommand implements ArgumentTabComplete
         final WorldContext worldContext = this.worldRegistry.find(worldName).orElse(null);
 
         if (worldContext == null) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS)
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS)
                     .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(worldName)));
             return;
         }
-
         final World world = worldContext.getWorld();
 
         if (!worldContext.isLoaded() || world == null) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_LOADED)
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_LOADED)
                     .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(worldName)));
             return;
         }
@@ -84,7 +83,7 @@ public class GameRuleCommand extends PaperCommand implements ArgumentTabComplete
         final GameRule<?> gameRule = GameRule.getByName(gameRuleName);
 
         if (gameRule == null) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_GAMERULE_NOT_EXISTS)
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_GAMERULE_NOT_EXISTS)
                     .replaceText(builder -> builder.matchLiteral("%gamerule%").replacement(gameRuleName)));
             return;
         }
@@ -92,19 +91,19 @@ public class GameRuleCommand extends PaperCommand implements ArgumentTabComplete
         final Object parsedValue = this.parseValue(gameRule, value);
 
         if (parsedValue == null) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_GAMERULE_INVALID_VALUE)
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_GAMERULE_INVALID_VALUE)
                     .replaceText(builder -> builder.matchLiteral("%gamerule%").replacement(gameRule.getName()))
                     .replaceText(builder -> builder.matchLiteral("%value%").replacement(value)));
             return;
         }
 
-        final Component successMessage = this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GAMERULE_SUCCESSFULLY_SET)
+        final Component successMessage = this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GAMERULE_SUCCESSFULLY_SET)
                 .replaceText(builder -> builder.matchLiteral("%gamerule%").replacement(gameRule.getName()))
                 .replaceText(builder -> builder.matchLiteral("%value%").replacement(value));
-        final Component invalidValueMessage = this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_GAMERULE_INVALID_VALUE)
+        final Component invalidValueMessage = this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_GAMERULE_INVALID_VALUE)
                 .replaceText(builder -> builder.matchLiteral("%gamerule%").replacement(gameRule.getName()))
                 .replaceText(builder -> builder.matchLiteral("%value%").replacement(value));
-        final Component notLoadedMessage = this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_LOADED)
+        final Component notLoadedMessage = this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_LOADED)
                 .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(worldName));
 
         this.scheduler.runGlobal(() -> {

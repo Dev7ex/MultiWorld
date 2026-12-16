@@ -6,13 +6,13 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
-import com.dev7ex.multiworld.command.world.backup.ClearCommand;
+import com.dev7ex.multiworld.command.world.backup.*;
 import com.dev7ex.multiworld.command.world.backup.CreateCommand;
 import com.dev7ex.multiworld.command.world.backup.DeleteCommand;
 import com.dev7ex.multiworld.command.world.backup.HelpCommand;
 import com.dev7ex.multiworld.command.world.backup.ListCommand;
-import com.dev7ex.multiworld.command.world.backup.RestoreCommand;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 
@@ -26,12 +26,12 @@ import java.util.Locale;
 @PaperCommandProperties(name = "backup", permission = "multiworld.command.world.backup")
 public class BackupCommand extends PaperCommand implements ArgumentTabCompleter {
 
-    private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldLocalizationManager localizationManager;
     private final HelpCommand helpCommand;
 
     public BackupCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
-        this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
         this.helpCommand = new HelpCommand(plugin);
 
         this.registerSubCommand(new ClearCommand(plugin));
@@ -52,7 +52,7 @@ public class BackupCommand extends PaperCommand implements ArgumentTabCompleter 
         final PaperCommand subCommand = super.findSubCommand(subCommandName).orElse(this.helpCommand);
 
         if (!this.hasPermission(commandSender, subCommand)) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_PERMISSION));
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_PERMISSION));
             return;
         }
         subCommand.execute(commandSender, arguments);

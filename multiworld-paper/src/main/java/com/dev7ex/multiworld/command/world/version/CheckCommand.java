@@ -6,6 +6,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.EmptyTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.updater.UpdateChecker;
 import org.bukkit.command.CommandSender;
@@ -18,19 +19,19 @@ import org.jetbrains.annotations.NotNull;
 @PaperCommandProperties(name = "check", permission = "multiworld.command.world.version.check")
 public class CheckCommand extends PaperCommand implements EmptyTabCompleter {
 
-    private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldLocalizationManager localizationManager;
     private final UpdateChecker updateChecker;
 
     public CheckCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
-        this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
         this.updateChecker = new UpdateChecker("Dev7ex/MultiWorld", plugin.getDescription().getVersion());
     }
 
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
         if (arguments.length != 2) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_VERSION_CHECK_USAGE));
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_VERSION_CHECK_USAGE));
             return;
         }
 

@@ -1,11 +1,7 @@
 package com.dev7ex.multiworld.api.world.generator.noise;
 
 import com.dev7ex.multicommon.api.math.FastNoiseLite;
-import lombok.Builder;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.NonNull;
-import lombok.ToString;
+import lombok.*;
 import lombok.experimental.Accessors;
 import org.jetbrains.annotations.NotNull;
 

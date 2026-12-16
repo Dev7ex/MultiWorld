@@ -6,6 +6,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.world.WorldContext;
 import com.dev7ex.multiworld.api.world.WorldRegistry;
@@ -24,7 +25,7 @@ import java.util.List;
 @PaperCommandProperties(name = "create", permission = "multiworld.command.world.backup.create")
 public class CreateCommand extends PaperCommand implements ArgumentTabCompleter {
 
-    private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldLocalizationManager localizationManager;
     private final WorldBackupFactory backupFactory;
     private final WorldBackupRegistry backupRegistry;
     private final WorldRegistry worldRegistry;
@@ -32,7 +33,7 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
     public CreateCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
 
-        this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
         this.backupFactory = plugin.getBackupFactory();
         this.backupRegistry = plugin.getBackupRegistry();
         this.worldRegistry = plugin.getWorldRegistry();
@@ -41,7 +42,7 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
         if (arguments.length != 3) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_CREATE_USAGE));
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_CREATE_USAGE));
             return;
         }
         final String originalWorldName = arguments[2].asString();
@@ -57,7 +58,7 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
         this.worldRegistry.find(worldName).ifPresentOrElse(worldContext -> {
             this.backupRegistry.findLatest(worldContext).ifPresentOrElse(backup -> {
                 if ((System.currentTimeMillis() - backup.getTimestamp()) < 60_000) {
-                    commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_BACKUP_CREATION_DELAY)
+                    commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_BACKUP_CREATION_DELAY)
                             .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(worldName))
                             .replaceText(builder -> builder.match("%seconds%").replacement("60")));
 
@@ -71,7 +72,7 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
 
 
         }, () -> {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS)
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS)
                     .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(worldName)));
         });
     }

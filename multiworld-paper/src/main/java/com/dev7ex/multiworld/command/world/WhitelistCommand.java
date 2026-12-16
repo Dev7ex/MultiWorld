@@ -6,6 +6,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.command.world.whitelist.*;
 import com.dev7ex.multiworld.command.world.whitelist.HelpCommand;
@@ -24,12 +25,12 @@ import java.util.Locale;
 @PaperCommandProperties(name = "whitelist", permission = "multiworld.command.world.whitelist")
 public class WhitelistCommand extends PaperCommand implements ArgumentTabCompleter {
 
-    private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldLocalizationManager localizationManager;
     private final HelpCommand helpCommand;
 
     public WhitelistCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
-        this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
         this.helpCommand = new HelpCommand(plugin);
 
         this.registerSubCommand(new AddCommand(plugin));
@@ -49,8 +50,8 @@ public class WhitelistCommand extends PaperCommand implements ArgumentTabComplet
         final String subCommandName = arguments[1].asString().toLowerCase(Locale.ROOT);
 
         super.findSubCommand(subCommandName).ifPresentOrElse(subCommand -> {
-            if (subCommand.hasPermission() && !commandSender.hasPermission(subCommand.getPermission())) {
-                commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_PERMISSION));
+            if ((subCommand.hasPermission()) && (!commandSender.hasPermission(subCommand.getPermission()))) {
+                commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_PERMISSION));
                 return;
             }
             subCommand.execute(commandSender, arguments);

@@ -27,6 +27,10 @@ public interface WorldLocalizationManager {
     List<Component> resolveComponents(@NotNull final Audience audience,
                                       @NotNull final WorldLocalizationEntry entry);
 
+
+    List<Component> resolveComponents(@NotNull final Audience audience,
+                                      @NotNull final String path);
+
     List<Component> resolveComponents(@NotNull final Audience audience,
                                       @NotNull final WorldLocalizationEntry entry,
                                       @NotNull final Map<String, String> replacements);

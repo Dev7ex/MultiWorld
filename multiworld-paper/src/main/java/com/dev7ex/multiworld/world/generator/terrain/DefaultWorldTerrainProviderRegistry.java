@@ -1,7 +1,6 @@
 package com.dev7ex.multiworld.world.generator.terrain;
 
 import com.dev7ex.multiworld.api.MultiWorldApi;
-import com.dev7ex.multiworld.api.module.WorldModule;
 import com.dev7ex.multiworld.api.world.generator.terrain.WorldTerrainProviderFactory;
 import com.dev7ex.multiworld.api.world.generator.terrain.WorldTerrainProviderRegistry;
 import com.dev7ex.multiworld.module.DefaultWorldModule;

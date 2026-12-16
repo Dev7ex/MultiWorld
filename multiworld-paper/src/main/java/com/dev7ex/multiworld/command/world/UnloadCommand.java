@@ -6,6 +6,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.scheduler.WorldScheduler;
 import com.dev7ex.multiworld.api.world.WorldContext;
@@ -26,7 +27,7 @@ import java.util.List;
 @PaperCommandProperties(name = "unload", permission = "multiworld.command.world.unload")
 public class UnloadCommand extends PaperCommand implements ArgumentTabCompleter {
 
-    private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldLocalizationManager localizationManager;
     private final WorldRegistry worldRegistry;
     private final WorldBackupRegistry backupRegistry;
     private final WorldManager worldManager;
@@ -35,7 +36,7 @@ public class UnloadCommand extends PaperCommand implements ArgumentTabCompleter 
     public UnloadCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
 
-        this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
         this.worldRegistry = plugin.getWorldRegistry();
         this.backupRegistry = plugin.getBackupRegistry();
         this.worldManager = plugin.getWorldManager();
@@ -45,7 +46,7 @@ public class UnloadCommand extends PaperCommand implements ArgumentTabCompleter 
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
         if (arguments.length != 2) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_UNLOAD_USAGE));
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_UNLOAD_USAGE));
             return;
         }
         final String worldName = arguments[1].asString();
@@ -71,7 +72,7 @@ public class UnloadCommand extends PaperCommand implements ArgumentTabCompleter 
             }
 
         }, () -> {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS)
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS)
                     .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(worldName)));
         });
     }
@@ -90,7 +91,7 @@ public class UnloadCommand extends PaperCommand implements ArgumentTabCompleter 
     }
 
     private void sendMessage(@NotNull final CommandSender commandSender, @NotNull final WorldLocalizationEntry entry, @NotNull final WorldContext worldContext) {
-        commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, entry)
+        commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, entry)
                 .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(worldContext.getName())));
     }
 

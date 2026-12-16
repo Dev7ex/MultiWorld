@@ -4,11 +4,7 @@ import com.dev7ex.multiworld.api.MultiWorldApi;
 import com.dev7ex.multiworld.api.event.world.WorldCreateEvent;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.util.BukkitUtil;
-import com.dev7ex.multiworld.api.world.WorldBuilder;
-import com.dev7ex.multiworld.api.world.WorldContext;
-import com.dev7ex.multiworld.api.world.WorldDirectory;
-import com.dev7ex.multiworld.api.world.WorldEnvironment;
-import com.dev7ex.multiworld.api.world.WorldManager;
+import com.dev7ex.multiworld.api.world.*;
 import com.dev7ex.multiworld.api.world.WorldType;
 import com.dev7ex.multiworld.api.world.group.WorldGroup;
 import com.dev7ex.multiworld.api.world.result.WorldLifecycleResult;
@@ -17,13 +13,7 @@ import net.kyori.adventure.identity.Identity;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.util.TriState;
 import org.apache.commons.io.FileUtils;
-import org.bukkit.Bukkit;
-import org.bukkit.GameRule;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
-import org.bukkit.World;
-import org.bukkit.WorldCreator;
+import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.jetbrains.annotations.NotNull;
@@ -33,13 +23,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.logging.Level;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -513,7 +497,7 @@ public class DefaultWorldManager implements WorldManager {
     }
 
     private void sendMessage(@NotNull final Audience audience, @NotNull final WorldLocalizationEntry entry, @NotNull final String worldName) {
-        audience.sendMessage(this.multiWorldApi.getLocalizationRegistry().getComponent(audience, entry)
+        audience.sendMessage(this.multiWorldApi.getLocalizationManager().resolveComponent(audience, entry)
                 .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(worldName))
                 .replaceText(builder -> builder.matchLiteral("%world_colored_display_name%").replacement(worldName)));
     }

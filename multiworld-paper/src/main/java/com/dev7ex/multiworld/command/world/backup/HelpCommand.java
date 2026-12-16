@@ -7,6 +7,7 @@ import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldConfiguration;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
@@ -27,13 +28,13 @@ public class HelpCommand extends PaperCommand implements ArgumentTabCompleter {
     private final String helpPath = WorldLocalizationEntry.COMMAND_WORLD_BACKUP_HELP.getKey();
 
     private final MultiWorldConfiguration configuration;
-    private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldLocalizationManager localizationManager;
 
     public HelpCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
 
         this.configuration = plugin.getConfiguration();
-        this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
     }
 
     @Override
@@ -48,23 +49,23 @@ public class HelpCommand extends PaperCommand implements ArgumentTabCompleter {
             try {
                 page = Integer.parseInt(pageArgument);
             } catch (final NumberFormatException exception) {
-                commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_PAGINATION_NOT_FOUND)
+                commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_PAGINATION_NOT_FOUND)
                         .replaceText(builder -> builder.match("%page%").replacement(pageArgument)));
                 return;
             }
         }
-        final int maxPages = this.localizationRegistry.getMaxAvailablePages(commandSender, this.helpPath);
+        final int maxPages = this.localizationManager.resolveMaxPages(commandSender, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_HELP);
 
         if ((page < 1) || (page > maxPages)) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_PAGINATION_OUT_OF_RANGE)
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_PAGINATION_OUT_OF_RANGE)
                     .replaceText(builder -> builder.match("%maximum_pages%").replacement(String.valueOf(maxPages))));
             return;
         }
-        commandSender.sendMessage(this.localizationRegistry.getHeader(commandSender, this.configuration.getPrefix()));
-        this.localizationRegistry.getComponentList(commandSender, this.helpPath + "." + page).forEach(commandSender::sendMessage);
+        commandSender.sendMessage(this.localizationManager.createHeader(commandSender, this.configuration.getPrefix()));
+        this.localizationManager.resolveComponents(commandSender, this.helpPath + "." + page).forEach(commandSender::sendMessage);
         commandSender.sendMessage(Component.empty());
-        commandSender.sendMessage(this.localizationRegistry.getNavigablePaginationComponent(commandSender, page, this.command, this.helpPath));
-        commandSender.sendMessage(this.localizationRegistry.getFooter(commandSender, this.configuration.getPrefix()));
+        commandSender.sendMessage(this.localizationManager.createPagination(commandSender, page, this.command, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_HELP));
+        commandSender.sendMessage(this.localizationManager.createFooter(commandSender, this.configuration.getPrefix()));
     }
 
     @Override
@@ -72,7 +73,7 @@ public class HelpCommand extends PaperCommand implements ArgumentTabCompleter {
         if (arguments.length != 2) {
             return Collections.emptyList();
         }
-        final int maxPages = this.localizationRegistry.getMaxAvailablePages(commandSender, this.helpPath);
+        final int maxPages = this.localizationManager.resolveMaxPages(commandSender, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_HELP);
 
         return IntStream.rangeClosed(1, maxPages)
                 .mapToObj(String::valueOf)

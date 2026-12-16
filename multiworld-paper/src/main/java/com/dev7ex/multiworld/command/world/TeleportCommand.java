@@ -6,6 +6,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.scheduler.WorldScheduler;
 import com.dev7ex.multiworld.api.world.WorldContext;
@@ -31,13 +32,13 @@ import java.util.stream.Stream;
 @PaperCommandProperties(name = "teleport", permission = "multiworld.command.world.teleport", aliases = "tp")
 public class TeleportCommand extends PaperCommand implements ArgumentTabCompleter {
 
-    private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldLocalizationManager localizationManager;
     private final WorldRegistry worldRegistry;
     private final WorldScheduler scheduler;
 
     public TeleportCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
-        this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
         this.worldRegistry = plugin.getWorldRegistry();
         this.scheduler = plugin.getScheduler();
     }
@@ -51,23 +52,23 @@ public class TeleportCommand extends PaperCommand implements ArgumentTabComplete
                     ? WorldLocalizationEntry.COMMAND_WORLD_TELEPORT_USAGE_ADMIN
                     : WorldLocalizationEntry.COMMAND_WORLD_TELEPORT_USAGE_USER;
 
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, usageProperty));
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, usageProperty));
             return;
         }
         if ((arguments.length == 2) && (!(commandSender instanceof Player))) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_CONSOLE_COMMAND)
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_CONSOLE_COMMAND)
                     .replaceText(builder -> builder.match("%command_name%").replacement(this.getName())));
             return;
         }
         if ((arguments.length == 3) && (!hasAdminPermission)) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_PERMISSION));
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_PERMISSION));
             return;
         }
         final String originalWorldName = arguments[arguments.length - 1].asString();
         final String worldName = originalWorldName.equalsIgnoreCase("%creator_name%") ? commandSender.getName() : originalWorldName;
 
         if (!commandSender.hasPermission("multiworld.command.world.teleport." + worldName)) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_PERMISSION));
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_PERMISSION));
             return;
         }
         final World world = this.findWorld(commandSender, worldName);
@@ -97,7 +98,7 @@ public class TeleportCommand extends PaperCommand implements ArgumentTabComplete
                         : Bukkit.selectEntities(commandSender, entityArgument);
 
             } catch (final IllegalArgumentException exception) {
-                commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_VALIDATION_INVALID_SELECTOR)
+                commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_VALIDATION_INVALID_SELECTOR)
                         .replaceText(builder -> builder.match("%input%").replacement(entityArgument)));
                 return;
             }
@@ -153,14 +154,14 @@ public class TeleportCommand extends PaperCommand implements ArgumentTabComplete
         final WorldContext worldContext = this.worldRegistry.find(worldName).orElse(null);
 
         if (worldContext == null) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS)
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS)
                     .replaceText(builder -> builder.match("%world_name%").replacement(worldName)));
             return null;
         }
         final World world = worldContext.getWorld();
 
         if ((!worldContext.isLoaded()) || (world == null)) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_LOADED)
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_LOADED)
                     .replaceText(builder -> builder.match("%world_name%").replacement(worldName)));
             return null;
         }

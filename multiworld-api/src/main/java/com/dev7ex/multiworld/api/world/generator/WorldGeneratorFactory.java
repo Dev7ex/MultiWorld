@@ -1,7 +1,6 @@
 package com.dev7ex.multiworld.api.world.generator;
 
 import com.dev7ex.multicommon.api.configuration.FileConfiguration;
-import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 
 /**

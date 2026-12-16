@@ -77,6 +77,11 @@ public class DefaultWorldLocalizationManager implements WorldLocalizationManager
     }
 
     @Override
+    public List<Component> resolveComponents(@NotNull Audience audience, @NotNull String path) {
+        return this.resolveComponents(audience, path, Map.of());
+    }
+
+    @Override
     @NotNull
     public List<Component> resolveComponents(@NotNull final Audience audience, @NotNull final WorldLocalizationEntry entry, @NotNull final Map<String, String> replacements) {
         return this.resolveComponents(audience, entry.getKey(), replacements);

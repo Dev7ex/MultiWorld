@@ -6,6 +6,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.EmptyTabCompleter;
 import com.dev7ex.multiworld.MultiWorldConfiguration;
 import com.dev7ex.multiworld.MultiWorldPlugin;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
@@ -18,12 +19,12 @@ import org.jetbrains.annotations.NotNull;
 public class InfoCommand extends PaperCommand implements EmptyTabCompleter {
 
     private final MultiWorldConfiguration configuration;
-    private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldLocalizationManager localizationManager;
 
     public InfoCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
         this.configuration = plugin.getConfiguration();
-        this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
     }
 
     @Override

@@ -6,6 +6,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.EmptyTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.scheduler.WorldScheduler;
 import net.kyori.adventure.key.Key;
@@ -25,32 +26,32 @@ public class SetSpawnCommand extends PaperCommand implements EmptyTabCompleter {
 
     private static final Sound SUCCESS_SOUND = Sound.sound(Key.key("entity.player.levelup"), Sound.Source.MASTER, 1.0F, 1.0F);
 
-    private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldLocalizationManager localizationManager;
     private final WorldScheduler scheduler;
 
     public SetSpawnCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
-        this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
         this.scheduler = plugin.getScheduler();
     }
 
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
         if (!(commandSender instanceof final Player player)) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_CONSOLE_COMMAND)
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_CONSOLE_COMMAND)
                     .replaceText(builder -> builder.matchLiteral("%command_name%").replacement("/world " + super.getName())));
             return;
         }
 
         if (arguments.length != 1) {
-            player.sendMessage(this.localizationRegistry.getComponent(player, WorldLocalizationEntry.COMMAND_WORLD_SETSPAWN_USAGE));
+            player.sendMessage(this.localizationManager.resolveComponent(player, WorldLocalizationEntry.COMMAND_WORLD_SETSPAWN_USAGE));
             return;
         }
         final World world = player.getWorld();
         final Location location = player.getLocation();
 
         final Runnable reply = () -> {
-            player.sendMessage(this.localizationRegistry.getComponent(player, WorldLocalizationEntry.COMMAND_WORLD_SETSPAWN_SUCCESSFULLY_SET)
+            player.sendMessage(this.localizationManager.resolveComponent(player, WorldLocalizationEntry.COMMAND_WORLD_SETSPAWN_SUCCESSFULLY_SET)
                     .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(world.getName())));
             player.playSound(SetSpawnCommand.SUCCESS_SOUND);
         };

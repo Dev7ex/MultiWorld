@@ -7,6 +7,7 @@ import com.dev7ex.multicommon.api.command.completer.EmptyTabCompleter;
 import com.dev7ex.multiworld.MultiWorldConfiguration;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.scheduler.WorldScheduler;
 import net.kyori.adventure.key.Key;
@@ -23,21 +24,21 @@ import org.jetbrains.annotations.NotNull;
 public class ReloadCommand extends PaperCommand implements EmptyTabCompleter {
 
     private final MultiWorldConfiguration configuration;
-    private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldLocalizationManager localizationManager;
 
     public ReloadCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
         this.configuration = plugin.getConfiguration();
-        this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
     }
 
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
         if (arguments.length != 2) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_CONFIG_RELOAD_USAGE));
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_CONFIG_RELOAD_USAGE));
             return;
         }
-        commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_CONFIG_RELOAD_STARTING));
+        commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_CONFIG_RELOAD_STARTING));
         commandSender.playSound(Sound.sound(Key.key("block.note_block.harp"), Sound.Source.MASTER, 1.0F, 1.0F));
 
         final MultiWorldPlugin multiWorldPlugin = (MultiWorldPlugin) this.plugin;
@@ -52,7 +53,7 @@ public class ReloadCommand extends PaperCommand implements EmptyTabCompleter {
                 return;
             }
             final Runnable finishing = () -> {
-                commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_CONFIG_RELOAD_FINISHING));
+                commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_CONFIG_RELOAD_FINISHING));
                 commandSender.playSound(Sound.sound(Key.key("block.note_block.pling"), Sound.Source.MASTER, 1.0F, 1.0F));
             };
             if (commandSender instanceof final Entity entity) {

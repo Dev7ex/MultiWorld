@@ -6,6 +6,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.world.WorldContext;
 import com.dev7ex.multiworld.api.world.WorldManager;
@@ -26,7 +27,7 @@ import java.util.List;
 @PaperCommandProperties(name = "restore", permission = "multiworld.command.world.backup.restore")
 public class RestoreCommand extends PaperCommand implements ArgumentTabCompleter {
 
-    private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldLocalizationManager localizationManager;
     private final WorldBackupManager backupManager;
     private final WorldManager worldManager;
     private final WorldBackupRegistry backupRegistry;
@@ -36,7 +37,7 @@ public class RestoreCommand extends PaperCommand implements ArgumentTabCompleter
         super(plugin);
 
         this.worldManager = plugin.getWorldManager();
-        this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
         this.backupManager = plugin.getBackupManager();
         this.backupRegistry = plugin.getBackupRegistry();
         this.worldRegistry = plugin.getWorldRegistry();
@@ -45,7 +46,7 @@ public class RestoreCommand extends PaperCommand implements ArgumentTabCompleter
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
         if (arguments.length != 4) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_RESTORE_USAGE));
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_RESTORE_USAGE));
             return;
         }
         final String originalWorldName = arguments[2].asString();
@@ -65,12 +66,12 @@ public class RestoreCommand extends PaperCommand implements ArgumentTabCompleter
                 this.backupManager.restore(commandSender, worldContext, backup);
 
             }, () -> {
-                commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_BACKUP_NOT_EXISTS)
+                commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_BACKUP_NOT_EXISTS)
                         .replaceText(builder -> builder.match("%world_backup_name%").replacement(backupName)));
             });
 
         }, () -> {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS)
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS)
                     .replaceText(builder -> builder.match("%world_name%").replacement(worldName)));
         });
     }
@@ -92,7 +93,7 @@ public class RestoreCommand extends PaperCommand implements ArgumentTabCompleter
                 .filter(this.backupRegistry.getWorldsWithBackups()::contains)
                 .map(holder -> this.backupRegistry.getBackups(holder).stream()
                         .map(backup -> backup.getFormattedName(
-                                this.localizationRegistry.getDateTimeFormat(commandSender)))
+                                this.localizationManager.resolveDateTimeFormatter(commandSender)))
                         .toList())
                 .orElse(Collections.emptyList());
     }

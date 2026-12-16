@@ -8,6 +8,7 @@ import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldConfiguration;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
@@ -25,18 +26,18 @@ import java.util.stream.IntStream;
 public class HelpCommand extends PaperCommand implements ArgumentTabCompleter {
 
     private final MultiWorldConfiguration configuration;
-    private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldLocalizationManager localizationManager;
 
     public HelpCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
         this.configuration = plugin.getConfiguration();
-        this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
     }
 
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
         if (arguments.length > 2) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_HELP_USAGE));
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_HELP_USAGE));
             return;
         }
         int page = 1;
@@ -48,23 +49,23 @@ public class HelpCommand extends PaperCommand implements ArgumentTabCompleter {
                 page = Integer.parseInt(pageArgument);
 
             } catch (final NumberFormatException ignored) {
-                commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_PAGINATION_NOT_FOUND)
+                commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_PAGINATION_NOT_FOUND)
                         .replaceText(builder -> builder.matchLiteral("%page%").replacement(pageArgument)));
                 return;
             }
         }
-        final int maxAvailablePages = this.localizationRegistry.getMaxAvailablePages(commandSender, WorldLocalizationEntry.COMMAND_WORLD_HELP);
+        final int maxAvailablePages = this.localizationManager.resolveMaxPages(commandSender, WorldLocalizationEntry.COMMAND_WORLD_HELP);
 
         if ((page < 1) || (page > maxAvailablePages)) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_PAGINATION_OUT_OF_RANGE)
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_PAGINATION_OUT_OF_RANGE)
                     .replaceText(builder -> builder.matchLiteral("%maximum_pages%").replacement(String.valueOf(maxAvailablePages))));
             return;
         }
-        commandSender.sendMessage(this.localizationRegistry.getHeader(commandSender, this.configuration.getPrefix()));
-        this.localizationRegistry.getComponentList(commandSender, WorldLocalizationEntry.COMMAND_WORLD_HELP.getKeyForPage(page)).forEach(commandSender::sendMessage);
+        commandSender.sendMessage(this.localizationManager.createHeader(commandSender, this.configuration.getPrefix()));
+        this.localizationManager.resolveComponents(commandSender, WorldLocalizationEntry.COMMAND_WORLD_HELP.getKeyForPage(page)).forEach(commandSender::sendMessage);
         commandSender.sendMessage(Component.empty());
-        commandSender.sendMessage(this.localizationRegistry.getNavigablePaginationComponent(commandSender, page, "/mw help ", WorldLocalizationEntry.COMMAND_WORLD_HELP));
-        commandSender.sendMessage(this.localizationRegistry.getFooter(commandSender, this.configuration.getPrefix()));
+        commandSender.sendMessage(this.localizationManager.createPagination(commandSender, page, "/mw help ", WorldLocalizationEntry.COMMAND_WORLD_HELP));
+        commandSender.sendMessage(this.localizationManager.createFooter(commandSender, this.configuration.getPrefix()));
     }
 
     @Override
@@ -73,7 +74,7 @@ public class HelpCommand extends PaperCommand implements ArgumentTabCompleter {
             return Collections.emptyList();
         }
         final String input = arguments[1].asString();
-        final int maxAvailablePages = this.localizationRegistry.getMaxAvailablePages(commandSender, WorldLocalizationEntry.COMMAND_WORLD_HELP);
+        final int maxAvailablePages = this.localizationManager.resolveMaxPages(commandSender, WorldLocalizationEntry.COMMAND_WORLD_HELP);
 
         return IntStream.rangeClosed(1, maxAvailablePages)
                 .mapToObj(String::valueOf)

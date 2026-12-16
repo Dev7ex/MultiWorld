@@ -6,7 +6,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
-import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.command.world.*;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
@@ -23,12 +23,12 @@ import java.util.Map;
 @PaperCommandProperties(name = "world", permission = "multiworld.command.world")
 public class WorldCommand extends PaperCommand implements ArgumentTabCompleter {
 
-    private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldLocalizationManager localizationManager;
     private final HelpCommand helpCommand;
 
     public WorldCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
-        this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
         this.helpCommand = new HelpCommand(plugin);
 
         this.registerSubCommand(new BackupCommand(plugin));
@@ -69,7 +69,7 @@ public class WorldCommand extends PaperCommand implements ArgumentTabCompleter {
 
         super.findSubCommand(subCommandName).ifPresentOrElse(subCommand -> {
             if (!commandSender.hasPermission(subCommand.getPermission())) {
-                commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_PERMISSION));
+                commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_PERMISSION));
                 return;
             }
             subCommand.execute(commandSender, arguments);

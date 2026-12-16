@@ -1,10 +1,6 @@
 package com.dev7ex.multiworld.world.generator.provider;
 
-import com.dev7ex.multiworld.api.world.generator.WorldGeneratorFactory;
-import com.dev7ex.multiworld.api.world.generator.WorldGeneratorKey;
-import com.dev7ex.multiworld.api.world.generator.WorldGeneratorProvider;
-import com.dev7ex.multiworld.api.world.generator.WorldGeneratorRepository;
-import com.dev7ex.multiworld.api.world.generator.WorldGeneratorSource;
+import com.dev7ex.multiworld.api.world.generator.*;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;

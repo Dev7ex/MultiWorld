@@ -65,20 +65,20 @@ public class DefaultWorldBackupManager implements WorldBackupManager {
         final WorldBackupRegistry backupRegistry = this.multiWorldApi.getBackupRegistry();
 
         if (backupRegistry.isLocked(worldContext)) {
-            audience.sendMessage(this.multiWorldApi.getLocalizationRegistry().getComponent(audience, WorldLocalizationEntry.MESSAGE_WORLD_BACKUP_IN_PROGRESS)
+            audience.sendMessage(this.multiWorldApi.getLocalizationManager().resolveComponent(audience, WorldLocalizationEntry.MESSAGE_WORLD_BACKUP_IN_PROGRESS)
                     .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(worldContext.getName())));
             future.complete(null);
             return;
         }
 
         if ((this.multiWorldApi.getScheduler().isRegionized()) && (Bukkit.getWorld(worldContext.getKey()) != null)) {
-            audience.sendMessage(this.multiWorldApi.getLocalizationRegistry().getComponent(audience, WorldLocalizationEntry.MESSAGE_WORLD_RUNTIME_UNSUPPORTED)
+            audience.sendMessage(this.multiWorldApi.getLocalizationManager().resolveComponent(audience, WorldLocalizationEntry.MESSAGE_WORLD_RUNTIME_UNSUPPORTED)
                     .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(worldContext.getName())));
             future.complete(null);
             return;
         }
-        audience.sendMessage(this.multiWorldApi.getLocalizationRegistry().getComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_RESTORE_STARTING)
-                .replaceText(builder -> builder.match("%world_backup_name%").replacement(backup.getFormattedName(this.multiWorldApi.getLocalizationRegistry().getDateTimeFormat(audience))))
+        audience.sendMessage(this.multiWorldApi.getLocalizationManager().resolveComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_RESTORE_STARTING)
+                .replaceText(builder -> builder.match("%world_backup_name%").replacement(backup.getFormattedName(this.multiWorldApi.getLocalizationManager().resolveDateTimeFormatter(audience))))
                 .replaceText(builder -> builder.match("%world_name%").replacement(worldContext.getDisplayName())));
 
         final WorldBackupRestoreEvent event = new WorldBackupRestoreEvent(worldContext, audience, backup);
@@ -86,7 +86,7 @@ public class DefaultWorldBackupManager implements WorldBackupManager {
 
         if (event.isCancelled()) {
             if (event.isNotifyOnCancel()) {
-                audience.sendMessage(this.multiWorldApi.getLocalizationRegistry().getComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_RESTORE_CANCELLED)
+                audience.sendMessage(this.multiWorldApi.getLocalizationManager().resolveComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_RESTORE_CANCELLED)
                         .replaceText(builder -> builder.match("%world_name%").replacement(worldContext.getName())));
             }
             future.complete(null);
@@ -158,8 +158,8 @@ public class DefaultWorldBackupManager implements WorldBackupManager {
 
         if (failure != null) {
             this.multiWorldApi.getLogger().log(Level.SEVERE, String.format("Can't restore Backup %s for World %s", backup.getName(), worldContext.getName()), failure);
-            audience.sendMessage(this.multiWorldApi.getLocalizationRegistry().getComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_RESTORE_FAILED)
-                    .replaceText(builder -> builder.match("%world_backup_name%").replacement(backup.getFormattedName(this.multiWorldApi.getLocalizationRegistry().getDateTimeFormat(audience))))
+            audience.sendMessage(this.multiWorldApi.getLocalizationManager().resolveComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_RESTORE_FAILED)
+                    .replaceText(builder -> builder.match("%world_backup_name%").replacement(backup.getFormattedName(this.multiWorldApi.getLocalizationManager().resolveDateTimeFormatter(audience))))
                     .replaceText(builder -> builder.match("%world_name%").replacement(worldContext.getDisplayName())));
             future.completeExceptionally(failure);
             return;
@@ -170,8 +170,8 @@ public class DefaultWorldBackupManager implements WorldBackupManager {
             player.teleportAsync(world.getSpawnLocation(), PlayerTeleportEvent.TeleportCause.PLUGIN);
         }
 
-        audience.sendMessage(this.multiWorldApi.getLocalizationRegistry().getComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_RESTORE_FINISHING)
-                .replaceText(builder -> builder.match("%world_backup_name%").replacement(backup.getFormattedName(this.multiWorldApi.getLocalizationRegistry().getDateTimeFormat(audience))))
+        audience.sendMessage(this.multiWorldApi.getLocalizationManager().resolveComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_RESTORE_FINISHING)
+                .replaceText(builder -> builder.match("%world_backup_name%").replacement(backup.getFormattedName(this.multiWorldApi.getLocalizationManager().resolveDateTimeFormatter(audience))))
                 .replaceText(builder -> builder.match("%world_name%").replacement(worldContext.getDisplayName())));
         future.complete(null);
     }

@@ -6,6 +6,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.world.WorldContext;
 import com.dev7ex.multiworld.api.world.WorldRegistry;
@@ -30,14 +31,14 @@ import java.util.NavigableSet;
 @PaperCommandProperties(name = "list", permission = "multiworld.command.world.backup.list")
 public class ListCommand extends PaperCommand implements ArgumentTabCompleter {
 
-    private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldLocalizationManager localizationManager;
     private final WorldBackupRegistry backupRegistry;
     private final WorldRegistry worldRegistry;
 
     public ListCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
 
-        this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
         this.backupRegistry = plugin.getBackupRegistry();
         this.worldRegistry = plugin.getWorldRegistry();
     }
@@ -45,7 +46,7 @@ public class ListCommand extends PaperCommand implements ArgumentTabCompleter {
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
         if (arguments.length != 3) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_LIST_USAGE));
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_LIST_USAGE));
             return;
         }
         final String originalWorldName = arguments[2].asString();
@@ -62,7 +63,7 @@ public class ListCommand extends PaperCommand implements ArgumentTabCompleter {
             final NavigableSet<WorldBackup> worldBackups = this.backupRegistry.getBackups(context);
 
             if (worldBackups.isEmpty()) {
-                commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_BACKUP_NO_ENTRIES)
+                commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_BACKUP_NO_ENTRIES)
                         .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(worldName)));
                 return;
             }
@@ -78,7 +79,7 @@ public class ListCommand extends PaperCommand implements ArgumentTabCompleter {
                 final boolean underline = lastBackup.equals(worldBackup);
 
                 final TextComponent.Builder backupComponent = Component.text()
-                        .content(worldBackup.getFormattedName(this.localizationRegistry.getDateTimeFormat(commandSender)))
+                        .content(worldBackup.getFormattedName(this.localizationManager.resolveDateTimeFormatter(commandSender)))
                         .color(NamedTextColor.GREEN);
 
                 if (underline) {
@@ -88,11 +89,11 @@ public class ListCommand extends PaperCommand implements ArgumentTabCompleter {
                 componentBuilder.append(backupComponent);
             }
 
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_LIST_MESSAGE)
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_LIST_MESSAGE)
                     .replaceText(builder -> builder.match("%world_backup_names%").replacement(componentBuilder.build())));
 
         }, () -> {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS)
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS)
                     .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(worldName)));
         });
     }

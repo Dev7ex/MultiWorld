@@ -1,10 +1,6 @@
 package com.dev7ex.multiworld.world.generator;
 
-import com.dev7ex.multicommon.api.configuration.Configuration;
-import com.dev7ex.multicommon.api.configuration.ConfigurationHolder;
-import com.dev7ex.multicommon.api.configuration.ConfigurationProperties;
-import com.dev7ex.multicommon.api.configuration.FileConfiguration;
-import com.dev7ex.multicommon.api.configuration.JsonConfiguration;
+import com.dev7ex.multicommon.api.configuration.*;
 import com.dev7ex.multiworld.api.world.generator.WorldGeneratorKey;
 import com.dev7ex.multiworld.api.world.generator.WorldGeneratorRepository;
 import org.jetbrains.annotations.NotNull;

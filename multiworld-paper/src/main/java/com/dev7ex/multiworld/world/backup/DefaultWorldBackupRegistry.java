@@ -2,6 +2,7 @@ package com.dev7ex.multiworld.world.backup;
 
 import com.dev7ex.multicommon.api.util.Files;
 import com.dev7ex.multiworld.api.MultiWorldApi;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.world.WorldContext;
 import com.dev7ex.multiworld.api.world.WorldRegistry;
@@ -30,14 +31,14 @@ public class DefaultWorldBackupRegistry extends DefaultWorldModule implements Wo
 
     private final Map<WorldContext, NavigableSet<WorldBackup>> worldBackups = new ConcurrentHashMap<>();
     private final Set<NamespacedKey> lockedWorlds = ConcurrentHashMap.newKeySet();
-    private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldLocalizationManager localizationManager;
     private final WorldRegistry worldRegistry;
     private final File backupDirectory;
 
     public DefaultWorldBackupRegistry(@NotNull final MultiWorldApi multiWorldApi) {
         super(multiWorldApi);
 
-        this.localizationRegistry = multiWorldApi.getLocalizationRegistry();
+        this.localizationManager = multiWorldApi.getLocalizationManager();
         this.worldRegistry = multiWorldApi.getWorldRegistry();
         this.backupDirectory = multiWorldApi.getBackupDirectory();
     }
@@ -150,7 +151,7 @@ public class DefaultWorldBackupRegistry extends DefaultWorldModule implements Wo
 
     @Override
     public @NonNull Optional<WorldBackup> find(@NotNull final Audience audience, @NotNull final WorldContext context, @NotNull final String formattedName) {
-        final DateTimeFormatter formatter = this.localizationRegistry.getDateTimeFormat(audience);
+        final DateTimeFormatter formatter = this.localizationManager.resolveDateTimeFormatter(audience);
 
         return this.getBackups(context)
                 .stream()

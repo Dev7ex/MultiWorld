@@ -76,7 +76,7 @@ public class DefaultWorldFactory implements WorldFactory {
 
     @Override
     public @NotNull WorldDeletionResult delete(@NotNull final Audience audience, @NotNull final WorldContext context) {
-        audience.sendMessage(this.multiWorldApi.getLocalizationRegistry().getComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_DELETE_STARTING)
+        audience.sendMessage(this.multiWorldApi.getLocalizationManager().resolveComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_DELETE_STARTING)
                 .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(context.getName())));
 
         final WorldDeleteEvent event = new WorldDeleteEvent(context, audience);
@@ -84,14 +84,14 @@ public class DefaultWorldFactory implements WorldFactory {
 
         if (event.isCancelled()) {
             if (event.isNotifyOnCancel()) {
-                audience.sendMessage(this.multiWorldApi.getLocalizationRegistry().getComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_DELETE_CANCELLED)
+                audience.sendMessage(this.multiWorldApi.getLocalizationManager().resolveComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_DELETE_CANCELLED)
                         .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(context.getName())));
             }
             return WorldDeletionResult.CANCELLED;
         }
 
         if (this.multiWorldApi.getBackupRegistry().isLocked(context)) {
-            audience.sendMessage(this.multiWorldApi.getLocalizationRegistry().getComponent(audience, WorldLocalizationEntry.MESSAGE_WORLD_BACKUP_IN_PROGRESS)
+            audience.sendMessage(this.multiWorldApi.getLocalizationManager().resolveComponent(audience, WorldLocalizationEntry.MESSAGE_WORLD_BACKUP_IN_PROGRESS)
                     .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(context.getName())));
             return WorldDeletionResult.CANCELLED;
         }
@@ -136,7 +136,7 @@ public class DefaultWorldFactory implements WorldFactory {
             });
         }
 
-        audience.sendMessage(this.multiWorldApi.getLocalizationRegistry().getComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_DELETE_FINISHING)
+        audience.sendMessage(this.multiWorldApi.getLocalizationManager().resolveComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_DELETE_FINISHING)
                 .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(context.getName())));
         return WorldDeletionResult.SUCCESS;
     }
@@ -192,7 +192,7 @@ public class DefaultWorldFactory implements WorldFactory {
     }
 
     private void sendDeleteFailed(@NotNull final Audience audience, @NotNull final WorldContext context) {
-        audience.sendMessage(this.multiWorldApi.getLocalizationRegistry().getComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_DELETE_FAILED)
+        audience.sendMessage(this.multiWorldApi.getLocalizationManager().resolveComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_DELETE_FAILED)
                 .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(context.getName())));
     }
 

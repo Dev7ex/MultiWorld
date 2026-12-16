@@ -6,6 +6,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.world.*;
 import com.dev7ex.multiworld.api.world.generator.WorldGeneratorRegistry;
@@ -23,7 +24,7 @@ import java.util.Random;
 @PaperCommandProperties(name = "create", permission = "multiworld.command.world.create")
 public class CreateCommand extends PaperCommand implements ArgumentTabCompleter {
 
-    private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldLocalizationManager localizationManager;
     private final WorldGeneratorRegistry generatorRegistry;
     private final WorldFactory worldFactory;
     private final WorldRegistry registry;
@@ -31,7 +32,7 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
     public CreateCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
 
-        this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
         this.generatorRegistry = plugin.getGeneratorRegistry();
         this.worldFactory = plugin.getWorldFactory();
         this.registry = plugin.getWorldRegistry();
@@ -40,7 +41,7 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
         if (arguments.length != 5) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_CREATE_USAGE));
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_CREATE_USAGE));
             return;
         }
         final String firstArgument = arguments[1].asString();
@@ -49,7 +50,7 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
                 : firstArgument;
 
         this.registry.find(worldName).ifPresentOrElse(worldHolder -> {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_ALREADY_EXISTS)
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_ALREADY_EXISTS)
                     .replaceText(builder -> builder.match("%world_name%").replacement(worldName))
                     .replaceText(builder -> builder.match("%world_display_name%").replacement(worldHolder.getDisplayName()))
                     .replaceText(builder -> builder.match("%world_colored_display_name%").replacement(worldHolder.getColoredDisplayName())));
@@ -62,7 +63,7 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
                 environment = WorldEnvironment.valueOf(environmentName);
 
             } catch (final IllegalArgumentException exception) {
-                commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_ENVIRONMENT_INVALID)
+                commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_ENVIRONMENT_INVALID)
                         .replaceText(builder -> builder.match("%environment_name%").replacement(environmentName)));
                 return;
             }
@@ -80,7 +81,7 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
                         seed = Long.parseLong(arguments[4].asString());
 
                     } catch (final NumberFormatException exception) {
-                        commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_INVALID_SEED)
+                        commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_INVALID_SEED)
                                 .replaceText(builder -> builder.match("%seed%").replacement(arguments[4].asString())));
                         return;
                     }
@@ -96,7 +97,7 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
                         worldType = WorldType.valueOf(worldTypeName);
 
                     } catch (final IllegalArgumentException exception) {
-                        commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_INVALID_TYPE)
+                        commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_INVALID_TYPE)
                                 .replaceText(builder -> builder.match("%world_type%").replacement(worldTypeName)));
                         return;
                     }
@@ -105,7 +106,7 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
                 }
 
                 default: {
-                    commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_CREATE_USAGE));
+                    commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_CREATE_USAGE));
                 }
             }
         });

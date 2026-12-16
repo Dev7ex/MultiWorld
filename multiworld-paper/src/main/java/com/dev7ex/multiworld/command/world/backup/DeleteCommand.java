@@ -6,6 +6,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.world.WorldContext;
 import com.dev7ex.multiworld.api.world.WorldRegistry;
@@ -26,7 +27,7 @@ import java.util.List;
 @PaperCommandProperties(name = "delete", permission = "multiworld.command.world.backup.delete")
 public class DeleteCommand extends PaperCommand implements ArgumentTabCompleter {
 
-    private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldLocalizationManager localizationManager;
     private final WorldBackupRegistry backupRegistry;
     private final WorldBackupFactory backupFactory;
     private final WorldRegistry worldRegistry;
@@ -34,7 +35,7 @@ public class DeleteCommand extends PaperCommand implements ArgumentTabCompleter 
     public DeleteCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
 
-        this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
         this.backupRegistry = plugin.getBackupRegistry();
         this.backupFactory = plugin.getBackupFactory();
         this.worldRegistry = plugin.getWorldRegistry();
@@ -43,7 +44,7 @@ public class DeleteCommand extends PaperCommand implements ArgumentTabCompleter 
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
         if (arguments.length != 4) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_DELETE_USAGE));
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_BACKUP_DELETE_USAGE));
             return;
         }
         final String originalWorldName = arguments[2].asString();
@@ -57,14 +58,14 @@ public class DeleteCommand extends PaperCommand implements ArgumentTabCompleter 
         }
 
         if (this.worldRegistry.find(worldName).isEmpty()) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS)
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS)
                     .replaceText(builder -> builder.match("%world_name%").replacement(worldName)));
             return;
         }
         final WorldContext context = this.worldRegistry.find(worldName).get();
         final String backupName = arguments[3].asString();
         if (this.backupRegistry.find(commandSender, context, backupName).isEmpty()) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_BACKUP_NOT_EXISTS)
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_BACKUP_NOT_EXISTS)
                     .replaceText(builder -> builder.match("%world_backup_name%").replacement(backupName)));
             return;
         }
@@ -88,7 +89,7 @@ public class DeleteCommand extends PaperCommand implements ArgumentTabCompleter 
         return this.worldRegistry.find(worldName)
                 .filter(this.backupRegistry.getWorldsWithBackups()::contains)
                 .map(worldHolder -> this.backupRegistry.getBackups(worldHolder).stream()
-                        .map(backup -> backup.getFormattedName(this.localizationRegistry.getDateTimeFormat(commandSender)))
+                        .map(backup -> backup.getFormattedName(this.localizationManager.resolveDateTimeFormatter(commandSender)))
                         .toList()
                 ).orElse(Collections.emptyList());
     }

@@ -7,6 +7,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.command.world.language.HelpCommand;
 import com.dev7ex.multiworld.command.world.language.InfoCommand;
@@ -24,12 +25,12 @@ import java.util.Locale;
 @PaperCommandProperties(name = "language", permission = "multiworld.command.world.language")
 public class LanguageCommand extends PaperCommand implements ArgumentTabCompleter {
 
-    private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldLocalizationManager localizationManager;
     private final HelpCommand helpCommand;
 
     public LanguageCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
-        this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
         this.helpCommand = new HelpCommand(plugin);
 
         this.registerSubCommand(this.helpCommand);
@@ -48,7 +49,7 @@ public class LanguageCommand extends PaperCommand implements ArgumentTabComplete
 
         super.findSubCommand(subCommandName).ifPresentOrElse(subCommand -> {
             if (!this.canExecute(commandSender, subCommand)) {
-                commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_PERMISSION));
+                commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_PERMISSION));
                 return;
             }
 

@@ -6,6 +6,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.EmptyTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.world.WorldContext;
 import com.dev7ex.multiworld.api.world.WorldRegistry;
@@ -27,19 +28,19 @@ import java.util.Collection;
 @PaperCommandProperties(name = "list", permission = "multiworld.command.world.list")
 public class ListCommand extends PaperCommand implements EmptyTabCompleter {
 
-    private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldLocalizationManager localizationManager;
     private final WorldRegistry worldRegistry;
 
     public ListCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
-        this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
         this.worldRegistry = plugin.getWorldRegistry();
     }
 
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
         if (arguments.length != 1) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_LIST_USAGE));
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_LIST_USAGE));
             return;
         }
         final Collection<WorldContext> worldContexts = this.worldRegistry.getWorlds();
@@ -66,7 +67,7 @@ public class ListCommand extends PaperCommand implements EmptyTabCompleter {
             }
             componentBuilder.append(worldComponent);
         }
-        commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_LIST_MESSAGE)
+        commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_LIST_MESSAGE)
                 .replaceText(builder -> builder.match("%world_names%").replacement(componentBuilder.build())));
 
     }

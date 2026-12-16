@@ -7,7 +7,7 @@ import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.inventory.menu.WorldInventoryMenu;
 import com.dev7ex.multiworld.api.inventory.menu.main.WorldAdminMainMenu;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
-import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.util.PaginationUtil;
 import com.dev7ex.multiworld.api.world.WorldContext;
 import com.dev7ex.multiworld.api.world.WorldRegistry;
@@ -45,7 +45,7 @@ public class DefaultWorldAdminMainMenu extends WorldInventoryMenu implements Wor
     private static final int IMPORT_WORLD_SLOT = DefaultWorldAdminMainMenu.NAVIGATION_ROW_START + 5;
     private static final int NEXT_PAGE_SLOT = DefaultWorldAdminMainMenu.NAVIGATION_ROW_START + 7;
 
-    private final WorldLocalizationRegistry localizationRegistry = MultiWorldPlugin.getInstance().getLocalizationRegistry();
+    private final WorldLocalizationManager localizationManager = MultiWorldPlugin.getInstance().getLocalizationManager();
     private final WorldRegistry worldProvider = MultiWorldPlugin.getInstance().getWorldRegistry();
 
     private final int page;
@@ -94,16 +94,16 @@ public class DefaultWorldAdminMainMenu extends WorldInventoryMenu implements Wor
 
         super.setSlot(DefaultWorldAdminMainMenu.CLOSE_MENU_SLOT, new InventorySlot(new ItemStackBuilder(Material.SLIME_BALL)
                 .editMeta(ItemMeta.class, itemMeta -> {
-                    itemMeta.displayName(this.localizationRegistry.getComponent(player, WorldLocalizationEntry.ITEM_NAVIGATION_CLOSE_NAME));
-                    itemMeta.lore(this.localizationRegistry.getItemLore(player, WorldLocalizationEntry.ITEM_NAVIGATION_CLOSE_LORE));
+                    itemMeta.displayName(this.localizationManager.resolveComponent(player, WorldLocalizationEntry.ITEM_NAVIGATION_CLOSE_NAME));
+                    itemMeta.lore(this.localizationManager.resolveItemLore(player, WorldLocalizationEntry.ITEM_NAVIGATION_CLOSE_LORE));
 
                 }).build(), event -> player.closeInventory()));
 
         if (this.page > 1) {
             super.setSlot(DefaultWorldAdminMainMenu.PREVIOUS_PAGE_SLOT, new InventorySlot(new ItemStackBuilder(Material.ARROW)
                     .editMeta(ItemMeta.class, itemMeta -> {
-                        itemMeta.displayName(this.localizationRegistry.getComponent(player, WorldLocalizationEntry.ITEM_NAVIGATION_PREVIOUS_NAME));
-                        itemMeta.lore(this.localizationRegistry.getItemLore(player, WorldLocalizationEntry.ITEM_NAVIGATION_PREVIOUS_LORE));
+                        itemMeta.displayName(this.localizationManager.resolveComponent(player, WorldLocalizationEntry.ITEM_NAVIGATION_PREVIOUS_NAME));
+                        itemMeta.lore(this.localizationManager.resolveItemLore(player, WorldLocalizationEntry.ITEM_NAVIGATION_PREVIOUS_LORE));
                     }).build(), event -> {
 
                 player.openInventory(new DefaultWorldAdminMainMenu(player, super.getTitle(), this.page - 1).getInventory());
@@ -113,13 +113,13 @@ public class DefaultWorldAdminMainMenu extends WorldInventoryMenu implements Wor
 
         super.setSlot(DefaultWorldAdminMainMenu.CREATE_WORLD_SLOT, new InventorySlot(new ItemStackBuilder(Material.CRAFTING_TABLE)
                 .editMeta(ItemMeta.class, itemMeta -> {
-                    itemMeta.displayName(this.localizationRegistry.getComponent(player, WorldLocalizationEntry.INVENTORY_WORLD_MAIN_ADMIN_ITEM_CREATE_WORLD_NAME));
-                    itemMeta.lore(this.localizationRegistry.getItemLore(player, WorldLocalizationEntry.INVENTORY_WORLD_MAIN_ADMIN_ITEM_CREATE_WORLD_LORE));
+                    itemMeta.displayName(this.localizationManager.resolveComponent(player, WorldLocalizationEntry.INVENTORY_WORLD_MAIN_ADMIN_ITEM_CREATE_WORLD_NAME));
+                    itemMeta.lore(this.localizationManager.resolveItemLore(player, WorldLocalizationEntry.INVENTORY_WORLD_MAIN_ADMIN_ITEM_CREATE_WORLD_LORE));
                 })
                 .build(), event -> {
 
             /*final WorldCreateMenu createMenu = new DefaultWorldCreateMenu(player,
-                    this.translationProvider.getComponent(player, WorldTranslationProperty.INVENTORY_WORLD_CREATE_TITLE),
+                    this.translationProvider.resolveComponent(player, WorldTranslationProperty.INVENTORY_WORLD_CREATE_TITLE),
                     this);
 
             player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
@@ -134,15 +134,15 @@ public class DefaultWorldAdminMainMenu extends WorldInventoryMenu implements Wor
                             "%current_page%", String.valueOf(this.page),
                             "%maximal_pages%", String.valueOf(PaginationUtil.getPageCount(this.getWorlds(), DefaultWorldAdminMainMenu.AMOUNT_PER_PAGE))
                     );
-                    itemMeta.displayName(this.localizationRegistry.getComponent(player, WorldLocalizationEntry.ITEM_NAVIGATION_OVERVIEW_NAME));
-                    itemMeta.lore(this.localizationRegistry.getItemLore(player, WorldLocalizationEntry.ITEM_NAVIGATION_OVERVIEW_LORE, placeholders));
+                    itemMeta.displayName(this.localizationManager.resolveComponent(player, WorldLocalizationEntry.ITEM_NAVIGATION_OVERVIEW_NAME));
+                    itemMeta.lore(this.localizationManager.resolveItemLore(player, WorldLocalizationEntry.ITEM_NAVIGATION_OVERVIEW_LORE, placeholders));
 
                 }).build(), event -> player.playSound(Sound.sound().type(SoundEventKeys.BLOCK_NOTE_BLOCK_BASS).build())));
 
         super.setSlot(DefaultWorldAdminMainMenu.IMPORT_WORLD_SLOT, new InventorySlot(new ItemStackBuilder(Material.CHEST_MINECART)
                 .editMeta(ItemMeta.class, itemMeta -> {
-                    itemMeta.displayName(this.localizationRegistry.getComponent(player, WorldLocalizationEntry.INVENTORY_WORLD_MAIN_ADMIN_ITEM_IMPORT_WORLD_NAME));
-                    itemMeta.lore(this.localizationRegistry.getItemLore(player, WorldLocalizationEntry.INVENTORY_WORLD_MAIN_ADMIN_ITEM_IMPORT_WORLD_LORE));
+                    itemMeta.displayName(this.localizationManager.resolveComponent(player, WorldLocalizationEntry.INVENTORY_WORLD_MAIN_ADMIN_ITEM_IMPORT_WORLD_NAME));
+                    itemMeta.lore(this.localizationManager.resolveItemLore(player, WorldLocalizationEntry.INVENTORY_WORLD_MAIN_ADMIN_ITEM_IMPORT_WORLD_LORE));
                 })
                 .build(), event -> {
 
@@ -153,8 +153,8 @@ public class DefaultWorldAdminMainMenu extends WorldInventoryMenu implements Wor
         if (this.page < maxPages) {
             super.setSlot(DefaultWorldAdminMainMenu.NEXT_PAGE_SLOT, new InventorySlot(new ItemStackBuilder(Material.ARROW)
                     .editMeta(ItemMeta.class, itemMeta -> {
-                        itemMeta.displayName(this.localizationRegistry.getComponent(player, WorldLocalizationEntry.ITEM_NAVIGATION_NEXT_NAME));
-                        itemMeta.lore(this.localizationRegistry.getItemLore(player, WorldLocalizationEntry.ITEM_NAVIGATION_NEXT_LORE));
+                        itemMeta.displayName(this.localizationManager.resolveComponent(player, WorldLocalizationEntry.ITEM_NAVIGATION_NEXT_NAME));
+                        itemMeta.lore(this.localizationManager.resolveItemLore(player, WorldLocalizationEntry.ITEM_NAVIGATION_NEXT_LORE));
                     }).build(), event -> {
                 player.openInventory(new DefaultWorldAdminMainMenu(player, super.getTitle(), this.page + 1).getInventory());
                 player.playSound(Sound.sound().type(SoundEventKeys.UI_BUTTON_CLICK).build());
@@ -177,7 +177,7 @@ public class DefaultWorldAdminMainMenu extends WorldInventoryMenu implements Wor
             final Map<String, String> placeholders = Map.of(
                     "%creator_name%", world.getCreatorName(),
                     "%registration_timestamp%",
-                    this.localizationRegistry.getDateTimeFormat(player)
+                    this.localizationManager.resolveDateTimeFormatter(player)
                             .format(Instant.ofEpochMilli(world.getRegistrationTimestamp())
                                     .atZone(ZoneId.systemDefault())),
                     "%loaded%", world.isLoaded() ? "§atrue" : "§cfalse",
@@ -186,9 +186,9 @@ public class DefaultWorldAdminMainMenu extends WorldInventoryMenu implements Wor
             );
             final ItemStack itemStack = new ItemStackBuilder(world.getIcon())
                     .editMeta(ItemMeta.class, itemMeta -> {
-                        itemMeta.displayName(this.localizationRegistry.getComponent(player, WorldLocalizationEntry.INVENTORY_WORLD_MAIN_ADMIN_ITEM_WORLD_NAME)
+                        itemMeta.displayName(this.localizationManager.resolveComponent(player, WorldLocalizationEntry.INVENTORY_WORLD_MAIN_ADMIN_ITEM_WORLD_NAME)
                                 .replaceText(builder -> builder.match("%world_colored_display_name%").replacement(world.getColoredDisplayName())));
-                        itemMeta.lore(this.localizationRegistry.getItemLore(player, WorldLocalizationEntry.INVENTORY_WORLD_MAIN_ADMIN_ITEM_WORLD_LORE, placeholders));
+                        itemMeta.lore(this.localizationManager.resolveItemLore(player, WorldLocalizationEntry.INVENTORY_WORLD_MAIN_ADMIN_ITEM_WORLD_LORE, placeholders));
                     })
                     .build();
 
