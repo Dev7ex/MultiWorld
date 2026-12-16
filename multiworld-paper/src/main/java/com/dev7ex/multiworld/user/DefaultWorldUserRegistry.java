@@ -1,4 +1,3 @@
-
 package com.dev7ex.multiworld.user;
 
 import com.dev7ex.multiworld.api.MultiWorldApi;
@@ -28,24 +27,18 @@ public class DefaultWorldUserRegistry extends DefaultWorldModule implements Worl
 
     @Override
     public void onEnable() {
-        if (super.getMultiWorldApi().getUserRepository() instanceof final DefaultWorldUserRepository repository) {
-            repository.open();
-        }
-
         Bukkit.getOnlinePlayers().forEach(player -> super.getMultiWorldApi().getUserManager().login(
                 player.getUniqueId(),
                 player.getName(),
                 DefaultWorldUserSkin.fromProfile(player.getPlayerProfile()),
-                null));
+                null
+        ));
     }
 
     @Override
     public void onDisable() {
         final long now = System.currentTimeMillis();
-        final List<WorldUser> onlineUsers = this.users.values().stream()
-                .filter(WorldUser.class::isInstance)
-                .map(WorldUser.class::cast)
-                .toList();
+        final Collection<WorldUser> onlineUsers = this.getOnlineUsers();
 
         onlineUsers.forEach(user -> {
             user.setLastLogin(now);
@@ -61,17 +54,17 @@ public class DefaultWorldUserRegistry extends DefaultWorldModule implements Worl
             }
         });
 
-        super.getMultiWorldApi().getUserRepository().saveAll(onlineUsers)
-                .exceptionally(exception -> {
-                    super.getMultiWorldApi().getLogger().log(Level.SEVERE, "Can't save registered Users", exception);
-                    return null;
-                });
+        try {
+            super.getMultiWorldApi().getUserRepository()
+                    .saveAll(onlineUsers)
+                    .join();
 
-        if (super.getMultiWorldApi().getUserRepository() instanceof final DefaultWorldUserRepository repository) {
-            repository.close();
+        } catch (final RuntimeException exception) {
+            super.getMultiWorldApi().getLogger().log(Level.SEVERE, "Failed to save registered Users", exception);
+
+        } finally {
+            this.users.clear();
         }
-
-        this.users.clear();
     }
 
     @Override
@@ -90,27 +83,31 @@ public class DefaultWorldUserRegistry extends DefaultWorldModule implements Worl
     }
 
     @Override
-    public @NotNull Optional<WorldOfflineUser> find(@NotNull final UUID uniqueId) {
+    @NotNull
+    public Optional<WorldOfflineUser> find(@NotNull final UUID uniqueId) {
         return Optional.ofNullable(this.users.get(uniqueId));
     }
 
     @Override
-    public @NotNull Optional<WorldOfflineUser> find(@NotNull final String name) {
+    @NotNull
+    public Optional<WorldOfflineUser> find(@NotNull final String name) {
         return this.users.values().stream()
                 .filter(user -> user.getName().equalsIgnoreCase(name))
                 .findFirst();
     }
 
     @Override
-    public @NotNull Collection<WorldUser> getOnlineUsers() {
-        return List.copyOf(this.users.values().stream()
+    @NotNull
+    public Collection<WorldUser> getOnlineUsers() {
+        return this.users.values().stream()
                 .filter(WorldUser.class::isInstance)
                 .map(WorldUser.class::cast)
-                .toList());
+                .toList();
     }
 
     @Override
-    public @NotNull Collection<WorldOfflineUser> getUsers() {
+    @NotNull
+    public Collection<WorldOfflineUser> getUsers() {
         return List.copyOf(this.users.values());
     }
 

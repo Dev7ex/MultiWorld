@@ -8,48 +8,70 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-@Getter(AccessLevel.PUBLIC)
+/**
+ * @author Dev7ex
+ * @since 15.05.2025
+ */
 public enum WorldType {
 
-    NORMAL("Normal"),
-    FLAT("Flat"),
-    LARGE_BIOMES("Large Biomes"),
-    AMPLIFIED("Amplified");
+    NORMAL("Normal", org.bukkit.WorldType.NORMAL),
+    FLAT("Flat", org.bukkit.WorldType.FLAT),
+    LARGE_BIOMES("Large Biomes", org.bukkit.WorldType.LARGE_BIOMES),
+    AMPLIFIED("Amplified", org.bukkit.WorldType.AMPLIFIED);
 
+    private static final List<String> NAMES = Arrays.stream(values())
+            .map(Enum::name)
+            .toList();
+
+    /** Human-readable name of this world type. */
+    @Getter(AccessLevel.PUBLIC)
     private final String displayName;
 
-    WorldType(@NotNull final String displayName) {
+    /** Corresponding Bukkit world type. */
+    private final org.bukkit.WorldType bukkitType;
+
+    WorldType(@NotNull final String displayName, @NotNull final org.bukkit.WorldType bukkitType) {
         this.displayName = displayName;
+        this.bukkitType = bukkitType;
     }
 
+    /**
+     * @return the corresponding Bukkit world type
+     */
+    @NotNull
     public org.bukkit.WorldType asBukkit() {
-        return switch (this) {
-            case LARGE_BIOMES -> org.bukkit.WorldType.LARGE_BIOMES;
-            case FLAT -> org.bukkit.WorldType.FLAT;
-            case AMPLIFIED -> org.bukkit.WorldType.AMPLIFIED;
-            default -> org.bukkit.WorldType.NORMAL;
-        };
+        return bukkitType;
     }
 
-    public static WorldType ofBukkit(@NotNull final org.bukkit.WorldType worldType) {
-        return switch (worldType) {
-            case NORMAL -> WorldType.NORMAL;
-            case FLAT -> FLAT;
-            case LARGE_BIOMES -> LARGE_BIOMES;
-            case AMPLIFIED -> AMPLIFIED;
-        };
-    }
-
-    public static List<String> names() {
+    /**
+     * @param bukkitType the Bukkit world type
+     * @return the matching world type, or {@link #NORMAL} if there is none
+     */
+    @NotNull
+    public static WorldType ofBukkit(@NotNull final org.bukkit.WorldType bukkitType) {
         return Arrays.stream(values())
-                .map(Enum::name)
-                .toList();
+                .filter(type -> type.bukkitType == bukkitType)
+                .findFirst()
+                .orElse(NORMAL);
     }
 
+    /**
+     * @param name the constant name, ignoring case
+     * @return the matching world type, or an empty optional if there is none
+     */
+    @NotNull
     public static Optional<WorldType> fromString(@NotNull final String name) {
         return Arrays.stream(values())
                 .filter(type -> type.name().equalsIgnoreCase(name))
                 .findFirst();
+    }
+
+    /**
+     * @return an unmodifiable list of all constant names
+     */
+    @NotNull
+    public static List<String> names() {
+        return NAMES;
     }
 
 }

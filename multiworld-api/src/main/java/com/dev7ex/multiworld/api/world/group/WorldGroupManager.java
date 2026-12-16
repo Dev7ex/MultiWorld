@@ -1,9 +1,9 @@
 package com.dev7ex.multiworld.api.world.group;
 
-import net.kyori.adventure.audience.Audience;
+import com.dev7ex.multiworld.api.util.OperationResult;
+import com.dev7ex.multiworld.api.world.group.operation.WorldGroupCreateOperation;
+import com.dev7ex.multiworld.api.world.group.operation.WorldGroupDeleteOperation;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.Optional;
 
 /**
  * @author Dev7ex
@@ -11,8 +11,10 @@ import java.util.Optional;
  */
 public interface WorldGroupManager {
 
-    Optional<WorldGroup> create(@NotNull final Audience audience, final int groupId, @NotNull final String groupName, @NotNull final String creatorName);
+    @NotNull
+    OperationResult<WorldGroup, WorldGroupCreateOperation.Failure> create(final int groupId, @NotNull final String groupName, @NotNull final String creatorName);
 
-    void delete(final int id);
+    @NotNull
+    OperationResult<WorldGroup, WorldGroupDeleteOperation.Failure> delete(final int groupId);
 
 }

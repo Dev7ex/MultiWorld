@@ -7,6 +7,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.EmptyTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.world.group.WorldGroup;
 import com.dev7ex.multiworld.api.world.group.WorldGroupManager;
@@ -22,14 +23,14 @@ import org.jetbrains.annotations.NotNull;
 @PaperCommandProperties(name = "create", permission = "multiworld.command.world.group.create")
 public class CreateCommand extends PaperCommand implements EmptyTabCompleter {
 
-    private final WorldLocalizationRegistry localizationRegistry;
+    private final WorldLocalizationManager localizationManager;
     private final WorldGroupManager groupManager;
     private final WorldGroupRepository groupRepository;
     private final WorldGroupRegistry groupRegistry;
 
     public CreateCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
-        this.localizationRegistry = plugin.getLocalizationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
         this.groupManager = plugin.getGroupManager();
         this.groupRepository = plugin.getGroupRepository();
         this.groupRegistry = plugin.getGroupRegistry();
@@ -40,14 +41,14 @@ public class CreateCommand extends PaperCommand implements EmptyTabCompleter {
         commandSender.sendMessage("Arguments: " + arguments.length + " " + java.util.Arrays.toString(java.util.Arrays.stream(arguments).map(PaperCommandArgument::asString).toArray()));
 
         if (arguments.length != 4) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_CREATE_USAGE));
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_CREATE_USAGE));
             return;
         }
         final String groupName = arguments[2].asString();
         final String idArgument = arguments[3].asString();
 
         if (groupName.isBlank()) {
-            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_CREATE_USAGE));
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_CREATE_USAGE));
             return;
         }
         final int id;
@@ -57,14 +58,14 @@ public class CreateCommand extends PaperCommand implements EmptyTabCompleter {
 
         } catch (final NumberFormatException exception) {
             commandSender.sendMessage(
-                    this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_VALIDATION_INVALID_NUMBER)
+                    this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_VALIDATION_INVALID_NUMBER)
                             .replaceText(builder -> builder.matchLiteral("%input%").replacement(idArgument))
             );
             return;
         }
         if (id < 0) {
             commandSender.sendMessage(
-                    this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_VALIDATION_INVALID_NUMBER)
+                    this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_VALIDATION_INVALID_NUMBER)
                             .replaceText(builder -> builder.matchLiteral("%input%").replacement(idArgument))
             );
             return;
@@ -75,7 +76,7 @@ public class CreateCommand extends PaperCommand implements EmptyTabCompleter {
             final WorldGroup group = existingGroupByName.get();
 
             commandSender.sendMessage(
-                    this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_GROUP_ALREADY_EXISTS_NAME)
+                    this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_GROUP_ALREADY_EXISTS_NAME)
                             .replaceText(builder -> builder.matchLiteral("%group_name%").replacement(groupName))
                             .replaceText(builder -> builder.matchLiteral("%group_display_name%").replacement(group.getDisplayName()))
                             .replaceText(builder -> builder.matchLiteral("%colored_group_display_name%").replacement(group.getColoredDisplayName()))
@@ -84,23 +85,45 @@ public class CreateCommand extends PaperCommand implements EmptyTabCompleter {
         }
         if (this.groupRegistry.find(id).isPresent()) {
             commandSender.sendMessage(
-                    this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_GROUP_ALREADY_EXISTS_ID)
+                    this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_GROUP_ALREADY_EXISTS_ID)
                             .replaceText(builder -> builder.matchLiteral("%group_id%").replacement(String.valueOf(id)))
             );
             return;
         }
-        this.groupManager.create(commandSender, id, groupName, commandSender.getName()).ifPresentOrElse(worldGroup -> {
-            commandSender.sendMessage(
-                    this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_CREATE_SUCCESSFULLY_CREATED)
-                            .replaceText(builder -> builder.matchLiteral("%group_id%").replacement(String.valueOf(worldGroup.getId())))
-                            .replaceText(builder -> builder.matchLiteral("%group_name%").replacement(worldGroup.getName()))
-                            .replaceText(builder -> builder.matchLiteral("%group_display_name%").replacement(worldGroup.getDisplayName()))
-                            .replaceText(builder -> builder.matchLiteral("%colored_group_display_name%").replacement(worldGroup.getColoredDisplayName()))
-            );
+        this.groupManager.create(id, groupName, commandSender.getName())
+                .ifSuccessOrElse(worldGroup -> {
+                    commandSender.sendMessage(
+                            this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_CREATE_SUCCESSFULLY_CREATED)
+                                    .replaceText(builder -> builder.matchLiteral("%group_id%").replacement(String.valueOf(worldGroup.getId())))
+                                    .replaceText(builder -> builder.matchLiteral("%group_name%").replacement(worldGroup.getName()))
+                                    .replaceText(builder -> builder.matchLiteral("%group_display_name%").replacement(worldGroup.getDisplayName()))
+                                    .replaceText(builder -> builder.matchLiteral("%colored_group_display_name%").replacement(worldGroup.getColoredDisplayName()))
+                    );
 
-        }, () -> {
+                }, failure -> {
+                    switch (failure) {
+                        case INVALID_ID -> {
+                        }
 
-        });
+                        case INVALID_NAME -> {
+                        }
+
+                        case INVALID_CREATOR_NAME -> {
+                        }
+
+                        case ID_ALREADY_EXISTS -> {
+                        }
+
+                        case NAME_ALREADY_EXISTS -> {
+                        }
+
+                        case CANCELLED -> {
+                        }
+
+                        case CANCELLED_SILENTLY -> {
+                        }
+                    }
+                });
 
 
     }

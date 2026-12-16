@@ -1,5 +1,6 @@
 package com.dev7ex.multiworld.user;
 
+import com.dev7ex.multicommon.api.storage.provider.StorageProvider;
 import com.dev7ex.multiworld.api.MultiWorldApi;
 import com.dev7ex.multiworld.api.user.WorldUser;
 import com.dev7ex.multiworld.api.user.WorldUserLocation;
@@ -74,7 +75,6 @@ public class DefaultWorldUserRepository implements WorldUserRepository {
         });
     }
 
-    @Override
     public void open() {
         this.submit(() -> {
             this.getConnection();
@@ -82,7 +82,6 @@ public class DefaultWorldUserRepository implements WorldUserRepository {
         });
     }
 
-    @Override
     public void close() {
         this.submit(() -> {
             this.closeConnection();
@@ -450,6 +449,11 @@ public class DefaultWorldUserRepository implements WorldUserRepository {
         this.multiWorldApi.getLogger().log(Level.WARNING, "User storage operation failed", exception);
         this.lastFailureLog = now;
         this.suppressedFailures = 0;
+    }
+
+    @Override
+    public @NotNull StorageProvider<?> getStorageProvider() {
+        return null;
     }
 
     @Getter(AccessLevel.PRIVATE)

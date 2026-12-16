@@ -12,6 +12,7 @@ import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.module.WorldModuleManager;
 import com.dev7ex.multiworld.api.permission.MultiWorldPermission;
 import com.dev7ex.multiworld.api.scheduler.WorldScheduler;
+import com.dev7ex.multiworld.api.storage.WorldStorageManager;
 import com.dev7ex.multiworld.api.user.WorldUserFactory;
 import com.dev7ex.multiworld.api.user.WorldUserManager;
 import com.dev7ex.multiworld.api.user.WorldUserRegistry;
@@ -45,11 +46,12 @@ import com.dev7ex.multiworld.localization.DefaultWorldLocalizationRegistry;
 import com.dev7ex.multiworld.module.DefaultWorldModuleManager;
 import com.dev7ex.multiworld.scheduler.BukkitWorldScheduler;
 import com.dev7ex.multiworld.scheduler.PaperWorldScheduler;
+import com.dev7ex.multiworld.storage.DefaultWorldStorageManager;
 import com.dev7ex.multiworld.user.DefaultWorldUserFactory;
 import com.dev7ex.multiworld.user.DefaultWorldUserManager;
 import com.dev7ex.multiworld.user.DefaultWorldUserRegistry;
-import com.dev7ex.multiworld.user.DefaultWorldUserRepository;
 import com.dev7ex.multiworld.user.inventory.DefaultWorldUserInventoryRegistry;
+import com.dev7ex.multiworld.user.repository.WorldUserRepositoryFactory;
 import com.dev7ex.multiworld.world.*;
 import com.dev7ex.multiworld.world.backup.DefaultWorldBackupFactory;
 import com.dev7ex.multiworld.world.backup.DefaultWorldBackupManager;
@@ -69,9 +71,11 @@ import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.util.Arrays;
+import java.util.logging.Level;
 
 /**
  * @author Dev7ex
@@ -94,6 +98,7 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
 
     private WorldLocalizationManager localizationManager;
     private WorldModuleManager moduleManager;
+    private WorldStorageManager storageManager;
     private WorldUserManager userManager;
     private WorldBackupManager backupManager;
     private WorldGroupManager groupManager;
@@ -143,7 +148,22 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
         this.configuration.copyFile();
         this.configuration.loadFile();
 
-        this.registerRepositories();
+        this.storageManager = new DefaultWorldStorageManager(this);
+
+        try {
+            this.storageManager.initialize();
+            this.registerRepositories();
+
+        } catch (final RuntimeException exception) {
+            try {
+                this.storageManager.shutdown();
+
+            } catch (final RuntimeException shutdownException) {
+                exception.addSuppressed(shutdownException);
+            }
+
+            throw exception;
+        }
     }
 
     @Override
@@ -182,21 +202,40 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
 
     @Override
     public void onDisable() {
-        if (this.backupFactory instanceof final DefaultWorldBackupFactory defaultBackupFactory) {
-            defaultBackupFactory.shutdown();
-            defaultBackupFactory.resumeAutoSaves();
-        }
-        this.moduleManager.disableAll();
+        try {
+            if (this.fileMonitor != null) {
+                this.fileMonitor.stop();
+            }
 
-        if (this.worldRepository instanceof final DefaultWorldRepository defaultWorldRepository) {
-            defaultWorldRepository.shutdown();
-        }
+            if (this.backupFactory instanceof final DefaultWorldBackupFactory defaultBackupFactory) {
+                defaultBackupFactory.shutdown();
+                defaultBackupFactory.resumeAutoSaves();
+            }
 
-        MultiWorldApiProvider.unregister();
-        super.getServer().getServicesManager().unregisterAll(this);
+            if (this.moduleManager != null) {
+                this.moduleManager.disableAll();
+            }
 
-        if (this.fileMonitor != null) {
-            this.fileMonitor.stop();
+        } finally {
+            try {
+                if (this.worldRepository instanceof final DefaultWorldRepository defaultWorldRepository) {
+                    defaultWorldRepository.shutdown();
+                }
+
+            } finally {
+                try {
+                    if (this.storageManager != null) {
+                        this.storageManager.shutdown();
+                    }
+
+                } catch (final RuntimeException exception) {
+                    super.getLogger().log(Level.SEVERE, "Failed to shut down storage manager", exception);
+
+                } finally {
+                    MultiWorldApiProvider.unregister();
+                    super.getServer().getServicesManager().unregisterAll(this);
+                }
+            }
         }
     }
 
@@ -205,6 +244,7 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
             this.scheduler = new BukkitWorldScheduler(this);
             return;
         }
+
         this.scheduler = new PaperWorldScheduler(this, BukkitUtil.isFoliaPresent());
     }
 
@@ -225,7 +265,6 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
     @Override
     public void registerListeners() {
         super.registerListener(new PlayerConnectionListener(this));
-
         super.registerListener(new PlayerInteractInventoryListener(this));
     }
 
@@ -270,9 +309,10 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
         this.worldRepository.createFile();
         this.worldRepository.loadFile();
 
-        this.userRepository = new DefaultWorldUserRepository(this);
+        this.userRepository = new WorldUserRepositoryFactory(this).create();
     }
 
+    @NotNull
     public static MultiWorldPlugin getInstance() {
         return JavaPlugin.getPlugin(MultiWorldPlugin.class);
     }

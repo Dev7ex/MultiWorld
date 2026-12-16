@@ -11,19 +11,19 @@ import org.jetbrains.annotations.NotNull;
  */
 public interface WorldGroupBuilder {
 
-    @NotNull WorldGroupBuilder setId(final int id);
+    @NotNull WorldGroupBuilder id(final int id);
 
-    @NotNull WorldGroupBuilder setName(@NotNull final String name);
+    @NotNull WorldGroupBuilder name(@NotNull final String name);
 
-    @NotNull WorldGroupBuilder setDisplayName(@NotNull final String displayName);
+    @NotNull WorldGroupBuilder displayName(@NotNull final String displayName);
 
-    @NotNull WorldGroupBuilder setColor(@NotNull final TextColor color);
+    @NotNull WorldGroupBuilder color(@NotNull final TextColor color);
 
-    @NotNull WorldGroupBuilder setIcon(@NotNull final Material icon);
+    @NotNull WorldGroupBuilder icon(@NotNull final Material icon);
 
-    @NotNull WorldGroupBuilder setCreatorName(@NotNull final String creatorName);
+    @NotNull WorldGroupBuilder creatorName(@NotNull final String creatorName);
 
-    @NotNull WorldGroupBuilder setRegistrationTimestamp(final long registrationTimestamp);
+    @NotNull WorldGroupBuilder registrationTimestamp(final long registrationTimestamp);
 
     @NotNull WorldGroup build();
 

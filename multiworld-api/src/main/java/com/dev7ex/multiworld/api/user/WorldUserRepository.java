@@ -1,5 +1,6 @@
 package com.dev7ex.multiworld.api.user;
 
+import com.dev7ex.multicommon.api.storage.repository.Repository;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -11,11 +12,7 @@ import java.util.concurrent.CompletableFuture;
  * @author Dev7ex
  * @since 18.06.2023
  */
-public interface WorldUserRepository {
-
-    void open();
-
-    void close();
+public interface WorldUserRepository extends Repository {
 
     @NotNull
     CompletableFuture<Optional<WorldUser>> find(@NotNull final UUID uniqueId);

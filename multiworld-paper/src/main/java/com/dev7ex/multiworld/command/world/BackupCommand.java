@@ -1,4 +1,3 @@
-
 package com.dev7ex.multiworld.command.world;
 
 import com.dev7ex.multicommon.api.command.PaperCommand;
@@ -17,7 +16,6 @@ import com.dev7ex.multiworld.command.world.backup.RestoreCommand;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -46,44 +44,47 @@ public class BackupCommand extends PaperCommand implements ArgumentTabCompleter 
 
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
-        if ((arguments.length < 2) || (arguments.length > 5)) {
+        if (arguments.length < 2) {
             this.helpCommand.execute(commandSender, arguments);
             return;
         }
         final String subCommandName = arguments[1].asString().toLowerCase(Locale.ROOT);
+        final PaperCommand subCommand = super.findSubCommand(subCommandName).orElse(this.helpCommand);
 
-        super.findSubCommand(subCommandName).ifPresentOrElse(subCommand -> {
-            if ((subCommand.hasPermission()) && (!commandSender.hasPermission(subCommand.getPermission()))) {
-                commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_PERMISSION));
-                return;
-            }
-            subCommand.execute(commandSender, arguments);
-
-        }, () -> this.helpCommand.execute(commandSender, arguments));
+        if (!this.hasPermission(commandSender, subCommand)) {
+            commandSender.sendMessage(this.localizationRegistry.getComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_PERMISSION));
+            return;
+        }
+        subCommand.execute(commandSender, arguments);
     }
 
     @Override
+    @NotNull
     public List<String> onTabComplete(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
-        if ((arguments.length < 2) || (arguments.length > 4)) {
-            return Collections.emptyList();
-        }
-
-        if (arguments.length == 2) {
-            final String input = arguments[1].asString().toLowerCase(Locale.ROOT);
-
-            return super.getSubCommands().values().stream()
-                    .filter(subCommand -> !subCommand.hasPermission() || commandSender.hasPermission(subCommand.getPermission()))
-                    .map(subCommand -> subCommand.getName().toLowerCase(Locale.ROOT))
-                    .filter(name -> name.startsWith(input))
-                    .toList();
+        if (arguments.length < 2) {
+            return List.of();
         }
         final String subCommandName = arguments[1].asString().toLowerCase(Locale.ROOT);
 
+        if (arguments.length == 2) {
+            return super.getSubCommands().values().stream()
+                    .filter(subCommand -> this.hasPermission(commandSender, subCommand))
+                    .map(PaperCommand::getName)
+                    .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(subCommandName))
+                    .distinct()
+                    .sorted()
+                    .toList();
+        }
         return super.findSubCommand(subCommandName)
-                .filter(subCommand -> !subCommand.hasPermission() || commandSender.hasPermission(subCommand.getPermission()))
+                .filter(subCommand -> this.hasPermission(commandSender, subCommand))
                 .filter(ArgumentTabCompleter.class::isInstance)
-                .map(subCommand -> ((ArgumentTabCompleter) subCommand).onTabComplete(commandSender, arguments))
-                .orElse(Collections.emptyList());
+                .map(ArgumentTabCompleter.class::cast)
+                .map(completer -> completer.onTabComplete(commandSender, arguments))
+                .orElseGet(List::of);
+    }
+
+    private boolean hasPermission(@NotNull final CommandSender commandSender, @NotNull final PaperCommand subCommand) {
+        return !subCommand.hasPermission() || commandSender.hasPermission(subCommand.getPermission());
     }
 
 }

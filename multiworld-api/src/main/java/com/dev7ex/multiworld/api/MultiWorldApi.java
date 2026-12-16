@@ -6,6 +6,8 @@ import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.module.WorldModuleManager;
 import com.dev7ex.multiworld.api.scheduler.WorldScheduler;
+import com.dev7ex.multiworld.api.storage.WorldStorageManager;
+import com.dev7ex.multiworld.api.storage.WorldStorageProviderRegistry;
 import com.dev7ex.multiworld.api.user.WorldUserFactory;
 import com.dev7ex.multiworld.api.user.WorldUserManager;
 import com.dev7ex.multiworld.api.user.WorldUserRegistry;
@@ -95,6 +97,16 @@ public interface MultiWorldApi extends Plugin, ConfigurationHolder {
     WorldModuleManager getModuleManager();
 
     void setModuleManager(@NotNull final WorldModuleManager moduleManager);
+
+    @NotNull
+    WorldStorageManager getStorageManager();
+
+    void setStorageManager(@NotNull final WorldStorageManager storageManager);
+
+    @NotNull
+    default WorldStorageProviderRegistry getStorageProviderRegistry() {
+        return this.getStorageManager().getProviderRegistry();
+    }
 
     @NotNull
     WorldUserInventoryFactory getUserInventoryFactory();
