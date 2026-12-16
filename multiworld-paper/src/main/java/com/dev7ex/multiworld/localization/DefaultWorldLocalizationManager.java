@@ -46,6 +46,7 @@ public class DefaultWorldLocalizationManager implements WorldLocalizationManager
             return 1;
         }
         return section.getKeys().stream()
+                .filter(key -> key.matches("[0-9]+"))
                 .mapToInt(Integer::parseInt)
                 .filter(page -> page > 0)
                 .max()
@@ -77,7 +78,7 @@ public class DefaultWorldLocalizationManager implements WorldLocalizationManager
     }
 
     @Override
-    public List<Component> resolveComponents(@NotNull Audience audience, @NotNull String path) {
+    public List<Component> resolveComponents(@NotNull final Audience audience, @NotNull final String path) {
         return this.resolveComponents(audience, path, Map.of());
     }
 
