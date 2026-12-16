@@ -83,13 +83,13 @@ public class DefaultWorldGroupRepository extends Configuration implements WorldG
         }
         try {
             return Optional.of(new DefaultWorldGroupBuilder()
-                    .setId(id)
-                    .setName(super.getFileConfiguration().getString(id + "." + WorldGroupProperty.NAME.getKey()))
-                    .setDisplayName(super.getFileConfiguration().getString(id + "." + WorldGroupProperty.DISPLAY_NAME.getKey()))
-                    .setColor(TextColor.fromHexString(super.getFileConfiguration().getString(id + "." + WorldGroupProperty.COLOR.getKey())))
-                    .setIcon(Material.valueOf(super.getFileConfiguration().getString(id + "." + WorldGroupProperty.ICON.getKey())))
-                    .setCreatorName(super.getFileConfiguration().getString(id + "." + WorldGroupProperty.CREATOR_NAME.getKey()))
-                    .setRegistrationTimestamp(super.getFileConfiguration().getLong(id + "." + WorldGroupProperty.REGISTRATION_TIMESTAMP.getKey()))
+                    .id(id)
+                    .name(super.getFileConfiguration().getString(id + "." + WorldGroupProperty.NAME.getKey()))
+                    .displayName(super.getFileConfiguration().getString(id + "." + WorldGroupProperty.DISPLAY_NAME.getKey()))
+                    .color(TextColor.fromHexString(super.getFileConfiguration().getString(id + "." + WorldGroupProperty.COLOR.getKey())))
+                    .icon(Material.valueOf(super.getFileConfiguration().getString(id + "." + WorldGroupProperty.ICON.getKey())))
+                    .creatorName(super.getFileConfiguration().getString(id + "." + WorldGroupProperty.CREATOR_NAME.getKey()))
+                    .registrationTimestamp(super.getFileConfiguration().getLong(id + "." + WorldGroupProperty.REGISTRATION_TIMESTAMP.getKey()))
                     .build()
             );
         } catch (final Exception ex) {

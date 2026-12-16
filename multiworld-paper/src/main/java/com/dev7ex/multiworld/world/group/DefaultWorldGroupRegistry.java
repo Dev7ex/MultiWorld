@@ -40,13 +40,13 @@ public class DefaultWorldGroupRegistry extends DefaultWorldModule implements Wor
 
         if (!this.groups.containsKey(0)) {
             this.defaultGroup = MultiWorldPlugin.getInstance().getGroupFactory().builder()
-                    .setId(0)
-                    .setName("default")
-                    .setDisplayName("Default")
-                    .setColor(TextColor.fromHexString("#3F51B5"))
-                    .setIcon(Material.ENDER_EYE)
-                    .setCreatorName(Bukkit.getConsoleSender().getName())
-                    .setRegistrationTimestamp(System.currentTimeMillis())
+                    .id(0)
+                    .name("default")
+                    .displayName("Default")
+                    .color(TextColor.fromHexString("#3F51B5"))
+                    .icon(Material.ENDER_EYE)
+                    .creatorName(Bukkit.getConsoleSender().getName())
+                    .registrationTimestamp(System.currentTimeMillis())
                     .build();
             this.repository.insert(this.defaultGroup);
             this.groups.put(0, this.defaultGroup);

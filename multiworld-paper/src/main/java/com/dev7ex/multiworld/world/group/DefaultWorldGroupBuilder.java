@@ -1,4 +1,3 @@
-
 package com.dev7ex.multiworld.world.group;
 
 import com.dev7ex.multiworld.api.world.group.WorldGroup;
@@ -16,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
  * @since 16.10.2025
  */
 @Setter(AccessLevel.PUBLIC)
-@Accessors(chain = true)
+@Accessors(fluent = true, chain = true)
 public class DefaultWorldGroupBuilder implements WorldGroupBuilder {
 
     private int id = -1;
@@ -28,13 +27,16 @@ public class DefaultWorldGroupBuilder implements WorldGroupBuilder {
     private long registrationTimestamp = System.currentTimeMillis();
 
     @Override
-    public @NotNull WorldGroup build() {
+    @NotNull
+    public WorldGroup build() {
         if (this.id < 0) {
             throw new IllegalStateException("World group ID must not be negative");
         }
+
         if ((this.name == null) || (this.name.isBlank())) {
             throw new IllegalStateException("World group name must not be blank");
         }
+
         if ((this.creatorName == null) || (this.creatorName.isBlank())) {
             throw new IllegalStateException("World group creator name must not be blank");
         }

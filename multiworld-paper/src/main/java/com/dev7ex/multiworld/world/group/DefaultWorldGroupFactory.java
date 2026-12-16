@@ -22,13 +22,13 @@ public class DefaultWorldGroupFactory implements WorldGroupFactory {
             throw new IllegalArgumentException("Group name must not be blank"); // TODO: LOG REPORT SYSTEM INTEGRATION
         }
         return this.builder()
-                .setId(id)
-                .setName(groupName)
-                .setDisplayName(Character.toUpperCase(groupName.charAt(0)) + groupName.substring(1))
-                .setColor(NamedTextColor.WHITE)
-                .setIcon(Material.GRASS_BLOCK)
-                .setCreatorName(creatorName)
-                .setRegistrationTimestamp(System.currentTimeMillis())
+                .id(id)
+                .name(groupName)
+                .displayName(Character.toUpperCase(groupName.charAt(0)) + groupName.substring(1))
+                .color(NamedTextColor.WHITE)
+                .icon(Material.GRASS_BLOCK)
+                .creatorName(creatorName)
+                .registrationTimestamp(System.currentTimeMillis())
                 .build();
     }
 
