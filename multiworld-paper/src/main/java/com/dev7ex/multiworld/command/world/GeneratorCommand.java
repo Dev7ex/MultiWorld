@@ -8,7 +8,6 @@ import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
-import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.command.world.generator.HelpCommand;
 import com.dev7ex.multiworld.command.world.generator.InfoCommand;
 import com.dev7ex.multiworld.command.world.generator.ListCommand;
@@ -80,10 +79,6 @@ public class GeneratorCommand extends PaperCommand implements ArgumentTabComplet
                 .map(ArgumentTabCompleter.class::cast)
                 .map(completer -> completer.onTabComplete(commandSender, arguments))
                 .orElseGet(List::of);
-    }
-
-    private boolean canExecute(@NotNull final CommandSender commandSender, @NotNull final PaperCommand command) {
-        return !command.hasPermission() || commandSender.hasPermission(command.getPermission());
     }
 
 }
