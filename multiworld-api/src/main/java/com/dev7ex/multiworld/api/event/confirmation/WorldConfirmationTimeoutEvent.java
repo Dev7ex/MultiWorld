@@ -19,8 +19,8 @@ public final class WorldConfirmationTimeoutEvent extends WorldConfirmationEvent 
 
     private static final HandlerList HANDLERS = new HandlerList();
 
-    public WorldConfirmationTimeoutEvent(@NotNull final CommandSender commandSender, @NotNull final WorldConfirmationRequest request) {
-        super(commandSender, request);
+    public WorldConfirmationTimeoutEvent(@NotNull final WorldConfirmationRequest request) {
+        super(request);
     }
 
     public static HandlerList getHandlerList() {
