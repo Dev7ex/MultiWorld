@@ -68,7 +68,10 @@ public enum WorldLocalizationEntry {
     COMMAND_WORLD_DEBUG_ENABLED(),
     COMMAND_WORLD_DEBUG_DISABLED(),
 
-    COMMAND_WORLD_CONFIRM_USAGE,
+    COMMAND_WORLD_CONFIRM_USAGE("command.world.confirm.usage"),
+    COMMAND_WORLD_CONFIRM_REQUEST_NOT_FOUND("command.world.confirm.request-not-found"),
+    COMMAND_WORLD_CONFIRM_REQUEST_AMBIGUOUS("command.world.confirm.request-ambiguous"),
+    COMMAND_WORLD_CONFIRM_INVALID_TOKEN("command.world.confirm.invalid-token"),
     COMMAND_WORLD_CONFIRM_REQUEST_STARTING("command.world.confirm.request-starting"),
     COMMAND_WORLD_CONFIRM_REQUEST_EXPIRED("command.world.confirm.request-expired"),
     COMMAND_WORLD_CONFIRM_REQUEST_CANCELLED("command.world.confirm.request-cancelled"),
@@ -80,6 +83,12 @@ public enum WorldLocalizationEntry {
     COMMAND_WORLD_DELETE_CANCELLED,
     COMMAND_WORLD_DELETE_FINISHING,
     COMMAND_WORLD_DELETE_FAILED,
+
+    COMMAND_WORLD_DENY_USAGE("command.world.deny.usage"),
+    COMMAND_WORLD_DENY_REQUEST_NOT_FOUND("command.world.deny.request-not-found"),
+    COMMAND_WORLD_DENY_REQUEST_AMBIGUOUS("command.world.deny.request-ambiguous"),
+    COMMAND_WORLD_DENY_INVALID_TOKEN("command.world.deny.invalid-token"),
+    COMMAND_WORLD_DENY_SUCCESSFULLY_DENIED("command.world.deny.successfully-denied"),
 
     COMMAND_WORLD_FLAG_USAGE,
 
