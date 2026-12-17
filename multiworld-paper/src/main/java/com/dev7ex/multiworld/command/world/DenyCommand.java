@@ -4,11 +4,12 @@ import com.dev7ex.multicommon.api.command.PaperCommand;
 import com.dev7ex.multicommon.api.command.PaperCommandArgument;
 import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
-import com.dev7ex.multicommon.api.command.completer.EmptyTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.confirmation.WorldConfirmationManager;
 import com.dev7ex.multiworld.api.confirmation.WorldConfirmationRegistry;
 import com.dev7ex.multiworld.api.confirmation.WorldConfirmationTask;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 
@@ -24,24 +25,34 @@ public class DenyCommand extends PaperCommand implements ArgumentTabCompleter {
 
     private final WorldConfirmationManager confirmationManager;
     private final WorldConfirmationRegistry confirmationRegistry;
+    private final WorldLocalizationManager localizationManager;
 
     public DenyCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
 
         this.confirmationManager = plugin.getConfirmationManager();
         this.confirmationRegistry = plugin.getConfirmationRegistry();
+        this.localizationManager = plugin.getLocalizationManager();
     }
 
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
         if (arguments.length == 1) {
-            if (!this.confirmationManager.deny(commandSender)) {
-                commandSender.sendMessage("No unambiguous pending confirmation found.");
+            if (!this.confirmationManager.isPending(commandSender)) {
+                commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_DENY_REQUEST_NOT_FOUND));
+                return;
+            }
+            if (this.confirmationRegistry.findAll(commandSender).size() > 1) {
+                commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_DENY_REQUEST_AMBIGUOUS));
+                return;
+            }
+            if (this.confirmationManager.deny(commandSender)) {
+                commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_DENY_SUCCESSFULLY_DENIED));
             }
             return;
         }
         if (arguments.length != 2) {
-            commandSender.sendMessage("Usage: /mw deny [token]");
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_DENY_USAGE));
             return;
         }
         final int token;
@@ -49,17 +60,19 @@ public class DenyCommand extends PaperCommand implements ArgumentTabCompleter {
         try {
             token = Integer.parseInt(arguments[1].asString());
         } catch (final NumberFormatException exception) {
-            commandSender.sendMessage("Invalid confirmation token.");
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_DENY_INVALID_TOKEN));
             return;
         }
         if (!this.confirmationManager.deny(commandSender, token)) {
-            commandSender.sendMessage("No pending confirmation found for this token.");
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_DENY_REQUEST_NOT_FOUND));
+            return;
         }
+        commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_DENY_SUCCESSFULLY_DENIED));
     }
 
     @Override
     public List<String> onTabComplete(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
-        if (arguments.length != 1) {
+        if (arguments.length != 2) {
             return Collections.emptyList();
         }
         return this.confirmationRegistry.findAll(commandSender).stream()
