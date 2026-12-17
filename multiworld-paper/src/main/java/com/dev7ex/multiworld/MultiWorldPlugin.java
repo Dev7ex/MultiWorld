@@ -5,6 +5,7 @@ import com.dev7ex.multicommon.api.plugin.AdvancedPlugin;
 import com.dev7ex.multicommon.api.plugin.PluginFileMonitor;
 import com.dev7ex.multiworld.api.MultiWorldApi;
 import com.dev7ex.multiworld.api.MultiWorldApiProvider;
+import com.dev7ex.multiworld.api.confirmation.WorldConfirmationManager;
 import com.dev7ex.multiworld.api.confirmation.WorldConfirmationRegistry;
 import com.dev7ex.multiworld.api.inventory.menu.WorldInventoryMenuRegistry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
@@ -36,6 +37,7 @@ import com.dev7ex.multiworld.api.world.group.WorldGroupManager;
 import com.dev7ex.multiworld.api.world.group.WorldGroupRegistry;
 import com.dev7ex.multiworld.api.world.group.WorldGroupRepository;
 import com.dev7ex.multiworld.command.WorldCommand;
+import com.dev7ex.multiworld.confirmation.DefaultWorldConfirmationManager;
 import com.dev7ex.multiworld.confirmation.DefaultWorldConfirmationRegistry;
 import com.dev7ex.multiworld.inventory.menu.DefaultWorldInventoryMenuRegistry;
 import com.dev7ex.multiworld.listener.player.PlayerConnectionListener;
@@ -96,6 +98,7 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
     private WorldGeneratorRepository generatorRepository;
     private WorldGroupRepository groupRepository;
 
+    private WorldConfirmationManager confirmationManager;
     private WorldLocalizationManager localizationManager;
     private WorldModuleManager moduleManager;
     private WorldStorageManager storageManager;
@@ -270,6 +273,7 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
 
     @Override
     public void registerManagers() {
+        this.confirmationManager = new DefaultWorldConfirmationManager(this);
         this.localizationManager = new DefaultWorldLocalizationManager(this);
         this.backupManager = new DefaultWorldBackupManager(this);
         this.groupManager = new DefaultWorldGroupManager(this);

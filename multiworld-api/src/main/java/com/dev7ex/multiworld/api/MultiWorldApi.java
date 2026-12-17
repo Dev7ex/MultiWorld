@@ -1,6 +1,8 @@
 package com.dev7ex.multiworld.api;
 
 import com.dev7ex.multicommon.api.configuration.ConfigurationHolder;
+import com.dev7ex.multiworld.api.confirmation.WorldConfirmationManager;
+import com.dev7ex.multiworld.api.confirmation.WorldConfirmationRegistry;
 import com.dev7ex.multiworld.api.inventory.menu.WorldInventoryMenuRegistry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
@@ -78,6 +80,10 @@ public interface MultiWorldApi extends Plugin, ConfigurationHolder {
     File getUserDirectory();
 
     void setUserDirectory(@NotNull final File userDirectory);
+
+    @NotNull WorldConfirmationManager getConfirmationManager();
+
+    @NotNull WorldConfirmationRegistry getConfirmationRegistry();
 
     @NotNull
     WorldInventoryMenuRegistry getInventoryMenuRegistry();

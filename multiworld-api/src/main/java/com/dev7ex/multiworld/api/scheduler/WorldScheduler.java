@@ -75,6 +75,10 @@ public interface WorldScheduler {
         return this.isRegionized() ? Bukkit.isGlobalTickThread() : Bukkit.isPrimaryThread();
     }
 
+    default boolean isEntityThread(@NotNull final Entity entity) {
+        return this.isRegionized() ? Bukkit.isOwnedByCurrentRegion(entity) : Bukkit.isPrimaryThread();
+    }
+
     default void runGlobal(@NotNull final Runnable task) {
         if (this.isGlobalThread()) {
             task.run();

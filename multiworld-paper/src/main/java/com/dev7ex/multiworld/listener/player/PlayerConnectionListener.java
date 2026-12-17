@@ -97,6 +97,7 @@ public class PlayerConnectionListener extends MultiWorldListener {
             return;
         }
         this.pendingUsers.remove(player.getUniqueId());
+        this.multiWorldApi.getConfirmationManager().discardAll(player);
         this.getUserManager().logout(player.getUniqueId(), player.getLocation());
     }
 
