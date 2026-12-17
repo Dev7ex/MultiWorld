@@ -39,6 +39,7 @@ public class WorldCommand extends PaperCommand implements ArgumentTabCompleter {
         this.registerSubCommand(new CreateCommand(plugin));
         this.registerSubCommand(new DebugCommand(plugin));
         this.registerSubCommand(new DeleteCommand(plugin));
+        this.registerSubCommand(new DenyCommand(plugin));
         this.registerSubCommand(new FlagCommand(plugin));
         this.registerSubCommand(new GameRuleCommand(plugin));
         this.registerSubCommand(new GeneratorCommand(plugin));
