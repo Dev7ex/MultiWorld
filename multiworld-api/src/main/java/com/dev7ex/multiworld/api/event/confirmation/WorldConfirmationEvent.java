@@ -17,11 +17,9 @@ import org.jetbrains.annotations.NotNull;
 @Getter(AccessLevel.PUBLIC)
 public abstract class WorldConfirmationEvent extends Event {
 
-    private final CommandSender commandSender;
     private final WorldConfirmationRequest request;
 
-    public WorldConfirmationEvent(@NotNull final CommandSender commandSender, @NotNull final WorldConfirmationRequest request) {
-        this.commandSender = commandSender;
+    public WorldConfirmationEvent(@NotNull final WorldConfirmationRequest request) {
         this.request = request;
     }
 }
