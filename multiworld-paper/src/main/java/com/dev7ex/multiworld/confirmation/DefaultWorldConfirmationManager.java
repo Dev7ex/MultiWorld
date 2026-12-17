@@ -48,7 +48,7 @@ public class DefaultWorldConfirmationManager implements WorldConfirmationManager
         if (this.isPending(request.getSender(), request.getKey())) {
             return false;
         }
-        final WorldConfirmationSubmitEvent event = new WorldConfirmationSubmitEvent(request.getSender(), request);
+        final WorldConfirmationSubmitEvent event = new WorldConfirmationSubmitEvent(request);
 
         Bukkit.getPluginManager().callEvent(event);
 
@@ -56,7 +56,7 @@ public class DefaultWorldConfirmationManager implements WorldConfirmationManager
             return false;
         }
         final int token = this.tokenCounter.incrementAndGet();
-        final WorldConfirmationTask task = new DefaultWorldConfirmationTask(this.multiWorldApi, token, request);
+        final WorldConfirmationTask task = new DefaultWorldConfirmationTask(this.multiWorldApi, token, event.getRequest());
 
         if (!this.confirmationRegistry.register(task)) {
             return false;
@@ -178,6 +178,7 @@ public class DefaultWorldConfirmationManager implements WorldConfirmationManager
             request.handleConfirm(sender);
 
             return true;
+
         } finally {
             this.confirmingTasks.remove(task);
         }
@@ -191,7 +192,7 @@ public class DefaultWorldConfirmationManager implements WorldConfirmationManager
 
         final WorldConfirmationRequest request = task.getRequest();
 
-        Bukkit.getPluginManager().callEvent(new WorldConfirmationDenyEvent(sender, request));
+        Bukkit.getPluginManager().callEvent(new WorldConfirmationDenyEvent(request));
 
         request.handleDeny(sender);
 
@@ -207,7 +208,7 @@ public class DefaultWorldConfirmationManager implements WorldConfirmationManager
         final WorldConfirmationRequest request = task.getRequest();
 
         this.runOnSender(request.getSender(), () -> {
-            Bukkit.getPluginManager().callEvent(new WorldConfirmationTimeoutEvent(request.getSender(), request));
+            Bukkit.getPluginManager().callEvent(new WorldConfirmationTimeoutEvent(request));
 
             request.handleTimeout(request.getSender());
         });
