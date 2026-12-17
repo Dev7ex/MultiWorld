@@ -6,6 +6,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.confirmation.WorldConfirmationManager;
+import com.dev7ex.multiworld.api.confirmation.WorldConfirmationRegistry;
 import com.dev7ex.multiworld.api.confirmation.WorldConfirmationRequest;
 import com.dev7ex.multiworld.api.world.WorldManager;
 import com.dev7ex.multiworld.api.world.WorldRegistry;
@@ -27,6 +28,7 @@ public class DeleteCommand extends PaperCommand implements ArgumentTabCompleter 
     private final NamespacedKey confirmationKey = new NamespacedKey("multiworld", "world_delete");
 
     private final WorldConfirmationManager confirmationManager;
+    private final WorldConfirmationRegistry confirmationRegistry;
     private final WorldManager worldManager;
     private final WorldRegistry worldRegistry;
 
@@ -34,6 +36,7 @@ public class DeleteCommand extends PaperCommand implements ArgumentTabCompleter 
         super(plugin);
 
         this.confirmationManager = plugin.getConfirmationManager();
+        this.confirmationRegistry = plugin.getConfirmationRegistry();
         this.worldManager = plugin.getWorldManager();
         this.worldRegistry = plugin.getWorldRegistry();
     }
@@ -74,9 +77,14 @@ public class DeleteCommand extends PaperCommand implements ArgumentTabCompleter 
                 commandSender.sendMessage("A world deletion is already pending.");
                 return;
             }
-            commandSender.sendMessage(request.getDescription());
-            commandSender.sendMessage("Use /mw confirm to confirm the deletion.");
-            commandSender.sendMessage("Use /mw deny to cancel the deletion.");
+            this.confirmationRegistry.find(commandSender, this.confirmationKey)
+                    .filter(task -> task.getRequest() == request)
+                    .ifPresent(task -> {
+                        commandSender.sendMessage(request.getDescription());
+                        commandSender.sendMessage("Confirmation token: " + task.getToken());
+                        commandSender.sendMessage("Use /mw confirm " + task.getToken() + " to confirm the deletion.");
+                        commandSender.sendMessage("Use /mw deny " + task.getToken() + " to cancel the deletion.");
+                    });
         }, () -> commandSender.sendMessage("World not found."));
     }
 
