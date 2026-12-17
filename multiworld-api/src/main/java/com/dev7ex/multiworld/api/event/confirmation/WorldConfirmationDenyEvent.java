@@ -21,8 +21,8 @@ public final class WorldConfirmationDenyEvent extends WorldConfirmationEvent  im
     private static final HandlerList HANDLERS = new HandlerList();
     private boolean cancelled;
 
-    public WorldConfirmationDenyEvent(@NotNull final CommandSender commandSender, @NotNull final WorldConfirmationRequest request) {
-        super(commandSender, request);
+    public WorldConfirmationDenyEvent(@NotNull final WorldConfirmationRequest request) {
+        super(request);
     }
 
     public static HandlerList getHandlerList() {
