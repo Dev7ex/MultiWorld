@@ -171,11 +171,14 @@
         }
       },
       "confirm": {
-        "usage": "%prefix% §cVerwendung: /world confirm",
-        "request-starting": "%prefix% §7Bestätigung angefordert. Bitte innerhalb von %seconds% Sekunden mit §a/world confirm §7bestätigen",
-        "request-cancelled": "%prefix% §cDie Bestätigungs Anforderung wurde abgebrochen",
-        "request-expired": "%prefix% §cDie Bestätigung ist abgelaufen. Bitte versuche es erneut",
-        "successfully-confirmed": "%prefix% §aBestätigung erfolgreich. Vorgang wurde ausgeführt"
+        "usage": "%prefix% §cVerwendung: /world confirm [Token]",
+        "request-not-found": "%prefix% §cEs wurde keine offene Bestätigungsanfrage gefunden",
+        "request-ambiguous": "%prefix% §cEs konnte keine eindeutige Bestätigungsanfrage gefunden werden. Bitte gib einen Token an",
+        "invalid-token": "%prefix% §cDer angegebene Bestätigungstoken ist ungültig",
+        "request-starting": "%prefix% §7Bestätigung angefordert. Bitte innerhalb von %seconds% Sekunden mit §a/world confirm %token% §7bestätigen",
+        "request-cancelled": "%prefix% §cDie Bestätigungsanfrage wurde abgebrochen",
+        "request-expired": "%prefix% §cDie Bestätigungsanfrage ist abgelaufen. Bitte versuche es erneut",
+        "successfully-confirmed": "%prefix% §aBestätigung erfolgreich. Der Vorgang wurde ausgeführt"
       },
       "create": {
         "usage": "%prefix% §cVerwendung: /world create <Name> <Umgebung> <-g, -s, -t> <Generator | Seed | Type>",
@@ -195,6 +198,13 @@
         "cancelled": "%prefix% §7Das Löschen der Welt §a%world_name% §7wurde §cabgebrochen",
         "finishing": "%prefix% §7Die Welt §a%world_name% §7wurde erfolgreich gelöscht!",
         "failed": "%prefix% §cDie Welt §6%world_name% §ckonnte nicht gelöscht werden. Details stehen in der Konsole"
+      },
+      "deny": {
+        "usage": "%prefix% §cVerwendung: /world deny [Token]",
+        "request-not-found": "%prefix% §cEs wurde keine offene Bestätigungsanfrage gefunden",
+        "request-ambiguous": "%prefix% §cEs konnte keine eindeutige Bestätigungsanfrage gefunden werden. Bitte gib einen Token an",
+        "invalid-token": "%prefix% §cDer angegebene Bestätigungstoken ist ungültig",
+        "successfully-denied": "%prefix% §aDie Bestätigungsanfrage wurde erfolgreich abgelehnt"
       },
       "flag": {
         "usage": "%prefix% §cVerwendung: /world flag <Welt> <Flag> <Wert>"
