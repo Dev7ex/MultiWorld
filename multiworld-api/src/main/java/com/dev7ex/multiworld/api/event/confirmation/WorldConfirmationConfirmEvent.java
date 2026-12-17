@@ -22,7 +22,7 @@ public final class WorldConfirmationConfirmEvent extends WorldConfirmationEvent 
     private boolean cancelled;
 
     public WorldConfirmationConfirmEvent(@NotNull final CommandSender commandSender, @NotNull final WorldConfirmationRequest request) {
-        super(commandSender, request);
+        super(request);
     }
 
     public static HandlerList getHandlerList() {
