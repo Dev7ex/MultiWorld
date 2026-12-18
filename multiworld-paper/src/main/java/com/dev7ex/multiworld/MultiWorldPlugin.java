@@ -62,6 +62,7 @@ import com.dev7ex.multiworld.world.flag.DefaultWorldFlagRegistry;
 import com.dev7ex.multiworld.world.generator.DefaultWorldGeneratorFactory;
 import com.dev7ex.multiworld.world.generator.DefaultWorldGeneratorRegistry;
 import com.dev7ex.multiworld.world.generator.DefaultWorldGeneratorRepository;
+import com.dev7ex.multiworld.world.generator.DefaultWorldGeneratorResolver;
 import com.dev7ex.multiworld.world.generator.terrain.DefaultWorldTerrainProviderRegistry;
 import com.dev7ex.multiworld.world.generator.terrain.layer.DefaultGenerationLayerRegistry;
 import com.dev7ex.multiworld.world.group.DefaultWorldGroupFactory;
@@ -281,6 +282,7 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
         this.worldManager = new DefaultWorldManager(this);
 
         this.worldResolver = new DefaultWorldResolver(this);
+        this.generatorResolver = new DefaultWorldGeneratorResolver(this, this.generatorRegistry);
     }
 
     @Override
