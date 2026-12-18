@@ -8,6 +8,8 @@ import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.confirmation.WorldConfirmationManager;
 import com.dev7ex.multiworld.api.confirmation.WorldConfirmationRegistry;
 import com.dev7ex.multiworld.api.confirmation.WorldConfirmationRequest;
+import com.dev7ex.multiworld.api.world.WorldContext;
+import com.dev7ex.multiworld.api.world.WorldFactory;
 import com.dev7ex.multiworld.api.world.WorldManager;
 import com.dev7ex.multiworld.api.world.WorldRegistry;
 import org.bukkit.NamespacedKey;
@@ -29,6 +31,7 @@ public class DeleteCommand extends PaperCommand implements ArgumentTabCompleter 
 
     private final WorldConfirmationManager confirmationManager;
     private final WorldConfirmationRegistry confirmationRegistry;
+    private final WorldFactory worldFactory;
     private final WorldManager worldManager;
     private final WorldRegistry worldRegistry;
 
@@ -37,6 +40,7 @@ public class DeleteCommand extends PaperCommand implements ArgumentTabCompleter 
 
         this.confirmationManager = plugin.getConfirmationManager();
         this.confirmationRegistry = plugin.getConfirmationRegistry();
+        this.worldFactory = plugin.getWorldFactory();
         this.worldManager = plugin.getWorldManager();
         this.worldRegistry = plugin.getWorldRegistry();
     }
@@ -66,7 +70,7 @@ public class DeleteCommand extends PaperCommand implements ArgumentTabCompleter 
                                 sender.sendMessage("The world has changed.");
                                 return;
                             }
-                            //this.worldManager.delete(currentWorld);
+                            this.worldFactory.delete(commandSender, currentWorld);
                         }, () -> sender.sendMessage("World not found."));
                     })
                     .onDeny(sender -> sender.sendMessage("World deletion cancelled."))
@@ -90,11 +94,11 @@ public class DeleteCommand extends PaperCommand implements ArgumentTabCompleter 
 
     @Override
     public @Nullable List<String> onTabComplete(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
-        if (arguments.length != 1) {
+        if (arguments.length != 2) {
             return List.of();
         }
         return this.worldRegistry.getWorlds().stream()
-                .map(world -> world.getName())
+                .map(WorldContext::getName)
                 .toList();
     }
 
