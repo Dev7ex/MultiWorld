@@ -62,6 +62,10 @@ public enum WorldLocalizationEntry {
     COMMAND_WORLD_CREATE_CANCELLED,
     COMMAND_WORLD_CREATE_FINISHING,
     COMMAND_WORLD_CREATE_FAILED,
+    COMMAND_WORLD_CREATE_DUPLICATE_PARAMETER("command.world.create.duplicate-parameter"),
+    COMMAND_WORLD_CREATE_UNKNOWN_PARAMETER("command.world.create.unknown-parameter"),
+    COMMAND_WORLD_CREATE_INVALID_PARAMETER_VALUE("command.world.create.invalid-parameter-value"),
+    COMMAND_WORLD_CREATE_INVALID_GENERATOR("command.world.create.invalid-generator"),
 
     // /world debug
     COMMAND_WORLD_DEBUG_USAGE,
@@ -138,8 +142,15 @@ public enum WorldLocalizationEntry {
 
     COMMAND_WORLD_LINK_USAGE,
 
-    COMMAND_WORLD_LIST_USAGE,
-    COMMAND_WORLD_LIST_MESSAGE,
+    COMMAND_WORLD_LIST_USAGE("command.world.list.usage"),
+    COMMAND_WORLD_LIST_MESSAGE("command.world.list.message"),
+    COMMAND_WORLD_LIST_EMPTY("command.world.list.empty"),
+    COMMAND_WORLD_LIST_SEPARATOR("command.world.list.separator"),
+    COMMAND_WORLD_LIST_STATUS_LOADED("command.world.list.status-loaded"),
+    COMMAND_WORLD_LIST_STATUS_UNLOADED("command.world.list.status-unloaded"),
+    COMMAND_WORLD_LIST_HOVER("command.world.list.hover"),
+    COMMAND_WORLD_LIST_HOVER_CURRENT_WORLD("command.world.list.hover-current-world"),
+    COMMAND_WORLD_LIST_HOVER_TELEPORT("command.world.list.hover-teleport"),
 
     COMMAND_WORLD_LOAD_USAGE,
     COMMAND_WORLD_LOAD_STARTING,
