@@ -73,6 +73,7 @@ public final class WorldBuilder extends WorldCreator {
         return this;
     }
 
+    @Override
     @NotNull
     public WorldBuilder hardcore(final boolean hardcore) {
         super.hardcore(hardcore);
@@ -123,6 +124,13 @@ public final class WorldBuilder extends WorldCreator {
         return this;
     }
 
+    @NotNull
+    public WorldBuilder generator(@NotNull final String generatorName, @NotNull final ChunkGenerator generator) {
+        super.generator(Objects.requireNonNull(generator, "generator"));
+        this.generatorName = Objects.requireNonNull(generatorName, "generatorName");
+        return this;
+    }
+
     @Override
     @NotNull
     public WorldBuilder biomeProvider(@Nullable final BiomeProvider provider) {
@@ -137,12 +145,14 @@ public final class WorldBuilder extends WorldCreator {
         return this;
     }
 
+    @Override
     @NotNull
     public WorldBuilder generatorSettings(@NotNull final String generatorSettings) {
         super.generatorSettings(generatorSettings);
         return this;
     }
 
+    @Override
     @NotNull
     public WorldBuilder keepSpawnLoaded(@NotNull final TriState keepSpawnLoaded) {
         super.keepSpawnLoaded(keepSpawnLoaded);
@@ -152,10 +162,10 @@ public final class WorldBuilder extends WorldCreator {
     @NotNull
     public World build() {
         BukkitUtil.checkPrimaryThread();
-        World world = Bukkit.createWorld(this);
+        final World world = Bukkit.createWorld(this);
 
         if (world == null) {
-            throw new IllegalStateException("Failed to create or load world: " + name());
+            throw new IllegalStateException("Failed to create or load world: " + this.name());
         }
         return world;
     }
