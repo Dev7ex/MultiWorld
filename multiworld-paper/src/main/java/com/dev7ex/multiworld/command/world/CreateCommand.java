@@ -7,15 +7,15 @@ import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
-import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.world.*;
 import com.dev7ex.multiworld.api.world.generator.WorldGeneratorRegistry;
+import com.dev7ex.multiworld.api.world.generator.WorldGeneratorResolver;
 import org.bukkit.command.CommandSender;
+import org.bukkit.generator.ChunkGenerator;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * @author Dev7ex
@@ -26,6 +26,7 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
 
     private final WorldLocalizationManager localizationManager;
     private final WorldGeneratorRegistry generatorRegistry;
+    private final WorldGeneratorResolver generatorResolver;
     private final WorldFactory worldFactory;
     private final WorldRegistry registry;
 
@@ -34,13 +35,14 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
 
         this.localizationManager = plugin.getLocalizationManager();
         this.generatorRegistry = plugin.getGeneratorRegistry();
+        this.generatorResolver = plugin.getGeneratorResolver();
         this.worldFactory = plugin.getWorldFactory();
         this.registry = plugin.getWorldRegistry();
     }
 
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
-        if (arguments.length != 5) {
+        if ((arguments.length < 3) || ((arguments.length - 3) % 2 != 0)) {
             commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_CREATE_USAGE));
             return;
         }
@@ -56,7 +58,7 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
                     .replaceText(builder -> builder.match("%world_colored_display_name%").replacement(worldHolder.getColoredDisplayName())));
 
         }, () -> {
-            final String environmentName = arguments[2].asString().toUpperCase();
+            final String environmentName = arguments[2].asString().toUpperCase(Locale.ROOT);
             final WorldEnvironment environment;
 
             try {
@@ -67,57 +69,103 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
                         .replaceText(builder -> builder.match("%environment_name%").replacement(environmentName)));
                 return;
             }
-            final String parameter = arguments[3].asString();
+            final WorldBuilder worldBuilder = new WorldBuilder(worldName).environment(environment);
+            final Set<String> usedParameters = new HashSet<>();
 
-            switch (parameter) {
-                case "-g": {
+            for (int index = 3; index < arguments.length; index += 2) {
+                final String parameter = this.resolveParameter(arguments[index].asString());
+                final String value = arguments[index + 1].asString();
+
+                if (!usedParameters.add(parameter)) {
+                    commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_CREATE_DUPLICATE_PARAMETER)
+                            .replaceText(builder -> builder.match("%parameter%").replacement(parameter)));
                     return;
                 }
 
-                case "-s": {
-                    final long seed;
+                switch (parameter) {
+                    case "--generator": {
+                        final Optional<ChunkGenerator> generator = this.generatorResolver.resolve(value, worldName);
 
-                    try {
-                        seed = Long.parseLong(arguments[4].asString());
+                        if (generator.isEmpty()) {
+                            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_CREATE_INVALID_GENERATOR)
+                                    .replaceText(builder -> builder.match("%generator%").replacement(value)));
+                            return;
+                        }
+                        worldBuilder.generator(value, generator.get());
+                        break;
+                    }
 
-                    } catch (final NumberFormatException exception) {
-                        commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_INVALID_SEED)
-                                .replaceText(builder -> builder.match("%seed%").replacement(arguments[4].asString())));
+                    case "--seed": {
+                        final long seed;
+
+                        try {
+                            seed = Long.parseLong(value);
+
+                        } catch (final NumberFormatException exception) {
+                            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_INVALID_SEED)
+                                    .replaceText(builder -> builder.match("%seed%").replacement(value)));
+                            return;
+                        }
+                        worldBuilder.seed(seed);
+                        break;
+                    }
+
+                    case "--world-type": {
+                        final WorldType worldType;
+
+                        try {
+                            worldType = WorldType.valueOf(value.toUpperCase(Locale.ROOT));
+
+                        } catch (final IllegalArgumentException exception) {
+                            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_INVALID_TYPE)
+                                    .replaceText(builder -> builder.match("%world_type%").replacement(value)));
+                            return;
+                        }
+                        worldBuilder.type(worldType);
+                        break;
+                    }
+
+                    case "--structures": {
+                        if (!value.equalsIgnoreCase("true") && !value.equalsIgnoreCase("false")) {
+                            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_CREATE_INVALID_PARAMETER_VALUE)
+                                    .replaceText(builder -> builder.match("%parameter%").replacement(parameter))
+                                    .replaceText(builder -> builder.match("%value%").replacement(value)));
+                            return;
+                        }
+                        worldBuilder.generateStructures(Boolean.parseBoolean(value));
+                        break;
+                    }
+
+                    case "--hardcore": {
+                        if (!value.equalsIgnoreCase("true") && !value.equalsIgnoreCase("false")) {
+                            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_CREATE_INVALID_PARAMETER_VALUE)
+                                    .replaceText(builder -> builder.match("%parameter%").replacement(parameter))
+                                    .replaceText(builder -> builder.match("%value%").replacement(value)));
+                            return;
+                        }
+                        worldBuilder.hardcore(Boolean.parseBoolean(value));
+                        break;
+                    }
+
+                    case "--generator-settings": {
+                        worldBuilder.generatorSettings(value);
+                        break;
+                    }
+
+                    default: {
+                        commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_CREATE_UNKNOWN_PARAMETER)
+                                .replaceText(builder -> builder.match("%parameter%").replacement(parameter)));
                         return;
                     }
-                    this.worldFactory.create(commandSender, new WorldBuilder(worldName).environment(environment).seed(seed));
-                    return;
-                }
-
-                case "-t": {
-                    final String worldTypeName = arguments[4].asString();
-                    final WorldType worldType;
-
-                    try {
-                        worldType = WorldType.valueOf(worldTypeName);
-
-                    } catch (final IllegalArgumentException exception) {
-                        commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_INVALID_TYPE)
-                                .replaceText(builder -> builder.match("%world_type%").replacement(worldTypeName)));
-                        return;
-                    }
-                    this.worldFactory.create(commandSender, new WorldBuilder(worldName).type(worldType).environment(environment));
-                    return;
-                }
-
-                default: {
-                    commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_CREATE_USAGE));
                 }
             }
+            this.worldFactory.create(commandSender, worldBuilder);
         });
     }
 
     @Override
-    public List<String> onTabComplete(
-            @NotNull final CommandSender commandSender,
-            @NotNull final PaperCommandArgument[] arguments
-    ) {
-        if (arguments.length < 2 || arguments.length > 5) {
+    public List<String> onTabComplete(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
+        if (arguments.length < 2) {
             return Collections.emptyList();
         }
 
@@ -131,17 +179,41 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
             return WorldEnvironment.names();
         }
 
-        if (arguments.length == 4) {
-            return List.of("-g", "-s", "-t");
+        if (arguments.length % 2 == 0) {
+            final Set<String> usedParameters = new HashSet<>();
+
+            for (int index = 3; index < arguments.length - 1; index += 2) {
+                usedParameters.add(this.resolveParameter(arguments[index].asString()));
+            }
+            return List.of("--generator", "--seed", "--world-type", "--structures", "--hardcore", "--generator-settings").stream()
+                    .filter(parameter -> !usedParameters.contains(parameter))
+                    .toList();
         }
 
-        return switch (arguments[3].asString()) {
-            // case "-g" -> new ArrayList<>(this.worldGeneratorProvider.getAllGenerators());
-            case "-s" -> List.of(String.valueOf(new Random().nextLong()));
-            case "-t" -> WorldType.names();
+        return switch (this.resolveParameter(arguments[arguments.length - 2].asString())) {
+            case "--generator" -> this.generatorRegistry.getProviders().stream()
+                    .map(provider -> provider.key().toString())
+                    .sorted()
+                    .toList();
+
+            case "--seed" -> List.of(String.valueOf(ThreadLocalRandom.current().nextLong()));
+            case "--world-type" -> WorldType.names();
+            case "--structures", "--hardcore" -> List.of("true", "false");
             default -> Collections.emptyList();
         };
     }
 
+    @NotNull
+    private String resolveParameter(@NotNull final String parameter) {
+        return switch (parameter.toLowerCase(Locale.ROOT)) {
+            case "-g", "--generator" -> "--generator";
+            case "-s", "--seed" -> "--seed";
+            case "-t", "--world-type" -> "--world-type";
+            case "--structures" -> "--structures";
+            case "--hardcore" -> "--hardcore";
+            case "--generator-settings" -> "--generator-settings";
+            default -> parameter;
+        };
+    }
 
 }
