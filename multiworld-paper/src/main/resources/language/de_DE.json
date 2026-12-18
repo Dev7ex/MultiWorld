@@ -181,11 +181,15 @@
         "successfully-confirmed": "%prefix% §aBestätigung erfolgreich. Der Vorgang wurde ausgeführt"
       },
       "create": {
-        "usage": "%prefix% §cVerwendung: /world create <Name> <Umgebung> <-g, -s, -t> <Generator | Seed | Type>",
+        "usage": "%prefix% §cVerwendung: /world create <Name> <Umgebung> [Parameter]",
         "starting": "%prefix% §7Die Welt §a%world_name% §7wird erstellt...",
         "cancelled": "%prefix% §7Das Erstellen der Welt §a%world_name% §7wurde §cabgebrochen",
         "finishing": "%prefix% §7Die Welt §a%world_name% §7wurde erfolgreich erstellt",
-        "failed": "%prefix% §7Die Welt §a%world_name% §7konnte §cnicht §7erstellt werden"
+        "failed": "%prefix% §7Die Welt §a%world_name% §7konnte §cnicht §7erstellt werden",
+        "duplicate-parameter": "%prefix% §7Der Parameter §a%parameter% §7wurde mehrfach angegeben",
+        "unknown-parameter": "%prefix% §7Der Parameter §a%parameter% §7ist §cungültig",
+        "invalid-parameter-value": "%prefix% §7Der Wert §a%value% §7ist für den Parameter §a%parameter% §cungültig",
+        "invalid-generator": "%prefix% §7Der Weltgenerator §a%generator% §7konnte §cnicht §7gefunden oder geladen werden"
       },
       "debug": {
         "usage": "%prefix% §cVerwendung: /world debug",
@@ -500,9 +504,15 @@
         "usage": "%prefix% §cVerwendung: "
       },
       "list": {
-        "usage": "%prefix% §cVerwendung: §c/world list",
-        "message": "%prefix% §7Welten: %world_names%",
-        "hover": "§e§lInfo §7Klicke auf eine Welt, um dorthin zu teleportieren"
+        "usage": "%prefix% §cVerwendung: /world list",
+        "message": "%prefix% §7Welten (§a%world_count%§7): %world_names%",
+        "empty": "§cKeine Welten vorhanden",
+        "separator": "§7, ",
+        "status-loaded": "§aGeladen",
+        "status-unloaded": "§cNicht geladen",
+        "hover": "§a§l%world_name%\n\n§7Status: %world_status%",
+        "hover-current-world": "§eDu befindest dich in dieser Welt",
+        "hover-teleport": "§eKlicke, um dich in diese Welt zu teleportieren"
       },
       "load": {
         "usage": "%prefix% §cVerwendung: /world load <Welt>",
