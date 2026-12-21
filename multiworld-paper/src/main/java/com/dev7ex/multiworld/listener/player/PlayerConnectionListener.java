@@ -42,27 +42,26 @@ public class PlayerConnectionListener extends MultiWorldListener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void handlePlayerPreLogin(final AsyncPlayerPreLoginEvent event) {
+        this.pendingUsers.remove(event.getUniqueId());
+        this.cleanupPendingUsers();
+
         if (event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED) {
             return;
-        }
-        final long now = System.nanoTime();
-        final long previousSweep = this.lastSweep.get();
-
-        if (((now - previousSweep) > PlayerConnectionListener.SWEEP_INTERVAL_NANOS) && (this.lastSweep.compareAndSet(previousSweep, now))) {
-            this.pendingUsers.values().removeIf(pendingUser -> (now - pendingUser.getCreatedNanos()) > PlayerConnectionListener.PENDING_EXPIRE_NANOS);
         }
         final CompletableFuture<Optional<WorldUser>> future = this.multiWorldApi.getUserRepository().find(event.getUniqueId());
 
         try {
             final Optional<WorldUser> storedUser = future.get(PlayerConnectionListener.LOAD_TIMEOUT_SECONDS, TimeUnit.SECONDS);
 
-            storedUser.ifPresent(user -> this.pendingUsers.put(event.getUniqueId(), new PendingUser(user, now)));
+            storedUser.ifPresent(user -> this.pendingUsers.put(event.getUniqueId(), new PendingUser(user, System.nanoTime())));
 
         } catch (final InterruptedException exception) {
+            future.cancel(false);
             Thread.currentThread().interrupt();
 
         } catch (final ExecutionException | TimeoutException exception) {
             future.cancel(false);
+
             final long millis = System.currentTimeMillis();
             final long previous = this.lastWarning.get();
 
@@ -70,14 +69,6 @@ public class PlayerConnectionListener extends MultiWorldListener {
                 this.multiWorldApi.getLogger().warning(String.format("Can't load the data of %s in time, the player joins with fresh data", event.getName()));
             }
         }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void handlePlayerLogin(final PlayerLoginEvent event) {
-        if (event.getResult() == PlayerLoginEvent.Result.ALLOWED) {
-            return;
-        }
-        this.pendingUsers.remove(event.getPlayer().getUniqueId());
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -96,7 +87,6 @@ public class PlayerConnectionListener extends MultiWorldListener {
         if ((current != null) && (current != player)) {
             return;
         }
-        this.pendingUsers.remove(player.getUniqueId());
         this.multiWorldApi.getConfirmationManager().discardAll(player);
         this.getUserManager().logout(player.getUniqueId(), player.getLocation());
     }
@@ -118,8 +108,18 @@ public class PlayerConnectionListener extends MultiWorldListener {
         this.getUserManager().changeWorld(player.getUniqueId(), from);
     }
 
+    private void cleanupPendingUsers() {
+        final long now = System.nanoTime();
+        final long previousSweep = this.lastSweep.get();
+
+        if (((now - previousSweep) < PlayerConnectionListener.SWEEP_INTERVAL_NANOS) || (!this.lastSweep.compareAndSet(previousSweep, now))) {
+            return;
+        }
+        this.pendingUsers.values().removeIf(pendingUser -> (now - pendingUser.getCreatedNanos()) >= PlayerConnectionListener.PENDING_EXPIRE_NANOS);
+    }
+
     @Getter(AccessLevel.PRIVATE)
-    private static class PendingUser {
+    private static final class PendingUser {
 
         private final WorldUser user;
         private final long createdNanos;
