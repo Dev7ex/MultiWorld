@@ -39,6 +39,7 @@ import com.dev7ex.multiworld.api.world.group.WorldGroupRepository;
 import com.dev7ex.multiworld.command.WorldCommand;
 import com.dev7ex.multiworld.confirmation.DefaultWorldConfirmationManager;
 import com.dev7ex.multiworld.confirmation.DefaultWorldConfirmationRegistry;
+import com.dev7ex.multiworld.example.astral.AstralWorldGeneratorProvider;
 import com.dev7ex.multiworld.inventory.menu.DefaultWorldInventoryMenuRegistry;
 import com.dev7ex.multiworld.listener.player.PlayerConnectionListener;
 import com.dev7ex.multiworld.listener.player.PlayerInteractInventoryListener;
@@ -68,7 +69,7 @@ import com.dev7ex.multiworld.world.generator.terrain.layer.DefaultGenerationLaye
 import com.dev7ex.multiworld.world.group.DefaultWorldGroupFactory;
 import com.dev7ex.multiworld.world.group.DefaultWorldGroupManager;
 import com.dev7ex.multiworld.world.group.DefaultWorldGroupRegistry;
-import com.dev7ex.multiworld.world.group.DefaultWorldGroupRepository;
+import com.dev7ex.multiworld.world.group.repository.WorldGroupRepositoryFactory;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -143,65 +144,45 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
 
         this.backupDirectory = super.createSubDirectory("backup");
         this.databaseDirectory = super.createSubDirectory("database");
-        this.generatorDirectory = this.createSubDirectory("generator");
+        this.generatorDirectory = super.createSubDirectory("generator");
         this.languageDirectory = super.createSubDirectory("language");
-        this.logDirectory = this.createSubDirectory("log");
+        this.logDirectory = super.createSubDirectory("log");
         this.userDirectory = super.createSubDirectory("user");
 
         this.configuration = new MultiWorldConfiguration(this);
         this.configuration.copyFile();
         this.configuration.loadFile();
-
-        this.storageManager = new DefaultWorldStorageManager(this);
-
-        try {
-            this.storageManager.initialize();
-            this.registerRepositories();
-
-        } catch (final RuntimeException exception) {
-            try {
-                this.storageManager.shutdown();
-
-            } catch (final RuntimeException shutdownException) {
-                exception.addSuppressed(shutdownException);
-            }
-
-            throw exception;
-        }
     }
 
     @Override
     public void onEnable() {
         this.registerScheduler();
 
-        MultiWorldApiProvider.register(this);
+        this.userFactory = new DefaultWorldUserFactory(this.scheduler);
+        this.groupFactory = new DefaultWorldGroupFactory();
 
-        try {
-            this.fileMonitor = new PluginFileMonitor(this, new MultiWorldFileChangeListener(this));
-            this.fileMonitor.start();
+        this.storageManager = new DefaultWorldStorageManager(this);
+        this.storageManager.initialize();
 
-        } catch (final LinkageError exception) {
-            this.fileMonitor = null;
-            super.getLogger().warning("File monitoring isn't available on this server version");
-        }
-
-        super.getServer().getServicesManager().register(MultiWorldApi.class, this, this, ServicePriority.Normal);
-
-        Arrays.stream(MultiWorldPermission.values())
-                .map(MultiWorldPermission::asBukkit)
-                .filter(permission -> super.getServer().getPluginManager().getPermission(permission.getName()) == null)
-                .forEach(permission -> super.getServer().getPluginManager().addPermission(permission));
+        this.registerRepositories();
 
         this.moduleManager = new DefaultWorldModuleManager();
 
         this.registerFactories();
         this.registerModules();
         this.registerManagers();
+        this.registerPermissions();
+        this.registerServices();
+
+        this.moduleManager.enableAll();
+
         this.registerCommands();
         this.registerListeners();
         this.registerTasks();
 
-        this.moduleManager.enableAll();
+        this.startFileMonitor();
+
+        this.generatorRegistry.register(new AstralWorldGeneratorProvider(this));
     }
 
     @Override
@@ -252,6 +233,21 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
         this.scheduler = new PaperWorldScheduler(this, BukkitUtil.isFoliaPresent());
     }
 
+    private void registerPermissions() {
+        Arrays.stream(MultiWorldPermission.values())
+                .map(MultiWorldPermission::asBukkit)
+                .filter(permission -> super.getServer().getPluginManager().getPermission(permission.getName()) == null)
+                .forEach(permission -> super.getServer().getPluginManager().addPermission(permission));
+    }
+
+    private void registerServices() {
+        MultiWorldApiProvider.register(this);
+
+        super.getServer().getServicesManager().register(
+                MultiWorldApi.class, this, this, ServicePriority.Normal
+        );
+    }
+
     @Override
     public void registerCommands() {
         this.registerCommand(new WorldCommand(this));
@@ -259,10 +255,8 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
 
     @Override
     public void registerFactories() {
-        this.userFactory = new DefaultWorldUserFactory(this.scheduler);
         this.backupFactory = new DefaultWorldBackupFactory(this);
         this.generatorFactory = new DefaultWorldGeneratorFactory(this);
-        this.groupFactory = new DefaultWorldGroupFactory();
         this.worldFactory = new DefaultWorldFactory(this);
     }
 
@@ -307,15 +301,24 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
         this.generatorRepository.createFile();
         this.generatorRepository.loadFile();
 
-        this.groupRepository = new DefaultWorldGroupRepository(this);
-        this.groupRepository.createFile();
-        this.groupRepository.loadFile();
+        this.groupRepository = new WorldGroupRepositoryFactory(this).create();
 
         this.worldRepository = new DefaultWorldRepository(this);
         this.worldRepository.createFile();
         this.worldRepository.loadFile();
 
         this.userRepository = new WorldUserRepositoryFactory(this).create();
+    }
+
+    private void startFileMonitor() {
+        try {
+            this.fileMonitor = new PluginFileMonitor(this, new MultiWorldFileChangeListener(this));
+            this.fileMonitor.start();
+
+        } catch (final LinkageError exception) {
+            this.fileMonitor = null;
+            super.getLogger().warning("File monitoring isn't available on this server version");
+        }
     }
 
     @NotNull
