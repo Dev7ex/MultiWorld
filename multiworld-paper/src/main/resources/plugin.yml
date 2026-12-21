@@ -6,6 +6,8 @@ description: ${project.description}
 folia-supported: true
 libraries:
   - commons-io:commons-io:${dependency.commons.io.version}
+  - com.zaxxer:HikariCP:${dependency.hikari.version}
+  - org.xerial:sqlite-jdbc:${dependency.sqlite.version}
 load: POSTWORLD
 loadbefore: [ ]
 main: com.dev7ex.multiworld.MultiWorldPlugin
