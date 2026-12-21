@@ -1,0 +1,51 @@
+package com.dev7ex.multiworld.world.group.repository;
+
+import com.dev7ex.multiworld.api.world.group.WorldGroup;
+import com.dev7ex.multiworld.api.world.group.WorldGroupFactory;
+import net.kyori.adventure.text.format.TextColor;
+import org.bukkit.Material;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
+
+/**
+ * @author Dev7ex
+ * @since 19.12.2026
+ */
+record WorldGroupData(
+        int id,
+        String name,
+        String displayName,
+        String color,
+        String icon,
+        String creatorName,
+        long registrationTimestamp
+) {
+
+    @NotNull
+    static WorldGroupData from(@NotNull final WorldGroup group) {
+        return new WorldGroupData(
+                group.getId(),
+                group.getName(),
+                group.getDisplayName(),
+                group.getColor().asHexString(),
+                group.getIcon().name(),
+                group.getCreatorName(),
+                group.getRegistrationTimestamp()
+        );
+    }
+
+    @NotNull
+    WorldGroup toGroup(@NotNull final WorldGroupFactory factory) {
+        return factory.builder()
+                .id(this.id)
+                .name(this.name)
+                .displayName(this.displayName)
+                .color(Objects.requireNonNull(TextColor.fromHexString(this.color), "color"))
+                .icon(Material.valueOf(this.icon))
+                .creatorName(this.creatorName)
+                .registrationTimestamp(this.registrationTimestamp)
+                .build();
+    }
+
+}
