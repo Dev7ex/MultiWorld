@@ -860,6 +860,98 @@
     "date-time": "dd.MM.yyyy-HH:mm:ss",
     "time": "HH:mm:ss"
   },
+  "inventory": {
+    "world": {
+      "main": {
+        "admin": {
+          "title": "§bWorlds §7| §fPage %current_page%",
+          "item": {
+            "world": {
+              "name": "%world_colored_display_name%",
+              "lore": [
+                "",
+                "§7Creator: §a%creator_name%",
+                "§7Registered on: §a%registration_timestamp%",
+                "§7Whitelist enabled: %whitelist_enabled%",
+                "§7Loaded: %loaded%",
+                "§7Players: %world_player_count%",
+                "§7Group: %world_group_display_name%",
+                ""
+              ]
+            },
+            "create-world": {
+              "name": "§7Create a new §bworld",
+              "lore": [
+                "",
+                "§7Opens a §emenu §7where you can",
+                "§eselect §7a world environment",
+                ""
+              ]
+            },
+            "import-world": {
+              "name": "§7Import an existing §bworld",
+              "lore": [
+                "",
+                "§7Opens a §emenu §7where you can",
+                "§eselect §7a world folder to import",
+                ""
+              ]
+            }
+          }
+        },
+        "guest": {
+          "title": "§bWorlds §7| §fPage %current_page%",
+          "world": {
+            "name": "%world_colored_display_name%",
+            "lore": [
+              "",
+              "§7Creator: §a%creator_name%",
+              "§7Registered on: §a%registration_timestamp%",
+              "§7Whitelist enabled: %whitelist_enabled%",
+              "§7Loaded: %loaded%",
+              ""
+            ]
+          }
+        }
+      }
+    }
+  },
+  "item": {
+    "navigation-close": {
+      "name": "§c« §7Close menu",
+      "lore": [
+        "",
+        "§7Closes this menu",
+        ""
+      ]
+    },
+    "navigation-previous": {
+      "name": "§c« §7Previous page",
+      "lore": [
+        "",
+        "§7Takes you to the previous",
+        "§7page if available",
+        ""
+      ]
+    },
+    "navigation-next": {
+      "name": "§7Next page §a»",
+      "lore": [
+        "",
+        "§7Takes you to the next",
+        "§7page if available",
+        ""
+      ]
+    },
+    "navigation-overview": {
+      "name": "§7Page overview",
+      "lore": [
+        "",
+        "§7Pages: §a%current_page%§7/§a%maximal_pages%",
+        ""
+      ]
+    }
+  },
   "message": {
     "no-permission": "§cSorry, you do not have permission to execute this command. Please contact the server administrators if you believe this is an error.",
     "no-console-command": "%prefix% §cDer Command §6%command_name% §ckann nur von einem Player ausgeführt werden!",
