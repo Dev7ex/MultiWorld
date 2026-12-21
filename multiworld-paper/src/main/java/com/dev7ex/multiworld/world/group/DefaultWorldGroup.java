@@ -1,9 +1,7 @@
-
 package com.dev7ex.multiworld.world.group;
 
 import com.dev7ex.multiworld.api.world.group.WorldGroup;
 import lombok.*;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
 
@@ -20,20 +18,24 @@ public class DefaultWorldGroup implements WorldGroup {
 
     @EqualsAndHashCode.Include
     @ToString.Include
-    private int id;
+    private final int id;
 
+    @NonNull
     @ToString.Include
     private String name;
 
+    @NonNull
     private String displayName;
-    private TextColor color;
-    private Material icon;
-    private String creatorName;
-    private long registrationTimestamp;
 
-    @Override
-    public Component getColoredDisplayName() {
-        return Component.text(this.displayName, this.color);
-    }
+    @NonNull
+    private TextColor color;
+
+    @NonNull
+    private Material icon;
+
+    @NonNull
+    private String creatorName;
+
+    private long registrationTimestamp;
 
 }
