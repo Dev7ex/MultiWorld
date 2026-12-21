@@ -26,24 +26,30 @@
         <project.source.version>17</project.source.version>
         <project.source.encoding>UTF-8</project.source.encoding>
 
-        <maven.jar.plugin.version>3.4.2</maven.jar.plugin.version>
-        <maven.compiler.plugin.version>3.13.0</maven.compiler.plugin.version>
-        <maven.shade.plugin.version>3.6.0</maven.shade.plugin.version>
-        <maven.javadoc.plugin.version>3.8.0</maven.javadoc.plugin.version>
-        <maven.dependency.plugin.version>3.8.1</maven.dependency.plugin.version>
-        <maven.surefire.plugin.version>3.5.2</maven.surefire.plugin.version>
-        <maven.antrun.plugin.version>3.1.0</maven.antrun.plugin.version>
+        <!-- Maven plugin versions (last checked: 2026-12-19) -->
+        <maven.jar.plugin.version>3.5.1</maven.jar.plugin.version>
+        <maven.compiler.plugin.version>3.16.0</maven.compiler.plugin.version>
+        <maven.shade.plugin.version>3.6.2</maven.shade.plugin.version>
+        <maven.javadoc.plugin.version>3.12.0</maven.javadoc.plugin.version>
+        <maven.dependency.plugin.version>3.11.0</maven.dependency.plugin.version>
+        <maven.surefire.plugin.version>3.7.0</maven.surefire.plugin.version>
+        <maven.antrun.plugin.version>3.2.0</maven.antrun.plugin.version>
 
-        <dependency.adventure.platform.version>4.3.3</dependency.adventure.platform.version>
-        <dependency.adventure.api.version>4.17.0</dependency.adventure.api.version>
-        <dependency.annotations.version>24.1.0</dependency.annotations.version>
+        <!-- Dependency versions (last checked: 2026-12-19) -->
+        <dependency.adventure.platform.version>4.4.1</dependency.adventure.platform.version>
+        <dependency.adventure.api.version>4.26.1</dependency.adventure.api.version>
+        <dependency.annotations.version>26.1.0</dependency.annotations.version>
         <dependency.multicommon.version>1.0.0-SNAPSHOT</dependency.multicommon.version>
-        <dependency.nbt.version>2.12.0</dependency.nbt.version>
-        <dependency.commons.io.version>2.14.0</dependency.commons.io.version>
-        <dependency.junit.version>5.11.4</dependency.junit.version>
-        <dependency.mockito.version>5.14.2</dependency.mockito.version>
+        <dependency.nbt.version>2.16.2</dependency.nbt.version>
+        <dependency.commons.io.version>2.22.0</dependency.commons.io.version>
+        <dependency.junit.version>5.14.5</dependency.junit.version>
+        <dependency.mockito.version>5.25.0</dependency.mockito.version>
         <dependency.mockbukkit.version>3.93.2</dependency.mockbukkit.version>
-        <dependency.lombok.version>1.18.34</dependency.lombok.version>
+        <dependency.lombok.version>1.18.48</dependency.lombok.version>
+        <dependency.hikari.version>7.1.0</dependency.hikari.version>
+        <dependency.sqlite.version>3.55.0.0</dependency.sqlite.version>
+
+        <!-- Paper API version (intentionally unchanged) -->
         <dependency.paper.api.version>1.21.4-R0.1-SNAPSHOT</dependency.paper.api.version>
     </properties>
 
