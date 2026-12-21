@@ -47,7 +47,7 @@ public class GroupCommand extends PaperCommand implements ArgumentTabCompleter {
         final String subCommandName = arguments[1].asString().toLowerCase(Locale.ROOT);
 
         super.findSubCommand(subCommandName).ifPresentOrElse(subCommand -> {
-            if ((subCommand.hasPermission()) && (!commandSender.hasPermission(subCommand.getPermission()))) {
+            if (!this.canExecute(commandSender, subCommand)) {
                 commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_PERMISSION));
                 return;
             }
