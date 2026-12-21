@@ -1,13 +1,10 @@
 package com.dev7ex.multiworld.world.group;
 
-import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.MultiWorldApi;
 import com.dev7ex.multiworld.api.world.group.WorldGroup;
 import com.dev7ex.multiworld.api.world.group.WorldGroupRegistry;
 import com.dev7ex.multiworld.api.world.group.WorldGroupRepository;
 import com.dev7ex.multiworld.module.DefaultWorldModule;
-import lombok.AccessLevel;
-import lombok.Getter;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -22,24 +19,25 @@ import java.util.concurrent.ConcurrentHashMap;
  * @author Dev7ex
  * @since 09.07.2025
  */
-@Getter(AccessLevel.PUBLIC)
 public class DefaultWorldGroupRegistry extends DefaultWorldModule implements WorldGroupRegistry {
 
+    private static final int DEFAULT_GROUP_ID = 0;
+
     private final Map<Integer, WorldGroup> groups = new ConcurrentHashMap<>();
-    private final WorldGroupRepository repository;
     private volatile WorldGroup defaultGroup;
 
     public DefaultWorldGroupRegistry(@NotNull final MultiWorldApi multiWorldApi) {
         super(multiWorldApi);
-        this.repository = multiWorldApi.getGroupRepository();
     }
 
     @Override
     public void onEnable() {
-        this.groups.putAll(this.repository.findAll());
+        final WorldGroupRepository repository = super.getMultiWorldApi().getGroupRepository();
+
+        this.groups.putAll(repository.findAll().join());
 
         if (!this.groups.containsKey(0)) {
-            this.defaultGroup = MultiWorldPlugin.getInstance().getGroupFactory().builder()
+            this.defaultGroup = super.getMultiWorldApi().getGroupFactory().builder()
                     .id(0)
                     .name("default")
                     .displayName("Default")
@@ -48,7 +46,8 @@ public class DefaultWorldGroupRegistry extends DefaultWorldModule implements Wor
                     .creatorName(Bukkit.getConsoleSender().getName())
                     .registrationTimestamp(System.currentTimeMillis())
                     .build();
-            this.repository.insert(this.defaultGroup);
+
+            repository.insert(this.defaultGroup).join();
             this.groups.put(0, this.defaultGroup);
 
         } else {
@@ -63,6 +62,7 @@ public class DefaultWorldGroupRegistry extends DefaultWorldModule implements Wor
     @Override
     public void onDisable() {
         this.groups.clear();
+        this.defaultGroup = null;
     }
 
     @Override
@@ -72,7 +72,7 @@ public class DefaultWorldGroupRegistry extends DefaultWorldModule implements Wor
 
     @Override
     public void unregister(@NotNull final WorldGroup group) {
-        this.groups.remove(group.getId());
+        this.unregister(group.getId());
     }
 
     @Override
@@ -81,21 +81,54 @@ public class DefaultWorldGroupRegistry extends DefaultWorldModule implements Wor
     }
 
     @Override
-    public @NotNull Optional<WorldGroup> find(final int id) {
+    public void unregisterAll() {
+        this.groups.clear();
+    }
+
+    @Override
+    public boolean isRegistered(final int id) {
+        return this.groups.containsKey(id);
+    }
+
+    @Override
+    public boolean isDefaultGroup(final int id) {
+        return id == DefaultWorldGroupRegistry.DEFAULT_GROUP_ID;
+    }
+
+    @Override
+    @NotNull
+    public Optional<WorldGroup> find(final int id) {
         return Optional.ofNullable(this.groups.get(id));
     }
 
     @Override
-    public @NotNull Optional<WorldGroup> find(@NotNull final String groupName) {
-        return this.groups.values()
-                .stream()
+    @NotNull
+    public Optional<WorldGroup> find(@NotNull final String groupName) {
+        return this.groups.values().stream()
                 .filter(group -> group.getName().equalsIgnoreCase(groupName))
                 .findFirst();
     }
 
     @Override
-    public @NotNull List<WorldGroup> getGroups() {
+    @NotNull
+    public WorldGroup getDefaultGroup() {
+        return this.require(DefaultWorldGroupRegistry.DEFAULT_GROUP_ID);
+    }
+
+    @Override
+    @NotNull
+    public List<WorldGroup> getGroups() {
         return List.copyOf(this.groups.values());
+    }
+
+    @Override
+    public int size() {
+        return this.groups.size();
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return this.groups.isEmpty();
     }
 
 }
