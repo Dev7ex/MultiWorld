@@ -10,7 +10,6 @@ import com.dev7ex.multicommon.api.storage.provider.sql.SqlStorageConfiguration;
 import com.dev7ex.multiworld.api.MultiWorldApi;
 import com.dev7ex.multiworld.api.storage.WorldStorageManager;
 import com.dev7ex.multiworld.api.storage.WorldStorageProviderRegistry;
-import com.dev7ex.multiworld.storage.provider.json.DefaultJsonStorageProvider;
 import com.dev7ex.multiworld.storage.provider.sql.DefaultSqlStorageProvider;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -18,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -149,22 +149,34 @@ public final class DefaultWorldStorageManager implements WorldStorageManager {
     }
 
     private void registerProviders() {
-        final StorageProviderKey sqliteKey = StorageProviderKey.of(StorageProviderType.SQLITE, "users");
-        final StorageProviderKey jsonKey = StorageProviderKey.of(StorageProviderType.JSON, "users");
+        this.registerSqliteProvider("users", "user.db");
+        this.registerSqliteProvider("groups", "group.db");
+
+        this.registerJsonProvider("users", this.multiWorldApi.getUserDirectory().toPath());
+        this.registerJsonProvider("groups", this.multiWorldApi.getDataFolder().toPath());
+    }
+
+    private void registerSqliteProvider(@NotNull final String name, @NotNull final String fileName) {
+        final StorageProviderKey key = StorageProviderKey.of(StorageProviderType.SQLITE, name);
+        final File databaseFile = new File(this.multiWorldApi.getDatabaseDirectory(), fileName);
 
         this.providerRegistry.register(new DefaultSqlStorageProvider(
                 SqlStorageConfiguration.builder()
-                        .key(sqliteKey)
-                        .jdbcUrl("jdbc:sqlite:" + new File(this.multiWorldApi.getDatabaseDirectory(), "user.db").getAbsolutePath())
+                        .key(key)
+                        .jdbcUrl("jdbc:sqlite:" + databaseFile.getAbsolutePath())
                         .minimumIdle(1)
                         .maximumPoolSize(1)
                         .build()
         ));
+    }
 
-        this.providerRegistry.register(new DefaultJsonStorageProvider(
+    private void registerJsonProvider(@NotNull final String name, @NotNull final Path directory) {
+        final StorageProviderKey key = StorageProviderKey.of(StorageProviderType.JSON, name);
+
+        this.providerRegistry.register(new com.dev7ex.multiworld.storage.provider.json.DefaultJsonStorageProvider(
                 JsonStorageConfiguration.builder()
-                        .key(jsonKey)
-                        .directory(this.multiWorldApi.getUserDirectory().toPath())
+                        .key(key)
+                        .directory(directory)
                         .prettyPrinting(true)
                         .atomicWrites(true)
                         .build()
