@@ -15,6 +15,8 @@ import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.logging.Level;
 
 /**
@@ -79,7 +81,26 @@ public class DefaultWorldResolver implements WorldResolver {
     public boolean isDeletable(@NotNull final File directory) {
         final Path path = this.normalize(directory.toPath());
         final Path levelDirectory = this.getLevelDirectory();
-        boolean worldDirectory = (this.normalize(Bukkit.getWorldContainer().toPath()).equals(path.getParent()))
+        return this.checkDeletion(directory, path, levelDirectory, this.normalize(Bukkit.getWorldContainer().toPath()), this.loadedDirectories());
+    }
+
+    @NotNull
+    BooleanSupplier prepareDeletion(@NotNull final File directory) {
+        final Path path = this.normalize(directory.toPath());
+        final Path levelDirectory = this.getLevelDirectory();
+        final Path container = this.normalize(Bukkit.getWorldContainer().toPath());
+        final List<Path> loaded = this.loadedDirectories();
+        return () -> this.checkDeletion(directory, path, levelDirectory, container, loaded);
+    }
+
+    @NotNull
+    private List<Path> loadedDirectories() {
+        return Bukkit.getWorlds().stream().map(world -> this.normalize(world.getWorldFolder().toPath())).toList();
+    }
+
+    private boolean checkDeletion(@NotNull final File directory, @NotNull final Path path, @Nullable final Path levelDirectory,
+                                  @NotNull final Path container, @NotNull final List<Path> loaded) {
+        boolean worldDirectory = (container.equals(path.getParent()))
                 && ((!directory.exists()) || (new File(directory, DefaultWorldResolver.LEVEL_FILE).isFile()));
 
         if (levelDirectory != null) {
@@ -98,8 +119,8 @@ public class DefaultWorldResolver implements WorldResolver {
             return false;
         }
 
-        for (final World world : Bukkit.getWorlds()) {
-            if (this.normalize(world.getWorldFolder().toPath()).startsWith(path)) {
+        for (final Path loadedDirectory : loaded) {
+            if (loadedDirectory.startsWith(path)) {
                 return false;
             }
         }
