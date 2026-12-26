@@ -39,7 +39,6 @@ import com.dev7ex.multiworld.api.world.group.WorldGroupRepository;
 import com.dev7ex.multiworld.command.WorldCommand;
 import com.dev7ex.multiworld.confirmation.DefaultWorldConfirmationManager;
 import com.dev7ex.multiworld.confirmation.DefaultWorldConfirmationRegistry;
-import com.dev7ex.multiworld.example.astral.AstralWorldGeneratorProvider;
 import com.dev7ex.multiworld.inventory.menu.DefaultWorldInventoryMenuRegistry;
 import com.dev7ex.multiworld.listener.player.PlayerConnectionListener;
 import com.dev7ex.multiworld.listener.player.PlayerInteractInventoryListener;
@@ -181,8 +180,6 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
         this.registerTasks();
 
         this.startFileMonitor();
-
-        this.generatorRegistry.register(new AstralWorldGeneratorProvider(this));
     }
 
     @Override
