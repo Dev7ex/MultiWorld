@@ -27,25 +27,25 @@ public class DefaultWorldGroupManager implements WorldGroupManager {
 
     @Override
     @NotNull
-    public OperationResult<WorldGroup, WorldGroupCreateOperation.Failure> create(final int groupId, @NotNull final String groupName, @NotNull final String creatorName) {
+    public OperationResult<WorldGroup, WorldGroupCreateOperation> create(final int groupId, @NotNull final String groupName, @NotNull final String creatorName) {
         if (groupId < 0) {
-            return OperationResult.failure(WorldGroupCreateOperation.Failure.INVALID_ID);
+            return OperationResult.failure(WorldGroupCreateOperation.INVALID_ID);
         }
 
         if (groupName.isBlank()) {
-            return OperationResult.failure(WorldGroupCreateOperation.Failure.INVALID_NAME);
+            return OperationResult.failure(WorldGroupCreateOperation.INVALID_NAME);
         }
 
         if (creatorName.isBlank()) {
-            return OperationResult.failure(WorldGroupCreateOperation.Failure.INVALID_CREATOR_NAME);
+            return OperationResult.failure(WorldGroupCreateOperation.INVALID_CREATOR_NAME);
         }
 
         if (this.multiWorldApi.getGroupRegistry().find(groupId).isPresent()) {
-            return OperationResult.failure(WorldGroupCreateOperation.Failure.ID_ALREADY_EXISTS);
+            return OperationResult.failure(WorldGroupCreateOperation.ID_ALREADY_EXISTS);
         }
 
         if (this.multiWorldApi.getGroupRegistry().find(groupName).isPresent()) {
-            return OperationResult.failure(WorldGroupCreateOperation.Failure.NAME_ALREADY_EXISTS);
+            return OperationResult.failure(WorldGroupCreateOperation.NAME_ALREADY_EXISTS);
         }
 
         final WorldGroup worldGroup = this.multiWorldApi.getGroupFactory().create(groupId, groupName, creatorName);
@@ -55,8 +55,8 @@ public class DefaultWorldGroupManager implements WorldGroupManager {
 
         if (event.isCancelled()) {
             return OperationResult.failure(event.isNotifyOnCancel()
-                    ? WorldGroupCreateOperation.Failure.CANCELLED
-                    : WorldGroupCreateOperation.Failure.CANCELLED_SILENTLY);
+                    ? WorldGroupCreateOperation.CANCELLED
+                    : WorldGroupCreateOperation.CANCELLED_SILENTLY);
         }
 
         return OperationResult.success(event.getGroup());
