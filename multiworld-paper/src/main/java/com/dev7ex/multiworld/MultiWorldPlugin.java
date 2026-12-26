@@ -137,6 +137,10 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
 
     private PluginFileMonitor fileMonitor;
 
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private boolean started;
+
     @Override
     public void onLoad() {
         this.createDataDirectory();
@@ -155,6 +159,10 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
 
     @Override
     public void onEnable() {
+        if ((this.worldRepository instanceof final DefaultWorldRepository repository) && (!repository.isTerminated())) {
+            throw new IllegalStateException("Cannot enable MultiWorld while the previous World repository is still writing");
+        }
+        this.started = true;
         this.registerScheduler();
 
         this.userFactory = new DefaultWorldUserFactory(this.scheduler);
@@ -184,6 +192,11 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
 
     @Override
     public void onDisable() {
+        if (!this.started) {
+            return;
+        }
+        this.started = false;
+
         try {
             if (this.fileMonitor != null) {
                 this.fileMonitor.stop();

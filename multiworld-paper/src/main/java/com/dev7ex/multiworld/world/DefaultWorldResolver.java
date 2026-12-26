@@ -14,6 +14,7 @@ import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.function.BooleanSupplier;
@@ -81,16 +82,16 @@ public class DefaultWorldResolver implements WorldResolver {
     public boolean isDeletable(@NotNull final File directory) {
         final Path path = this.normalize(directory.toPath());
         final Path levelDirectory = this.getLevelDirectory();
-        return this.checkDeletion(directory, path, levelDirectory, this.normalize(Bukkit.getWorldContainer().toPath()), this.loadedDirectories());
+        return this.checkDeletion(directory, path, levelDirectory, this.normalize(Bukkit.getWorldContainer().toPath()), this.loadedDirectories(), false);
     }
 
     @NotNull
-    BooleanSupplier prepareDeletion(@NotNull final File directory) {
+    public BooleanSupplier prepareDeletion(@NotNull final File directory) {
         final Path path = this.normalize(directory.toPath());
         final Path levelDirectory = this.getLevelDirectory();
         final Path container = this.normalize(Bukkit.getWorldContainer().toPath());
         final List<Path> loaded = this.loadedDirectories();
-        return () -> this.checkDeletion(directory, path, levelDirectory, container, loaded);
+        return () -> this.checkDeletion(directory, path, levelDirectory, container, loaded, true);
     }
 
     @NotNull
@@ -99,7 +100,7 @@ public class DefaultWorldResolver implements WorldResolver {
     }
 
     private boolean checkDeletion(@NotNull final File directory, @NotNull final Path path, @Nullable final Path levelDirectory,
-                                  @NotNull final Path container, @NotNull final List<Path> loaded) {
+                                  @NotNull final Path container, @NotNull final List<Path> loaded, final boolean verifyPaths) {
         boolean worldDirectory = (container.equals(path.getParent()))
                 && ((!directory.exists()) || (new File(directory, DefaultWorldResolver.LEVEL_FILE).isFile()));
 
@@ -107,6 +108,9 @@ public class DefaultWorldResolver implements WorldResolver {
             final Path dimensionsDirectory = this.normalize(levelDirectory).resolve(DefaultWorldResolver.DIMENSIONS_DIRECTORY);
 
             if ((path.startsWith(dimensionsDirectory)) && (path.getNameCount() == dimensionsDirectory.getNameCount() + 2)) {
+                if ((verifyPaths) && ((!this.isSafeDirectory(dimensionsDirectory)) || (!this.isSafeDirectory(path.getParent())))) {
+                    return false;
+                }
                 worldDirectory = true;
             }
 
@@ -115,16 +119,28 @@ public class DefaultWorldResolver implements WorldResolver {
             }
         }
 
-        if (!worldDirectory) {
+        if ((!worldDirectory) || ((verifyPaths) && (!this.isSafeDirectory(path)))) {
             return false;
         }
 
-        for (final Path loadedDirectory : loaded) {
-            if (loadedDirectory.startsWith(path)) {
-                return false;
+        try {
+            final Path realPath = (!verifyPaths) || (Files.notExists(path, LinkOption.NOFOLLOW_LINKS)) ? null : path.toRealPath();
+
+            for (final Path loadedDirectory : loaded) {
+                if ((loadedDirectory.startsWith(path)) || ((realPath != null) && (loadedDirectory.toRealPath().startsWith(realPath)))) {
+                    return false;
+                }
             }
+            return true;
+
+        } catch (final IOException exception) {
+            this.multiWorldApi.getLogger().log(Level.WARNING, "Cannot verify World directory " + path, exception);
+            return false;
         }
-        return true;
+    }
+
+    private boolean isSafeDirectory(@NotNull final Path directory) {
+        return (Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) || (Files.notExists(directory, LinkOption.NOFOLLOW_LINKS));
     }
 
     @NotNull

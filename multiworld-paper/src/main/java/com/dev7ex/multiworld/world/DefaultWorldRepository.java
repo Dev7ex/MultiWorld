@@ -6,13 +6,12 @@ import com.dev7ex.multiworld.api.MultiWorldApi;
 import com.dev7ex.multiworld.api.util.FileUtil;
 import com.dev7ex.multiworld.api.util.ParserUtil;
 import com.dev7ex.multiworld.api.world.*;
+import org.apache.commons.io.FileUtils;
 import org.bukkit.NamespacedKey;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.StringWriter;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.Map;
@@ -20,9 +19,10 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
 
@@ -38,8 +38,7 @@ public final class DefaultWorldRepository extends Configuration implements World
 
     private final MultiWorldApi multiWorldApi;
     private final ExecutorService executor;
-    private final AtomicReference<String> pendingSnapshot = new AtomicReference<>();
-    private final Object writeLock = new Object();
+    private final AtomicReference<FileConfiguration> pendingSnapshot = new AtomicReference<>();
     private boolean backupPending;
 
     public DefaultWorldRepository(@NotNull final MultiWorldApi multiWorldApi) {
@@ -54,50 +53,65 @@ public final class DefaultWorldRepository extends Configuration implements World
 
 
     @Override
-    public void saveFile() {
-        synchronized (this) {
-            final StringWriter writer = new StringWriter();
+    public synchronized void saveFile() {
+        this.ensureOpen();
+        this.pendingSnapshot.set(this.snapshot(super.getFileConfiguration()));
+        this.executor.execute(this::flush);
+    }
 
-            ConfigurationProvider.getProvider(super.getProvider()).save(super.getFileConfiguration(), writer);
-            this.pendingSnapshot.set(writer.toString());
-        }
+    private void ensureAvailable(@NotNull final NamespacedKey key) {
+        this.ensureOpen();
 
-        try {
-            this.executor.execute(this::flush);
-
-        } catch (final RejectedExecutionException exception) {
-            this.flush();
+        if (this.multiWorldApi.getWorldRegistry() instanceof final DefaultWorldRegistry registry) {
+            registry.ensureAvailable(key);
         }
     }
 
+    private void ensureOpen() {
+        if (this.executor.isShutdown()) {
+            throw new IllegalStateException("World storage is shutting down");
+        }
+    }
+
+    @NotNull
+    private FileConfiguration snapshot(@NotNull final FileConfiguration configuration) {
+        final FileConfiguration copy = new FileConfiguration();
+        configuration.self.forEach((key, value) -> copy.self.put(key, (value instanceof final FileConfiguration nested) ? this.snapshot(nested) : value));
+        return copy;
+    }
+
+    public boolean isTerminated() {
+        return this.executor.isTerminated();
+    }
+
     public void shutdown() {
-        this.executor.shutdown();
+        synchronized (this) {
+            if (this.executor.isShutdown()) {
+                return;
+            }
+            this.executor.execute(this::flush);
+            this.executor.shutdown();
+        }
 
         try {
             if (!this.executor.awaitTermination(DefaultWorldRepository.SHUTDOWN_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-                this.executor.shutdownNow();
                 this.multiWorldApi.getLogger().warning("World storage didn't finish writing in time, some world data may not be saved");
             }
 
         } catch (final InterruptedException exception) {
-            this.executor.shutdownNow();
             Thread.currentThread().interrupt();
         }
-        this.flush();
     }
 
     private void flush() {
-        synchronized (this.writeLock) {
-            this.writeSnapshot();
+        final FileConfiguration snapshot = this.pendingSnapshot.getAndSet(null);
+
+        if ((snapshot != null) && (!this.writeSnapshot(snapshot))) {
+            this.pendingSnapshot.compareAndSet(null, snapshot);
         }
     }
 
-    private void writeSnapshot() {
-        final String snapshot = this.pendingSnapshot.getAndSet(null);
-
-        if (snapshot == null) {
-            return;
-        }
+    private boolean writeSnapshot(@NotNull final FileConfiguration snapshot) {
         final File file = super.getConfigurationFile();
         final File temporaryFile = new File(file.getParentFile(), file.getName() + ".tmp");
 
@@ -108,18 +122,20 @@ public final class DefaultWorldRepository extends Configuration implements World
                 this.multiWorldApi.getLogger().log(Level.INFO, "Created backup {0} before saving {1}", new Object[]{backup.getName(), file.getName()});
                 this.backupPending = false;
             }
-            Files.write(temporaryFile.toPath(), snapshot.getBytes(StandardCharsets.UTF_8));
+            ConfigurationProvider.getProvider(super.getProvider()).save(snapshot, temporaryFile);
             FileUtil.moveFile(temporaryFile, file);
 
+            return true;
+
         } catch (final IOException | RuntimeException exception) {
-            this.pendingSnapshot.compareAndSet(null, snapshot);
             this.multiWorldApi.getLogger().log(Level.SEVERE, "Can't save file " + file.getName(), exception);
+            return false;
 
         } finally {
             try {
                 Files.deleteIfExists(temporaryFile.toPath());
 
-            } catch (final IOException exception) {
+            } catch (final IOException | RuntimeException exception) {
                 this.multiWorldApi.getLogger().log(
                         Level.WARNING,
                         exception,
@@ -130,10 +146,110 @@ public final class DefaultWorldRepository extends Configuration implements World
     }
 
 
+    synchronized void delete(@NotNull final NamespacedKey worldKey, @NotNull final File directory, @NotNull final BooleanSupplier safe,
+                             @NotNull final BiConsumer<Boolean, Boolean> callback) {
+        this.ensureOpen();
+        this.executor.execute(() -> {
+            final File trash = new File(directory.getAbsoluteFile().getParentFile(), String.format("%s.deleting-%d", directory.getName(), System.currentTimeMillis()));
+            boolean moved = false;
+            boolean committed = false;
+
+            try {
+                if ((!safe.getAsBoolean()) || (Files.isSymbolicLink(directory.toPath()))) {
+                    throw new IOException("Unsafe World directory " + directory);
+                }
+
+                if (directory.exists()) {
+                    Files.move(directory.toPath(), trash.toPath());
+                    moved = true;
+                }
+                committed = this.commitDeletion(worldKey);
+
+                if ((committed) && (moved)) {
+                    this.removeCommittedDirectory(trash);
+                }
+
+            } catch (final IOException | RuntimeException exception) {
+                this.multiWorldApi.getLogger().log(Level.SEVERE, String.format("Cannot delete World %s", worldKey), exception);
+            }
+            final boolean recoverable = (committed) || (!moved) || (this.restoreDirectory(directory, trash));
+            callback.accept(committed, recoverable);
+        });
+    }
+
+    private boolean commitDeletion(@NotNull final NamespacedKey worldKey) {
+        final String path = this.path(worldKey);
+        final FileConfiguration snapshot;
+
+        synchronized (this) {
+            snapshot = this.snapshot(super.getFileConfiguration());
+        }
+        snapshot.set(path, null);
+
+        if (!this.writeSnapshot(snapshot)) {
+            return false;
+        }
+
+        synchronized (this) {
+            super.getFileConfiguration().set(path, null);
+            final FileConfiguration pending = this.pendingSnapshot.get();
+
+            if (pending != null) {
+                pending.set(path, null);
+            }
+        }
+        return true;
+    }
+
+    private boolean restoreDirectory(@NotNull final File directory, @NotNull final File trash) {
+        try {
+            Files.move(trash.toPath(), directory.toPath());
+            return true;
+
+        } catch (final IOException | RuntimeException exception) {
+            this.multiWorldApi.getLogger().log(Level.SEVERE, String.format("Cannot restore World directory %s from %s", directory, trash), exception);
+            return false;
+        }
+    }
+
+    private void removeCommittedDirectory(@NotNull final File directory) {
+        if (!directory.exists()) {
+            return;
+        }
+        final File trash = new File(directory.getParentFile(), directory.getName().replaceFirst("[.]deleting-([0-9]{13})$", ".deleted-$1"));
+
+        try {
+            Files.move(directory.toPath(), trash.toPath());
+
+        } catch (final IOException | RuntimeException exception) {
+            this.multiWorldApi.getLogger().log(Level.WARNING, String.format("Cannot move deleted World directory %s", directory), exception);
+            return;
+        }
+
+        if (!this.multiWorldApi.isEnabled()) {
+            return;
+        }
+
+        try {
+            this.multiWorldApi.getScheduler().runTaskAsynchronously(() -> {
+                try {
+                    FileUtils.deleteDirectory(trash);
+
+                } catch (final IOException | RuntimeException exception) {
+                    this.multiWorldApi.getLogger().log(Level.WARNING, String.format("Cannot remove deleted World directory %s", trash), exception);
+                }
+            });
+
+        } catch (final RuntimeException exception) {
+            this.multiWorldApi.getLogger().log(Level.WARNING, String.format("Keeping deleted World directory %s for startup cleanup", trash), exception);
+        }
+    }
+
     @Override
-    public void insert(@NotNull final WorldContext context) {
+    public synchronized void insert(@NotNull final WorldContext context) {
         Objects.requireNonNull(context, "context");
 
+        this.ensureAvailable(context.getKey());
         if (this.exists(context)) {
             throw new IllegalStateException("World already exists: " + context.getKey());
         }
@@ -147,9 +263,10 @@ public final class DefaultWorldRepository extends Configuration implements World
     }
 
     @Override
-    public void delete(@NotNull final NamespacedKey worldKey) {
+    public synchronized void delete(@NotNull final NamespacedKey worldKey) {
         Objects.requireNonNull(worldKey, "worldKey");
 
+        this.ensureAvailable(worldKey);
         super.getFileConfiguration().set(this.path(worldKey), null);
         this.saveFile();
     }
@@ -160,12 +277,18 @@ public final class DefaultWorldRepository extends Configuration implements World
     }
 
     @Override
-    public boolean exists(@NotNull final NamespacedKey worldKey) {
+    public synchronized boolean exists(@NotNull final NamespacedKey worldKey) {
         return super.getFileConfiguration().contains(this.path(Objects.requireNonNull(worldKey, "worldKey")));
     }
 
     @Override
-    public void deleteAll() {
+    public synchronized void deleteAll() {
+        this.ensureOpen();
+
+        if ((this.multiWorldApi.getWorldRegistry() instanceof final DefaultWorldRegistry registry) && (registry.hasReservations())) {
+            throw new IllegalStateException("World operation in progress");
+        }
+
         for (final String key : super.getFileConfiguration().getKeys()) {
             super.getFileConfiguration().set(key, null);
         }
@@ -173,11 +296,12 @@ public final class DefaultWorldRepository extends Configuration implements World
     }
 
     @Override
-    public void update(@NotNull final WorldContext context, @NotNull final WorldProperty property, @NotNull final Object value) {
+    public synchronized void update(@NotNull final WorldContext context, @NotNull final WorldProperty property, @NotNull final Object value) {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(property, "property");
         Objects.requireNonNull(value, "value");
 
+        this.ensureAvailable(context.getKey());
         if (!this.exists(context)) {
             throw new IllegalStateException("World does not exist: " + context.getKey());
         }
@@ -187,7 +311,7 @@ public final class DefaultWorldRepository extends Configuration implements World
 
     @Override
     @NotNull
-    public Optional<WorldContext> find(@NotNull final NamespacedKey worldKey) {
+    public synchronized Optional<WorldContext> find(@NotNull final NamespacedKey worldKey) {
         Objects.requireNonNull(worldKey, "worldKey");
 
         if (!this.exists(worldKey)) {
@@ -219,7 +343,7 @@ public final class DefaultWorldRepository extends Configuration implements World
 
     @Override
     @NotNull
-    public Map<NamespacedKey, WorldContext> findAll() {
+    public synchronized Map<NamespacedKey, WorldContext> findAll() {
         return super.getFileConfiguration().getKeys().stream()
                 .map(NamespacedKey::fromString)
                 .filter(Objects::nonNull)
