@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 public interface WorldGroupManager {
 
     @NotNull
-    OperationResult<WorldGroup, WorldGroupCreateOperation.Failure> create(final int groupId, @NotNull final String groupName, @NotNull final String creatorName);
+    OperationResult<WorldGroup, WorldGroupCreateOperation> create(final int groupId, @NotNull final String groupName, @NotNull final String creatorName);
 
     @NotNull
     OperationResult<WorldGroup, WorldGroupDeleteOperation.Failure> delete(final int groupId);
