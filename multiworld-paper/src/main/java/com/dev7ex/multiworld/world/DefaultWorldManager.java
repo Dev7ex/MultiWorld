@@ -7,6 +7,7 @@ import com.dev7ex.multiworld.api.util.BukkitUtil;
 import com.dev7ex.multiworld.api.world.*;
 import com.dev7ex.multiworld.api.world.WorldType;
 import com.dev7ex.multiworld.api.world.backup.WorldBackupRegistry;
+import com.dev7ex.multiworld.api.world.generator.WorldGeneratorKey;
 import com.dev7ex.multiworld.api.world.group.WorldGroup;
 import com.dev7ex.multiworld.api.world.result.WorldLifecycleResult;
 import net.kyori.adventure.audience.Audience;
@@ -278,8 +279,8 @@ public class DefaultWorldManager implements WorldManager {
                     .type(context.getType())
                     .seed(context.getSeed());
 
-            if (DefaultWorldManager.isKnownGenerator(context.getGeneratorName())) {
-                worldBuilder.generator(context.getGeneratorName());
+            if (!this.applyGenerator(context, worldBuilder)) {
+                return WorldLifecycleResult.FAILED;
             }
             final World world = worldBuilder.createWorld();
 
@@ -884,6 +885,30 @@ public class DefaultWorldManager implements WorldManager {
     @NotNull
     private Path normalize(@NotNull final File file) {
         return file.toPath().toAbsolutePath().normalize();
+    }
+
+    private boolean applyGenerator(@NotNull final WorldContext context, @NotNull final WorldBuilder worldBuilder) {
+        final String generatorName = context.getGeneratorName();
+
+        if (!DefaultWorldManager.isKnownGenerator(generatorName)) {
+            return true;
+        }
+
+        final Optional<WorldGeneratorKey> generatorKey = WorldGeneratorKey.tryCreate(generatorName);
+
+        if (generatorKey.isPresent()) {
+            this.multiWorldApi.getGeneratorResolver().resolve(generatorKey.get(), worldBuilder.name())
+                    .ifPresent(generator -> worldBuilder.generator(generatorName, generator));
+        } else {
+            worldBuilder.generator(generatorName);
+        }
+
+        if (worldBuilder.generator() != null) {
+            return true;
+        }
+
+        this.multiWorldApi.getLogger().warning(String.format("Cannot resolve generator %s for World %s", generatorName, context.getName()));
+        return false;
     }
 
     static boolean isKnownGenerator(@Nullable final String generatorName) {
