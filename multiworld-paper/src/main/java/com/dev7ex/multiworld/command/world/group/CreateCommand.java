@@ -1,4 +1,3 @@
-
 package com.dev7ex.multiworld.command.world.group;
 
 import com.dev7ex.multicommon.api.command.PaperCommand;
@@ -11,9 +10,12 @@ import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.world.group.WorldGroup;
 import com.dev7ex.multiworld.api.world.group.WorldGroupManager;
 import com.dev7ex.multiworld.api.world.group.WorldGroupRegistry;
-import com.dev7ex.multiworld.api.world.group.WorldGroupRepository;
+import com.dev7ex.multiworld.api.world.group.operation.WorldGroupCreateOperation;
+import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.Optional;
 
 /**
  * @author Dev7ex
@@ -24,21 +26,17 @@ public class CreateCommand extends PaperCommand implements EmptyTabCompleter {
 
     private final WorldLocalizationManager localizationManager;
     private final WorldGroupManager groupManager;
-    private final WorldGroupRepository groupRepository;
     private final WorldGroupRegistry groupRegistry;
 
     public CreateCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
         this.localizationManager = plugin.getLocalizationManager();
         this.groupManager = plugin.getGroupManager();
-        this.groupRepository = plugin.getGroupRepository();
         this.groupRegistry = plugin.getGroupRegistry();
     }
 
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
-        commandSender.sendMessage("Arguments: " + arguments.length + " " + java.util.Arrays.toString(java.util.Arrays.stream(arguments).map(PaperCommandArgument::asString).toArray()));
-
         if (arguments.length != 4) {
             commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_CREATE_USAGE));
             return;
@@ -46,85 +44,70 @@ public class CreateCommand extends PaperCommand implements EmptyTabCompleter {
         final String groupName = arguments[2].asString();
         final String idArgument = arguments[3].asString();
 
-        if (groupName.isBlank()) {
-            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_CREATE_USAGE));
-            return;
-        }
         final int id;
 
         try {
             id = Integer.parseInt(idArgument);
 
         } catch (final NumberFormatException exception) {
-            commandSender.sendMessage(
-                    this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_VALIDATION_INVALID_NUMBER)
-                            .replaceText(builder -> builder.matchLiteral("%input%").replacement(idArgument))
-            );
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_VALIDATION_INVALID_NUMBER)
+                    .replaceText(builder -> builder.matchLiteral("%input%").replacement(idArgument)));
             return;
         }
-        if (id < 0) {
-            commandSender.sendMessage(
-                    this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_VALIDATION_INVALID_NUMBER)
-                            .replaceText(builder -> builder.matchLiteral("%input%").replacement(idArgument))
-            );
-            return;
-        }
-        final java.util.Optional<WorldGroup> existingGroupByName = this.groupRegistry.find(groupName);
 
-        if (existingGroupByName.isPresent()) {
-            final WorldGroup group = existingGroupByName.get();
+        this.groupManager.create(id, groupName, commandSender.getName())
+                .ifSuccessOrElse(
+                        group -> this.handleSuccess(commandSender, group),
+                        failure -> this.handleFailure(commandSender, WorldGroupCreateOperation.INVALID_ID, id, groupName) // TODO: fix
+                );
+    }
 
-            commandSender.sendMessage(
-                    this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_GROUP_ALREADY_EXISTS_NAME)
-                            .replaceText(builder -> builder.matchLiteral("%group_name%").replacement(groupName))
-                            .replaceText(builder -> builder.matchLiteral("%group_display_name%").replacement(group.getDisplayName()))
-                            .replaceText(builder -> builder.matchLiteral("%colored_group_display_name%").replacement(group.getColoredDisplayName()))
+    private void handleSuccess(@NotNull final CommandSender commandSender, @NotNull final WorldGroup group) {
+        commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_CREATE_SUCCESSFULLY_CREATED)
+                .replaceText(builder -> builder.matchLiteral("%group_id%").replacement(String.valueOf(group.getId())))
+                .replaceText(builder -> builder.matchLiteral("%group_name%").replacement(group.getName()))
+                .replaceText(builder -> builder.matchLiteral("%group_display_name%").replacement(group.getDisplayName()))
+                .replaceText(builder -> builder.matchLiteral("%colored_group_display_name%").replacement(group.getColoredDisplayName())));
+    }
+
+    private void handleFailure(@NotNull final CommandSender commandSender,
+                               @NotNull final WorldGroupCreateOperation operation,
+                               final int id,
+                               @NotNull final String groupName) {
+        switch (operation) {
+            case INVALID_ID -> commandSender.sendMessage(
+                    this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_VALIDATION_INVALID_NUMBER)
+                            .replaceText(builder -> builder.matchLiteral("%input%").replacement(String.valueOf(id)))
             );
-            return;
-        }
-        if (this.groupRegistry.find(id).isPresent()) {
-            commandSender.sendMessage(
+
+            case INVALID_NAME -> commandSender.sendMessage(
+                    this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_CREATE_USAGE)
+            );
+
+            case ID_ALREADY_EXISTS -> commandSender.sendMessage(
                     this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_GROUP_ALREADY_EXISTS_ID)
                             .replaceText(builder -> builder.matchLiteral("%group_id%").replacement(String.valueOf(id)))
             );
-            return;
+
+            case NAME_ALREADY_EXISTS -> {
+                final Optional<WorldGroup> existingGroup = this.groupRegistry.find(groupName);
+
+                final String displayName = existingGroup.map(WorldGroup::getDisplayName)
+                        .orElse(groupName);
+
+                final Component coloredDisplayName = existingGroup.map(WorldGroup::getColoredDisplayName)
+                        .orElseGet(() -> Component.text(groupName));
+
+                commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_GROUP_ALREADY_EXISTS_NAME)
+                        .replaceText(builder -> builder.matchLiteral("%group_name%").replacement(groupName))
+                        .replaceText(builder -> builder.matchLiteral("%group_display_name%").replacement(displayName))
+                        .replaceText(builder -> builder.matchLiteral("%colored_group_display_name%").replacement(coloredDisplayName)));
+            }
+
+            case CANCELLED_SILENTLY -> {
+                // Intentionally omitted.
+            }
         }
-        this.groupManager.create(id, groupName, commandSender.getName())
-                .ifSuccessOrElse(worldGroup -> {
-                    commandSender.sendMessage(
-                            this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_CREATE_SUCCESSFULLY_CREATED)
-                                    .replaceText(builder -> builder.matchLiteral("%group_id%").replacement(String.valueOf(worldGroup.getId())))
-                                    .replaceText(builder -> builder.matchLiteral("%group_name%").replacement(worldGroup.getName()))
-                                    .replaceText(builder -> builder.matchLiteral("%group_display_name%").replacement(worldGroup.getDisplayName()))
-                                    .replaceText(builder -> builder.matchLiteral("%colored_group_display_name%").replacement(worldGroup.getColoredDisplayName()))
-                    );
-
-                }, failure -> {
-                    switch (failure) {
-                        case INVALID_ID -> {
-                        }
-
-                        case INVALID_NAME -> {
-                        }
-
-                        case INVALID_CREATOR_NAME -> {
-                        }
-
-                        case ID_ALREADY_EXISTS -> {
-                        }
-
-                        case NAME_ALREADY_EXISTS -> {
-                        }
-
-                        case CANCELLED -> {
-                        }
-
-                        case CANCELLED_SILENTLY -> {
-                        }
-                    }
-                });
-
-
     }
 
 }
