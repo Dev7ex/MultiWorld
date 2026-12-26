@@ -140,8 +140,22 @@ public final class JsonWorldUserRepository implements WorldUserRepository {
                 .toList();
 
         return this.submit(() -> {
+            RepositoryException failure = null;
+
             for (final UserSnapshot snapshot : snapshots) {
-                this.writeUser(snapshot);
+                try {
+                    this.writeUser(snapshot);
+
+                } catch (final RuntimeException exception) {
+                    if (failure == null) {
+                        failure = new RepositoryException("Failed to save users");
+                    }
+                    failure.addSuppressed(new RepositoryException("Failed to save user: " + snapshot.uniqueId(), exception));
+                }
+            }
+
+            if (failure != null) {
+                throw failure;
             }
 
             return null;
