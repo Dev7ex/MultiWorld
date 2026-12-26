@@ -60,11 +60,13 @@ public class LoadCommand extends PaperCommand implements ArgumentTabCompleter {
             }
             this.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_WORLD_LOAD_STARTING, worldContext);
 
-            switch (this.worldManager.load(commandSender, worldContext.getKey())) {
-                case SUCCESS -> this.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_WORLD_LOAD_FINISHING, worldContext);
-                case ALREADY_LOADED -> this.sendMessage(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_ALREADY_LOADED, worldContext);
-                default -> this.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_WORLD_LOAD_FAILED, worldContext);
-            }
+            this.worldManager.load(commandSender, worldContext.getKey(), result -> {
+                switch (result) {
+                    case SUCCESS -> this.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_WORLD_LOAD_FINISHING, worldContext);
+                    case ALREADY_LOADED -> this.sendMessage(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_ALREADY_LOADED, worldContext);
+                    default -> this.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_WORLD_LOAD_FAILED, worldContext);
+                }
+            });
 
         }, () -> {
             commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS)

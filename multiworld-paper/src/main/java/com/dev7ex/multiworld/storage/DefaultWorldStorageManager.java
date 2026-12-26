@@ -112,25 +112,36 @@ public final class DefaultWorldStorageManager implements WorldStorageManager {
 
     @Override
     public synchronized void shutdown() {
-        this.shutdownExecutor();
+        boolean interrupted = Thread.interrupted();
 
-        final List<StorageProvider<?>> providers = new ArrayList<>(this.providerRegistry.getProviders());
+        try {
+            this.shutdownExecutor();
 
-        Collections.reverse(providers);
+            final List<StorageProvider<?>> providers = new ArrayList<>(this.providerRegistry.getProviders());
 
-        final StorageException failure = new StorageException("Failed to shut down storage providers");
+            Collections.reverse(providers);
 
-        for (final StorageProvider<?> provider : providers) {
-            try {
-                this.shutdownProvider(provider);
+            final StorageException failure = new StorageException("Failed to shut down storage providers");
 
-            } catch (final RuntimeException exception) {
-                failure.addSuppressed(exception);
+            for (final StorageProvider<?> provider : providers) {
+                interrupted |= Thread.interrupted();
+
+                try {
+                    this.shutdownProvider(provider);
+
+                } catch (final RuntimeException exception) {
+                    failure.addSuppressed(exception);
+                }
             }
-        }
 
-        if (failure.getSuppressed().length != 0) {
-            throw failure;
+            if (failure.getSuppressed().length != 0) {
+                throw failure;
+            }
+
+        } finally {
+            if (interrupted) {
+                Thread.currentThread().interrupt();
+            }
         }
     }
 
@@ -186,23 +197,43 @@ public final class DefaultWorldStorageManager implements WorldStorageManager {
     private void shutdownExecutor() {
         this.executor.shutdown();
 
+        if (this.awaitTermination(10L)) {
+            return;
+        }
+
+        this.executor.shutdownNow();
+
+        if (!this.awaitTermination(5L)) {
+            throw new StorageException("Storage executor did not terminate");
+        }
+    }
+
+    private boolean awaitTermination(final long seconds) {
+        final long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(seconds);
+        boolean interrupted = false;
+
         try {
-            if (this.executor.awaitTermination(10L, TimeUnit.SECONDS)) {
-                return;
+            while (!this.executor.isTerminated()) {
+                final long remaining = deadline - System.nanoTime();
+
+                if (remaining <= 0L) {
+                    return false;
+                }
+
+                try {
+                    return this.executor.awaitTermination(remaining, TimeUnit.NANOSECONDS);
+
+                } catch (final InterruptedException exception) {
+                    interrupted = true;
+                }
             }
 
-            this.executor.shutdownNow();
+            return true;
 
-            if (!this.executor.awaitTermination(5L, TimeUnit.SECONDS)) {
-                throw new StorageException("Storage executor did not terminate");
+        } finally {
+            if (interrupted) {
+                Thread.currentThread().interrupt();
             }
-
-        } catch (final InterruptedException exception) {
-            this.executor.shutdownNow();
-
-            Thread.currentThread().interrupt();
-
-            throw new StorageException("Storage shutdown interrupted", exception);
         }
     }
 

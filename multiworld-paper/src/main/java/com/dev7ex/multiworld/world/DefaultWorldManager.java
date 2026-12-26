@@ -6,6 +6,8 @@ import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.util.BukkitUtil;
 import com.dev7ex.multiworld.api.world.*;
 import com.dev7ex.multiworld.api.world.WorldType;
+import com.dev7ex.multiworld.api.world.backup.WorldBackupRegistry;
+import com.dev7ex.multiworld.api.world.generator.WorldGeneratorKey;
 import com.dev7ex.multiworld.api.world.group.WorldGroup;
 import com.dev7ex.multiworld.api.world.result.WorldLifecycleResult;
 import net.kyori.adventure.audience.Audience;
@@ -16,14 +18,23 @@ import org.apache.commons.io.FileUtils;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.plugin.IllegalPluginAccessException;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -37,13 +48,15 @@ public class DefaultWorldManager implements WorldManager {
     private static final Pattern WORLD_NAME_PATTERN = Pattern.compile("^[A-Za-z0-9_-]{1,64}$");
     private static final String UNKNOWN_CREATOR = "Unknown";
     private static final String SPAWN_CHUNK_RADIUS_RULE = "spawnChunkRadius";
-    private static final Pattern LEFTOVER_PATTERN = Pattern.compile("^(.+)\\.(previous|restoring|deleted)-\\d{13}$");
+    private static final long TELEPORT_TIMEOUT_SECONDS = 30L;
+    private static final Pattern LEFTOVER_PATTERN = Pattern.compile("^(.+)\\.(previous|restoring|deleted|deleting)-(\\d{13})$");
     private static final Set<NamespacedKey> PROTECTED_WORLD_KEYS = Set.of(
             NamespacedKey.minecraft("overworld"),
             NamespacedKey.minecraft("the_nether"),
             NamespacedKey.minecraft("the_end"));
 
     private final MultiWorldApi multiWorldApi;
+    private final Set<NamespacedKey> unloadingWorlds = ConcurrentHashMap.newKeySet();
     private volatile boolean runtimeUnsupported = false;
 
     public DefaultWorldManager(@NotNull final MultiWorldApi multiWorldApi) {
@@ -80,7 +93,7 @@ public class DefaultWorldManager implements WorldManager {
             return null;
         }
 
-        if ((Bukkit.getWorld(worldCreator.key()) != null) || (Bukkit.getWorld(worldName) != null)
+        if ((this.unloadingWorlds.contains(worldCreator.key())) || (Bukkit.getWorld(worldCreator.key()) != null) || (Bukkit.getWorld(worldName) != null)
                 || (this.multiWorldApi.getWorldRegistry().find(worldCreator.key()).isPresent())
                 || (this.multiWorldApi.getWorldRegistry().find(worldName).isPresent())) {
             this.sendMessage(audience, WorldLocalizationEntry.MESSAGE_WORLD_ALREADY_EXISTS, worldName);
@@ -201,7 +214,26 @@ public class DefaultWorldManager implements WorldManager {
 
     @Override
     public @NotNull WorldLifecycleResult load(@NotNull final Audience audience, @NotNull final NamespacedKey key) {
+        return this.loadWorld(audience, key, false);
+    }
+
+    @Override
+    public void load(@NotNull final Audience audience, @NotNull final NamespacedKey key, @NotNull final Consumer<WorldLifecycleResult> callback) {
+        this.loadWorld(audience, key, false, callback);
+    }
+
+    public void loadDuringBackup(@NotNull final Audience audience, @NotNull final NamespacedKey key, @NotNull final Consumer<WorldLifecycleResult> callback) {
+        this.loadWorld(audience, key, true, callback);
+    }
+
+    @NotNull
+    private WorldLifecycleResult loadWorld(@NotNull final Audience audience, @NotNull final NamespacedKey key, final boolean ignoreBackupLock) {
         BukkitUtil.checkPrimaryThread();
+
+        if (this.unloadingWorlds.contains(key)) {
+            this.multiWorldApi.getLogger().warning(String.format("Can't load World %s: the World is being unloaded", key));
+            return WorldLifecycleResult.FAILED;
+        }
 
         if (Bukkit.getWorld(key) != null) {
             return WorldLifecycleResult.ALREADY_LOADED;
@@ -219,7 +251,7 @@ public class DefaultWorldManager implements WorldManager {
         }
         final WorldContext context = optionalContext.get();
 
-        if (this.multiWorldApi.getBackupRegistry().isLocked(context)) {
+        if ((!ignoreBackupLock) && (this.multiWorldApi.getBackupRegistry().isLocked(context))) {
             this.multiWorldApi.getLogger().warning(String.format("Can't load World %s: a backup operation is running", context.getName()));
             return WorldLifecycleResult.FAILED;
         }
@@ -247,8 +279,8 @@ public class DefaultWorldManager implements WorldManager {
                     .type(context.getType())
                     .seed(context.getSeed());
 
-            if (DefaultWorldManager.isKnownGenerator(context.getGeneratorName())) {
-                worldBuilder.generator(context.getGeneratorName());
+            if (!this.applyGenerator(context, worldBuilder)) {
+                return WorldLifecycleResult.FAILED;
             }
             final World world = worldBuilder.createWorld();
 
@@ -269,14 +301,39 @@ public class DefaultWorldManager implements WorldManager {
         }
     }
 
+    private void loadWorld(@NotNull final Audience audience, @NotNull final NamespacedKey key, final boolean ignoreBackupLock,
+                           @NotNull final Consumer<WorldLifecycleResult> callback) {
+        final Consumer<WorldLifecycleResult> resultCallback = DefaultWorldManager.once(callback);
+        this.runGlobal(key, resultCallback, () -> resultCallback.accept(this.loadWorld(audience, key, ignoreBackupLock)));
+    }
+
     @Override
     public @NotNull WorldLifecycleResult unload(@NotNull final Audience audience, @NotNull final NamespacedKey key, final boolean save) {
+        return this.unloadWorld(audience, key, save, false);
+    }
+
+    @Override
+    public void unload(@NotNull final Audience audience, @NotNull final NamespacedKey key, final boolean save, @NotNull final Consumer<WorldLifecycleResult> callback) {
+        this.unloadWorld(audience, key, save, false, callback);
+    }
+
+    public void unloadDuringBackup(@NotNull final Audience audience, @NotNull final NamespacedKey key, final boolean save, @NotNull final Consumer<WorldLifecycleResult> callback) {
+        this.unloadWorld(audience, key, save, true, callback);
+    }
+
+    @NotNull
+    private WorldLifecycleResult unloadWorld(@NotNull final Audience audience, @NotNull final NamespacedKey key, final boolean save, final boolean ignoreBackupLock) {
         BukkitUtil.checkPrimaryThread();
 
         final World world = Bukkit.getWorld(key);
 
         if (world == null) {
             return WorldLifecycleResult.NOT_LOADED;
+        }
+
+        if (this.isCanvas()) {
+            this.multiWorldApi.getLogger().warning(String.format("Can't unload World %s: Canvas only supports unloading Worlds asynchronously", world.getName()));
+            return WorldLifecycleResult.UNSUPPORTED;
         }
 
         if (this.multiWorldApi.getScheduler().isRegionized()) {
@@ -290,7 +347,7 @@ public class DefaultWorldManager implements WorldManager {
         }
         final Optional<WorldContext> context = this.multiWorldApi.getWorldRegistry().find(key);
 
-        if ((context.isPresent()) && (this.multiWorldApi.getBackupRegistry().isLocked(context.get()))) {
+        if ((!ignoreBackupLock) && (context.isPresent()) && (this.multiWorldApi.getBackupRegistry().isLocked(context.get()))) {
             this.multiWorldApi.getLogger().warning(String.format("Can't unload World %s: a backup operation is running", world.getName()));
             return WorldLifecycleResult.FAILED;
         }
@@ -310,59 +367,169 @@ public class DefaultWorldManager implements WorldManager {
         return WorldLifecycleResult.SUCCESS;
     }
 
+    private void unloadWorld(@NotNull final Audience audience, @NotNull final NamespacedKey key, final boolean save, final boolean ignoreBackupLock,
+                             @NotNull final Consumer<WorldLifecycleResult> callback) {
+        final Consumer<WorldLifecycleResult> resultCallback = DefaultWorldManager.once(callback);
+
+        this.runGlobal(key, resultCallback, () -> {
+            if (!this.isCanvas()) {
+                resultCallback.accept(this.unloadWorld(audience, key, save, ignoreBackupLock));
+                return;
+            }
+            this.unloadOnCanvas(key, save, ignoreBackupLock, resultCallback);
+        });
+    }
+
     public void cleanup() {
+        this.cleanup(() -> {});
+    }
+
+    void cleanup(@NotNull final Runnable completion) {
         BukkitUtil.checkPrimaryThread();
 
-        final Set<String> worldNames = new HashSet<>();
+        final Path container = this.normalize(Bukkit.getWorldContainer());
+        final Path level = (this.multiWorldApi.getWorldResolver() instanceof final DefaultWorldResolver resolver) ? resolver.getLevelDirectory() : null;
+        final Set<Path> registeredDirectories = new HashSet<>();
+        final Set<Path> busy = new HashSet<>();
         final Set<Path> directories = new HashSet<>();
-        directories.add(this.normalize(Bukkit.getWorldContainer()));
+        final List<WorldContext> locked = new ArrayList<>();
+        final WorldBackupRegistry backupRegistry = this.multiWorldApi.getBackupRegistry();
+        final long started = System.currentTimeMillis();
+        directories.add(container);
 
-        for (final WorldContext context : this.multiWorldApi.getWorldRegistry().getWorlds()) {
-            final Path worldDirectory = this.normalize(this.multiWorldApi.getWorldResolver().resolveDirectory(context));
-            final Path parentDirectory = worldDirectory.getParent();
-            worldNames.add(context.getName());
+        for (final World world : Bukkit.getWorlds()) {
+            busy.add(this.normalize(world.getWorldFolder()));
+        }
 
-            if (worldDirectory.getFileName() != null) {
-                worldNames.add(worldDirectory.getFileName().toString());
-            }
+        try {
+            for (final WorldContext context : this.multiWorldApi.getWorldRegistry().getWorlds()) {
+                final Path worldDirectory = this.normalize(context.getDirectory());
 
-            if (parentDirectory == null) {
-                continue;
-            }
-            directories.add(parentDirectory);
+                if (worldDirectory.getParent() != null) {
+                    directories.add(worldDirectory.getParent());
+                }
 
-            final Path dimensionsDirectory = parentDirectory.getParent();
+                final Path legacy = container.resolve(context.getName()).normalize();
 
-            if ((dimensionsDirectory != null) && (dimensionsDirectory.getParent() != null) && (dimensionsDirectory.getFileName() != null)
-                    && (dimensionsDirectory.getFileName().toString().equals(DefaultWorldManager.DIMENSIONS_DIRECTORY))
-                    && (this.multiWorldApi.getWorldResolver().isLevelDirectory(dimensionsDirectory.getParent().toFile()))) {
-                final File[] namespaceDirectories = dimensionsDirectory.toFile().listFiles(File::isDirectory);
+                if (!backupRegistry.lock(context)) {
+                    busy.add(worldDirectory);
+                    busy.add(legacy);
+                    continue;
+                }
+                locked.add(context);
 
-                if (namespaceDirectories != null) {
-                    Arrays.stream(namespaceDirectories).map(this::normalize).forEach(directories::add);
+                if (Bukkit.getWorld(context.getKey()) == null) {
+                    registeredDirectories.add(worldDirectory);
+                    registeredDirectories.add(legacy);
+                } else {
+                    busy.add(worldDirectory);
+                    busy.add(legacy);
                 }
             }
+
+            this.multiWorldApi.getScheduler().runTaskAsynchronously(() -> {
+                try {
+                    this.recoverDirectories(registeredDirectories, directories, busy, level, started);
+
+                } catch (final RuntimeException exception) {
+                    this.multiWorldApi.getLogger().log(Level.SEVERE, "Cannot recover interrupted World operations", exception);
+
+                } finally {
+                    try {
+                        this.multiWorldApi.getScheduler().runTask(() -> {
+                            locked.forEach(backupRegistry::unlock);
+                            completion.run();
+                        });
+
+                    } catch (final RuntimeException exception) {
+                        locked.forEach(backupRegistry::unlock);
+                        this.multiWorldApi.getLogger().log(Level.WARNING, "Cannot resume World loading", exception);
+                    }
+                }
+            });
+
+        } catch (final RuntimeException exception) {
+            locked.forEach(backupRegistry::unlock);
+            throw exception;
         }
-        final List<File> leftovers = new ArrayList<>();
+    }
+
+    private void recoverDirectories(@NotNull final Set<Path> registeredDirectories, @NotNull final Set<Path> directories,
+                                    @NotNull final Set<Path> busy, @Nullable final Path level, final long started) {
+        final Path dimensions = level == null ? null : level.toAbsolutePath().normalize().resolve(DefaultWorldManager.DIMENSIONS_DIRECTORY);
+
+        if ((dimensions != null) && (Files.isDirectory(dimensions, LinkOption.NOFOLLOW_LINKS))) {
+            final File[] namespaces = dimensions.toFile().listFiles(file -> Files.isDirectory(file.toPath(), LinkOption.NOFOLLOW_LINKS));
+
+            if (namespaces != null) {
+                Arrays.stream(namespaces).map(this::normalize).forEach(directories::add);
+            }
+        }
+        final Set<Path> protectedDirectories = new HashSet<>();
+
+        try {
+            for (final Path path : registeredDirectories) {
+                this.protectDirectory(path, protectedDirectories);
+            }
+            for (final Path path : busy) {
+                this.protectDirectory(path, protectedDirectories);
+            }
+        } catch (final IOException exception) {
+            this.multiWorldApi.getLogger().log(Level.WARNING, "Cannot verify registered World directories, skipping recovery", exception);
+            return;
+        }
 
         for (final Path directory : directories) {
-            final File[] files = directory.toFile().listFiles(File::isDirectory);
+            if (!this.isRecoveryDirectory(directory, dimensions)) {
+                continue;
+            }
+            final File[] files = directory.toFile().listFiles(file -> Files.isDirectory(file.toPath(), LinkOption.NOFOLLOW_LINKS));
 
             if (files == null) {
                 continue;
             }
-            Arrays.sort(files, Comparator.comparing(File::getName).reversed());
+            Arrays.sort(files, Comparator.comparing((final File file) -> file.getName().contains(".deleting-"))
+                    .thenComparing(File::getName).reversed());
 
             for (final File file : files) {
                 final Matcher matcher = DefaultWorldManager.LEFTOVER_PATTERN.matcher(file.getName());
 
-                if (!matcher.matches()) {
+                if ((!matcher.matches()) || (protectedDirectories.contains(file.toPath()))
+                        || (Long.parseLong(matcher.group(3)) >= started)) {
+                    continue;
+                }
+                try {
+                    if (protectedDirectories.contains(file.toPath().toRealPath())) {
+                        continue;
+                    }
+                } catch (final IOException exception) {
+                    this.multiWorldApi.getLogger().log(Level.WARNING, "Cannot verify World directory " + file, exception);
                     continue;
                 }
                 final File worldDirectory = directory.resolve(matcher.group(1)).toFile();
 
+                if (busy.contains(this.normalize(worldDirectory))) {
+                    continue;
+                }
+
+                if (matcher.group(2).equals("deleting")) {
+                    if ((!registeredDirectories.contains(this.normalize(worldDirectory))) || (worldDirectory.exists())) {
+                        this.multiWorldApi.getLogger().warning(String.format("Keeping unconfirmed World deletion directory %s", file));
+                        continue;
+                    }
+
+                    try {
+                        Files.move(file.toPath(), worldDirectory.toPath());
+                        this.multiWorldApi.getLogger().warning(String.format("Recovered World %s after an interrupted deletion", worldDirectory));
+
+                    } catch (final IOException exception) {
+                        this.multiWorldApi.getLogger().log(Level.SEVERE, String.format("Cannot recover World directory %s from %s", worldDirectory, file), exception);
+                    }
+                    continue;
+                }
+
                 if ((matcher.group(2).equals(DefaultWorldManager.PREVIOUS_SUFFIX)) && (!worldDirectory.exists())) {
-                    if (!worldNames.contains(matcher.group(1))) {
+                    if (!registeredDirectories.contains(this.normalize(worldDirectory))) {
                         this.multiWorldApi.getLogger().warning(String.format("Found %s from an interrupted restore of an unknown World, leaving it untouched", file));
                         continue;
                     }
@@ -376,24 +543,188 @@ public class DefaultWorldManager implements WorldManager {
                     }
                     continue;
                 }
-                leftovers.add(file);
+                this.multiWorldApi.getLogger().warning(String.format("Keeping unconfirmed World operation directory %s", file));
             }
         }
+    }
 
-        if (leftovers.isEmpty()) {
-            return;
+    private void protectDirectory(@NotNull final Path directory, @NotNull final Set<Path> protectedDirectories) throws IOException {
+        for (Path path = directory; path != null; path = path.getParent()) {
+            protectedDirectories.add(path);
+
+            if (!Files.notExists(path, LinkOption.NOFOLLOW_LINKS)) {
+                for (Path real = path.toRealPath(); real != null; real = real.getParent()) {
+                    protectedDirectories.add(real);
+                }
+                break;
+            }
         }
-        this.multiWorldApi.getScheduler().runTaskAsynchronously(() -> {
-            for (final File leftover : leftovers) {
-                try {
-                    FileUtils.deleteDirectory(leftover);
-                    this.multiWorldApi.getLogger().info(String.format("Removed leftover World directory %s", leftover));
+    }
 
-                } catch (final IOException exception) {
-                    this.multiWorldApi.getLogger().log(Level.WARNING, String.format("Can't remove leftover World directory %s", leftover), exception);
+    private boolean isRecoveryDirectory(@NotNull final Path directory, @Nullable final Path dimensions) {
+        if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) {
+            return false;
+        }
+        if ((dimensions != null) && (directory.startsWith(dimensions))) {
+            for (Path parent = directory.getParent(); (parent != null) && (parent.startsWith(dimensions)); parent = parent.getParent()) {
+                if (Files.isSymbolicLink(parent)) {
+                    return false;
                 }
             }
+        }
+        return true;
+    }
+
+    private void unloadOnCanvas(@NotNull final NamespacedKey key, final boolean save, final boolean ignoreBackupLock, @NotNull final Consumer<WorldLifecycleResult> callback) {
+        final World world = Bukkit.getWorld(key);
+
+        if (world == null) {
+            callback.accept(WorldLifecycleResult.NOT_LOADED);
+            return;
+        }
+        final World defaultWorld = Bukkit.getWorlds().get(0);
+
+        if ((world.equals(defaultWorld)) || (DefaultWorldManager.PROTECTED_WORLD_KEYS.contains(world.getKey()))) {
+            callback.accept(WorldLifecycleResult.UNSUPPORTED);
+            return;
+        }
+        final Optional<WorldContext> context = this.multiWorldApi.getWorldRegistry().find(key);
+        final WorldBackupRegistry backupRegistry = this.multiWorldApi.getBackupRegistry();
+        final boolean acquireLock = (!ignoreBackupLock) && context.isPresent();
+
+        if (!this.unloadingWorlds.add(key)) {
+            callback.accept(WorldLifecycleResult.FAILED);
+            return;
+        }
+
+        if ((acquireLock) && (!backupRegistry.lock(context.get()))) {
+            this.unloadingWorlds.remove(key);
+            callback.accept(WorldLifecycleResult.FAILED);
+            return;
+        }
+        final Consumer<WorldLifecycleResult> finishCallback = DefaultWorldManager.once(result -> {
+            this.unloadingWorlds.remove(key);
+
+            if (acquireLock) {
+                backupRegistry.unlock(context.get());
+            }
+            callback.accept(result);
         });
+
+        try {
+            final Location spawnLocation = defaultWorld.getSpawnLocation();
+            final List<CompletableFuture<Boolean>> teleports = world.getPlayers().stream()
+                    .map(player -> this.evacuate(player, world, spawnLocation))
+                    .toList();
+
+            CompletableFuture.allOf(teleports.toArray(CompletableFuture[]::new)).whenComplete((ignored, throwable) ->
+                    this.runGlobal(key, finishCallback, () -> this.completeUnloadOnCanvas(key, world, save, throwable, finishCallback)));
+
+        } catch (final RuntimeException exception) {
+            this.multiWorldApi.getLogger().log(Level.SEVERE, String.format("Can't unload World %s", world.getName()), exception);
+            finishCallback.accept(WorldLifecycleResult.FAILED);
+        }
+    }
+
+    @NotNull
+    private CompletableFuture<Boolean> evacuate(@NotNull final Player player, @NotNull final World source, @NotNull final Location spawn) {
+        final CompletableFuture<Boolean> result = new CompletableFuture<>();
+        final Runnable retired = () -> result.complete(false);
+        final String sourceName = source.getName();
+
+        try {
+            result.orTimeout(DefaultWorldManager.TELEPORT_TIMEOUT_SECONDS, TimeUnit.SECONDS).whenComplete((ignored, failure) -> {
+                if (failure instanceof TimeoutException) {
+                    this.multiWorldApi.getLogger().warning(String.format("Teleport from World %s timed out after %d seconds, unload aborted", sourceName, DefaultWorldManager.TELEPORT_TIMEOUT_SECONDS));
+                }
+            });
+
+            if (player.getScheduler().run(this.multiWorldApi, task -> {
+                if (result.isDone()) {
+                    return;
+                }
+
+                try {
+                    if ((player.getWorld() != source) || (result.isDone())) {
+                        result.complete(false);
+                        return;
+                    }
+                    player.teleportAsync(spawn.clone(), PlayerTeleportEvent.TeleportCause.PLUGIN).whenComplete((success, failure) -> {
+                        if (failure != null) {
+                            result.completeExceptionally(failure);
+                        } else {
+                            result.complete(success);
+                        }
+                    });
+
+                } catch (final RuntimeException exception) {
+                    result.completeExceptionally(exception);
+                }
+            }, retired) == null) {
+                retired.run();
+            }
+
+        } catch (final RuntimeException exception) {
+            result.completeExceptionally(exception);
+        }
+        return result;
+    }
+
+    private void completeUnloadOnCanvas(@NotNull final NamespacedKey key, @NotNull final World source, final boolean save,
+                                        @Nullable final Throwable throwable,
+                                        @NotNull final Consumer<WorldLifecycleResult> callback) {
+        if (throwable != null) {
+            this.multiWorldApi.getLogger().warning(String.format("Can't unload World %s: the players couldn't be teleported in time", key));
+            callback.accept(WorldLifecycleResult.FAILED);
+            return;
+        }
+        final World world = Bukkit.getWorld(key);
+
+        if (world == null) {
+            callback.accept(WorldLifecycleResult.NOT_LOADED);
+            return;
+        }
+
+        if (world != source) {
+            callback.accept(WorldLifecycleResult.FAILED);
+            return;
+        }
+
+        if (!world.getPlayers().isEmpty()) {
+            this.multiWorldApi.getLogger().warning(String.format("Can't unload World %s: players are still in the World", world.getName()));
+            callback.accept(WorldLifecycleResult.FAILED);
+            return;
+        }
+        CanvasWorldUnloader.unload(this.multiWorldApi.getLogger(), this.multiWorldApi.getScheduler(), world, save, result -> this.runGlobal(key, callback, () -> callback.accept(result)));
+    }
+
+    private void runGlobal(@NotNull final NamespacedKey key, @NotNull final Consumer<WorldLifecycleResult> callback, @NotNull final Runnable task) {
+        try {
+            this.multiWorldApi.getScheduler().runGlobal(() -> {
+                try {
+                    task.run();
+
+                } catch (final RuntimeException exception) {
+                    this.multiWorldApi.getLogger().log(Level.SEVERE, String.format("Can't finish the operation on World %s", key), exception);
+                    callback.accept(WorldLifecycleResult.FAILED);
+                }
+            });
+
+        } catch (final IllegalPluginAccessException exception) {
+            this.multiWorldApi.getLogger().warning(String.format("Can't finish the operation on World %s: the plugin is disabled", key));
+            callback.accept(WorldLifecycleResult.FAILED);
+        }
+    }
+
+    @NotNull
+    private static Consumer<WorldLifecycleResult> once(@NotNull final Consumer<WorldLifecycleResult> callback) {
+        final AtomicBoolean completed = new AtomicBoolean(false);
+
+        return result -> {
+            if (completed.compareAndSet(false, true)) {
+                callback.accept(result);
+            }
+        };
     }
 
     private boolean isCanvas() {
@@ -469,12 +800,61 @@ public class DefaultWorldManager implements WorldManager {
         final World world = (createdWorld != null) ? createdWorld : Bukkit.getWorld(context.getKey());
         final File worldDirectory = (world != null) ? world.getWorldFolder() : directory;
 
+        if (this.isCanvas()) {
+            final NamespacedKey key = context.getKey();
+
+            if (!this.unloadingWorlds.add(key)) {
+                return;
+            }
+
+            if (!this.multiWorldApi.getBackupRegistry().lock(context)) {
+                this.unloadingWorlds.remove(key);
+                return;
+            }
+            final Runnable release = () -> {
+                this.multiWorldApi.getBackupRegistry().unlock(context);
+                this.unloadingWorlds.remove(key);
+            };
+            final Consumer<WorldLifecycleResult> cleanup = result -> this.runGlobal(key, ignored -> release.run(), () -> {
+                if ((result != WorldLifecycleResult.SUCCESS) || (Bukkit.getWorld(key) != null)
+                        || (!(this.multiWorldApi.getWorldResolver() instanceof final DefaultWorldResolver resolver))) {
+                    release.run();
+                    this.multiWorldApi.getLogger().severe(String.format("Cannot remove the failed World %s, its directory is kept", context.getName()));
+                    return;
+                }
+                final BooleanSupplier safe = resolver.prepareDeletion(worldDirectory);
+                this.multiWorldApi.getScheduler().runTaskAsynchronously(() -> {
+                    try {
+                        if ((safe.getAsBoolean()) && (!Files.isSymbolicLink(worldDirectory.toPath()))) {
+                            this.removeFailedDirectory(context, worldDirectory);
+                        } else {
+                            this.multiWorldApi.getLogger().warning(String.format("Keeping unsafe World directory %s", worldDirectory));
+                        }
+                    } finally {
+                        release.run();
+                    }
+                });
+            });
+
+            if (world == null) {
+                cleanup.accept(WorldLifecycleResult.SUCCESS);
+            } else {
+                CanvasWorldUnloader.unload(this.multiWorldApi.getLogger(), this.multiWorldApi.getScheduler(), world, false, cleanup);
+            }
+            return;
+        }
+
         if ((world != null) && (!Bukkit.unloadWorld(world, false))) {
             this.multiWorldApi.getLogger().severe(String.format("Can't unload the failed World %s, its directory is kept", context.getName()));
             return;
         }
+        if (this.multiWorldApi.getWorldResolver().isDeletable(worldDirectory)) {
+            this.removeFailedDirectory(context, worldDirectory);
+        }
+    }
 
-        if ((!worldDirectory.exists()) || (!this.multiWorldApi.getWorldResolver().isDeletable(worldDirectory))) {
+    private void removeFailedDirectory(@NotNull final WorldContext context, @NotNull final File worldDirectory) {
+        if (!worldDirectory.exists()) {
             return;
         }
         final File trashDirectory = new File(worldDirectory.getAbsoluteFile().getParentFile(), String.format("%s.deleted-%d", worldDirectory.getName(), System.currentTimeMillis()));
@@ -505,6 +885,30 @@ public class DefaultWorldManager implements WorldManager {
     @NotNull
     private Path normalize(@NotNull final File file) {
         return file.toPath().toAbsolutePath().normalize();
+    }
+
+    private boolean applyGenerator(@NotNull final WorldContext context, @NotNull final WorldBuilder worldBuilder) {
+        final String generatorName = context.getGeneratorName();
+
+        if (!DefaultWorldManager.isKnownGenerator(generatorName)) {
+            return true;
+        }
+
+        final Optional<WorldGeneratorKey> generatorKey = WorldGeneratorKey.tryCreate(generatorName);
+
+        if (generatorKey.isPresent()) {
+            this.multiWorldApi.getGeneratorResolver().resolve(generatorKey.get(), worldBuilder.name())
+                    .ifPresent(generator -> worldBuilder.generator(generatorName, generator));
+        } else {
+            worldBuilder.generator(generatorName);
+        }
+
+        if (worldBuilder.generator() != null) {
+            return true;
+        }
+
+        this.multiWorldApi.getLogger().warning(String.format("Cannot resolve generator %s for World %s", generatorName, context.getName()));
+        return false;
     }
 
     static boolean isKnownGenerator(@Nullable final String generatorName) {

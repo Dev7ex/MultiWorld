@@ -7,6 +7,8 @@ import org.bukkit.WorldCreator;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.function.Consumer;
+
 public interface WorldFactory {
 
     @Nullable
@@ -23,5 +25,9 @@ public interface WorldFactory {
 
     @NotNull
     WorldDeletionResult delete(@NotNull final Audience audience, @NotNull final WorldContext context);
+
+    default void delete(@NotNull final Audience audience, @NotNull final WorldContext context, @NotNull final Consumer<WorldDeletionResult> callback) {
+        callback.accept(this.delete(audience, context));
+    }
 
 }
