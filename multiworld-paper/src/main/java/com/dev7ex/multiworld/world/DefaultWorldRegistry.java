@@ -15,6 +15,7 @@ import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -28,6 +29,7 @@ public class DefaultWorldRegistry extends DefaultWorldModule implements WorldReg
     private final WorldFlagRegistry flagRegistry;
     private final WorldGroupRegistry groupRegistry;
     private final WorldFactory factory;
+    private final Map<NamespacedKey, WorldContext> reservations = new HashMap<>();
     private final Map<NamespacedKey, WorldContext> worldContexts = new ConcurrentHashMap<>();
 
     public DefaultWorldRegistry(@NotNull final MultiWorldApi multiWorldApi) {
@@ -96,7 +98,8 @@ public class DefaultWorldRegistry extends DefaultWorldModule implements WorldReg
 
         super.getMultiWorldApi().getScheduler().runTask(() -> {
             if (this.multiWorldApi.getWorldManager() instanceof final DefaultWorldManager defaultWorldManager) {
-                defaultWorldManager.cleanup();
+                defaultWorldManager.cleanup(this::loadWorlds);
+                return;
             }
             this.loadWorlds();
         });
@@ -136,19 +139,59 @@ public class DefaultWorldRegistry extends DefaultWorldModule implements WorldReg
         super.getMultiWorldApi().getLogger().info(String.format("Loaded [%d/%d] World(s)", loaded, worlds.size()));
     }
 
+    public boolean reserve(@NotNull final WorldContext context) {
+        synchronized (this.repository) {
+            return (this.repository == super.getMultiWorldApi().getWorldRepository())
+                    && (this.worldContexts.get(context.getKey()) == context)
+                    && (this.reservations.putIfAbsent(context.getKey(), context) == null);
+        }
+    }
+
+    public void release(@NotNull final WorldContext context) {
+        synchronized (this.repository) {
+            if (this.reservations.get(context.getKey()) == context) {
+                this.reservations.remove(context.getKey());
+            }
+        }
+    }
+
+    void unregisterReserved(@NotNull final WorldContext context) {
+        synchronized (this.repository) {
+            if ((this.reservations.get(context.getKey()) == context) && (this.worldContexts.get(context.getKey()) == context)) {
+                this.worldContexts.remove(context.getKey());
+            }
+        }
+    }
+
+    void ensureAvailable(@NotNull final NamespacedKey key) {
+        if (this.reservations.containsKey(key)) {
+            throw new IllegalStateException("World operation in progress: " + key);
+        }
+    }
+
+    boolean hasReservations() {
+        return !this.reservations.isEmpty();
+    }
+
     @Override
     public void register(@NotNull final WorldContext context) {
-        this.worldContexts.put(context.getKey(), context);
+        synchronized (this.repository) {
+            this.ensureAvailable(context.getKey());
+            this.worldContexts.put(context.getKey(), context);
+        }
     }
 
     @Override
     public void unregister(@NotNull final WorldContext context) {
-        this.worldContexts.remove(context.getKey());
+        this.unregister(context.getKey());
     }
 
     @Override
     public void unregister(@NotNull final NamespacedKey key) {
-        this.worldContexts.remove(key);
+        synchronized (this.repository) {
+            this.ensureAvailable(key);
+            this.worldContexts.remove(key);
+        }
     }
 
     @Override

@@ -9,6 +9,7 @@ public enum WorldDeletionResult {
     SUCCESS,
     CANCELLED,
     UNLOAD_FAILED,
-    DELETE_FAILED
+    DELETE_FAILED,
+    PENDING
 
 }
