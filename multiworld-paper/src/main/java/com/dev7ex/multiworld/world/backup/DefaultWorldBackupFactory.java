@@ -107,7 +107,12 @@ public class DefaultWorldBackupFactory implements WorldBackupFactory {
                 return null;
             }
 
-            this.multiWorldApi.getBackupRegistry().lock(context);
+            if (!this.multiWorldApi.getBackupRegistry().lock(context)) {
+                audience.sendMessage(this.multiWorldApi.getLocalizationManager()
+                        .resolveComponent(audience, WorldLocalizationEntry.MESSAGE_WORLD_BACKUP_IN_PROGRESS)
+                        .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(context.getName())));
+                return null;
+            }
 
             if (context.isLoaded()) {
                 final World world = context.getWorld();

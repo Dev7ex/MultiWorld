@@ -13,6 +13,7 @@ import com.dev7ex.multiworld.api.world.WorldContext;
 import com.dev7ex.multiworld.api.world.WorldManager;
 import com.dev7ex.multiworld.api.world.WorldRegistry;
 import com.dev7ex.multiworld.api.world.backup.WorldBackupRegistry;
+import com.dev7ex.multiworld.world.CanvasWorldUnloader;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
@@ -63,13 +64,15 @@ public class UnloadCommand extends PaperCommand implements ArgumentTabCompleter 
             }
             this.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_WORLD_UNLOAD_STARTING, worldContext);
 
-            switch (this.worldManager.unload(commandSender, worldContext.getKey(), true)) {
-                case SUCCESS -> this.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_WORLD_UNLOAD_FINISHING, worldContext);
-                case NOT_LOADED -> this.sendMessage(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_LOADED, worldContext);
-                case UNSUPPORTED -> this.sendMessage(commandSender, this.scheduler.isRegionized()
-                        ? WorldLocalizationEntry.MESSAGE_WORLD_RUNTIME_UNSUPPORTED : WorldLocalizationEntry.MESSAGE_WORLD_UNLOAD_PROTECTED, worldContext);
-                default -> this.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_WORLD_UNLOAD_FAILED, worldContext);
-            }
+            this.worldManager.unload(commandSender, worldContext.getKey(), true, result -> {
+                switch (result) {
+                    case SUCCESS -> this.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_WORLD_UNLOAD_FINISHING, worldContext);
+                    case NOT_LOADED -> this.sendMessage(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_LOADED, worldContext);
+                    case UNSUPPORTED -> this.sendMessage(commandSender, ((this.scheduler.isRegionized()) && (!CanvasWorldUnloader.isCanvas(this.scheduler)))
+                            ? WorldLocalizationEntry.MESSAGE_WORLD_RUNTIME_UNSUPPORTED : WorldLocalizationEntry.MESSAGE_WORLD_UNLOAD_PROTECTED, worldContext);
+                    default -> this.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_WORLD_UNLOAD_FAILED, worldContext);
+                }
+            });
 
         }, () -> {
             commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS)
