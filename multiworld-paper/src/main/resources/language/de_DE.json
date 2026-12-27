@@ -454,48 +454,20 @@
           "none": "§8Keine",
           "separator": "§7, ",
           "message": [
-            {
-              "text": "§7Informationen zur Weltgruppe %colored_group_display_name%"
-            },
-            {
-              "text": ""
-            },
-            {
-              "text": "§7» §7ID: §b%group_id%"
-            },
-            {
-              "text": "§7» §7Name: §b%group_name%"
-            },
-            {
-              "text": "§7» §7Anzeigename: %colored_group_display_name%"
-            },
-            {
-              "text": "§7» §7Farbe: §b%group_color%"
-            },
-            {
-              "text": "§7» §7Icon: §b%group_icon%"
-            },
-            {
-              "text": ""
-            },
-            {
-              "text": "§7» §7Ersteller: §b%creator_name%"
-            },
-            {
-              "text": "§7» §7Registriert am: §b%registration_timestamp%"
-            },
-            {
-              "text": ""
-            },
-            {
-              "text": "§7» §7Übergeordnete Gruppe: %parent_group%"
-            },
-            {
-              "text": "§7» §7Untergruppen §8(§b%sub_group_count%§8)§7: %sub_groups%"
-            },
-            {
-              "text": ""
-            }
+            {"text": "§7Informationen zur Weltgruppe %colored_group_display_name%"},
+            {"text": ""},
+            {"text": "§7» §7ID: §b%group_id%"},
+            {"text": "§7» §7Name: §b%group_name%"},
+            {"text": "§7» §7Anzeigename: %colored_group_display_name%"},
+            {"text": "§7» §7Farbe: §b%group_color%"},
+            {"text": "§7» §7Icon: §b%group_icon%"},
+            {"text": ""},
+            {"text": "§7» §7Ersteller: §b%creator_name%"},
+            {"text": "§7» §7Registriert am: §b%registration_timestamp%"},
+            {"text": ""},
+            {"text": "§7» §7Übergeordnete Gruppe: %parent_group%"},
+            {"text": "§7» §7Untergruppen §8(§b%sub_group_count%§8)§7: %sub_groups%"},
+            {"text": ""}
           ]
         },
         "list": {
@@ -506,6 +478,20 @@
             "hover": "§7ID: §b%group_id%\n§7Name: §b%group_name%\n§7Übergeordnete Gruppe: %parent_group_display_name%\n§7Ersteller: §b%creator_name%\n§7Registriert am: §b%registration_timestamp%\n \n§a§n§oKlicke, um weitere Informationen anzuzeigen"
           },
           "pagination": "§7Seite: §b%current_page%§7/§b%maximum_pages% §8[%previous_page% §8| %next_page%§8]"
+        },
+        "modify": {
+          "usage": "%prefix% §cVerwendung: /world group modify <Gruppe> <Optionen>",
+          "invalid-property": "%prefix% §7Die Eigenschaft §e%property% §7ist §cungültig",
+          "invalid-property-value": "%prefix% §7Der Wert §e%input% §7ist für die Eigenschaft §e%property% §cungültig",
+          "duplicate-property": "%prefix% §7Die Eigenschaft §e%property% §7wurde mehrfach angegeben",
+          "not-found": "%prefix% §7Die Weltgruppe §a%group_name% §7existiert §cnicht",
+          "name-already-exists": "%prefix% §cDer angegebene Gruppenname ist bereits vergeben",
+          "default-group": "%prefix% §7Die Standardgruppe kann keiner übergeordneten Gruppe zugewiesen werden",
+          "parent-not-found": "%prefix% §7Die angegebene übergeordnete Gruppe existiert §cnicht",
+          "circular-hierarchy": "%prefix% §cDiese Änderung würde eine zyklische Gruppenhierarchie erzeugen",
+          "failed": "%prefix% §7Die Weltgruppe §a%group_name% §7konnte §cnicht §7bearbeitet werden",
+          "successfully-modified": "%prefix% §7Die Weltgruppe %colored_group_display_name% §7wurde erfolgreich bearbeitet",
+          "cancelled": "%prefix% §7Das Bearbeiten der Weltgruppe §a%group_name% §7wurde §cabgebrochen"
         }
       },
       "gui": {

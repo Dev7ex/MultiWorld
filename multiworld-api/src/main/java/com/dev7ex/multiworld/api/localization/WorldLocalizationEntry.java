@@ -205,6 +205,20 @@ public enum WorldLocalizationEntry {
     COMMAND_WORLD_GROUP_LIST_ENTRY("command.world.group.list.entry"),
     COMMAND_WORLD_GROUP_LIST_PAGINATION("command.world.group.list.pagination"),
 
+    // /world group modify
+    COMMAND_WORLD_GROUP_MODIFY_USAGE("command.world.group.modify.usage"),
+    COMMAND_WORLD_GROUP_MODIFY_INVALID_PROPERTY("command.world.group.modify.invalid-property"),
+    COMMAND_WORLD_GROUP_MODIFY_INVALID_PROPERTY_VALUE("command.world.group.modify.invalid-property-value"),
+    COMMAND_WORLD_GROUP_MODIFY_DUPLICATE_PROPERTY("command.world.group.modify.duplicate-property"),
+    COMMAND_WORLD_GROUP_MODIFY_NOT_FOUND("command.world.group.modify.not-found"),
+    COMMAND_WORLD_GROUP_MODIFY_NAME_ALREADY_EXISTS("command.world.group.modify.name-already-exists"),
+    COMMAND_WORLD_GROUP_MODIFY_DEFAULT_GROUP("command.world.group.modify.default-group"),
+    COMMAND_WORLD_GROUP_MODIFY_PARENT_NOT_FOUND("command.world.group.modify.parent-not-found"),
+    COMMAND_WORLD_GROUP_MODIFY_CIRCULAR_HIERARCHY("command.world.group.modify.circular-hierarchy"),
+    COMMAND_WORLD_GROUP_MODIFY_FAILED("command.world.group.modify.failed"),
+    COMMAND_WORLD_GROUP_MODIFY_SUCCESSFULLY_MODIFIED("command.world.group.modify.successfully-modified"),
+    COMMAND_WORLD_GROUP_MODIFY_CANCELLED("command.world.group.modify.cancelled"),
+
     // /world gui
     COMMAND_WORLD_GUI_USAGE("command.world.gui.usage"),
 

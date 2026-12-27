@@ -8,6 +8,7 @@ import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
+import com.dev7ex.multiworld.command.world.group.*;
 import com.dev7ex.multiworld.command.world.group.CreateCommand;
 import com.dev7ex.multiworld.command.world.group.DeleteCommand;
 import com.dev7ex.multiworld.command.world.group.GuiCommand;
@@ -37,12 +38,13 @@ public class GroupCommand extends PaperCommand implements ArgumentTabCompleter {
         this.localizationManager = plugin.getLocalizationManager();
         this.helpCommand = new HelpCommand(plugin);
 
-        this.registerSubCommand(new GuiCommand(plugin));
         this.registerSubCommand(new CreateCommand(plugin));
         this.registerSubCommand(new DeleteCommand(plugin));
+        this.registerSubCommand(new GuiCommand(plugin));
         this.registerSubCommand(this.helpCommand);
-        this.registerSubCommand(new ListCommand(plugin));
         this.registerSubCommand(new InfoCommand(plugin));
+        this.registerSubCommand(new ListCommand(plugin));
+        this.registerSubCommand(new ModifyCommand(plugin));
     }
 
     @Override
