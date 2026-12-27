@@ -1,7 +1,7 @@
 package com.dev7ex.multiworld.api.inventory.menu.world.main;
 
 import com.dev7ex.multiworld.api.inventory.WorldInventoryHolder;
-import com.dev7ex.multiworld.api.world.WorldHolder;
+import com.dev7ex.multiworld.api.world.WorldContext;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -17,6 +17,6 @@ public interface WorldMainMenu extends WorldInventoryHolder {
 
     void populateNavigationBar(@NotNull final Player player);
 
-    List<WorldHolder> getWorlds();
+    List<WorldContext> getWorlds();
 
 }

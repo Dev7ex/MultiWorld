@@ -1049,6 +1049,231 @@
   },
   "inventory": {
     "world": {
+      "generator-select": {
+        "title": "§bWeltgenerator auswählen",
+        "item": {
+          "generator": {
+            "name": "§b%generator_key%",
+            "lore": [
+              "",
+              "§7Verwendet diesen Generator",
+              "§7zur Generierung deiner Welt",
+              "",
+              "§eKlick §8- §7Generator auswählen"
+            ]
+          },
+          "default-generator": {
+            "name": "§aStandardgenerator",
+            "lore": [
+              "",
+              "§7Verwendet die standardmäßige",
+              "§7Minecraft-Weltgenerierung",
+              "",
+              "§eKlick §8- §7Standardgenerator auswählen"
+            ]
+          }
+        }
+      },
+      "environment-select": {
+        "title": "§bWeltumgebung auswählen",
+        "item": {
+          "overworld": {
+            "name": "§aOberwelt",
+            "lore": [
+              "",
+              "§7Die klassische Minecraft-Oberwelt",
+              "§7mit natürlichen Landschaften und Biomen",
+              "",
+              "§eLinksklick §8- §7Umgebung auswählen"
+            ]
+          },
+          "nether": {
+            "name": "§cNether",
+            "lore": [
+              "",
+              "§7Eine höllische Dimension mit",
+              "§7Lava, Festungen und gefährlichen Kreaturen",
+              "",
+              "§eLinksklick §8- §7Umgebung auswählen"
+            ]
+          },
+          "the-end": {
+            "name": "§5Das Ende",
+            "lore": [
+              "",
+              "§7Eine mysteriöse Dimension mit",
+              "§7schwebenden Inseln und Leere",
+              "",
+              "§eLinksklick §8- §7Umgebung auswählen"
+            ]
+          }
+        }
+      },
+      "type-select": {
+        "title": "§bWelttyp auswählen",
+        "item": {
+          "normal": {
+            "name": "§aNormal",
+            "lore": [
+              "",
+              "§7Standardmäßige Weltgenerierung",
+              "§7mit natürlichen Landschaften und Biomen",
+              "",
+              "§eLinksklick §8- §7Welttyp auswählen"
+            ]
+          },
+          "flat": {
+            "name": "§aFlachland",
+            "lore": [
+              "",
+              "§7Eine vollständig flache Welt",
+              "§7Ideal für Bauprojekte",
+              "",
+              "§eLinksklick §8- §7Welttyp auswählen"
+            ]
+          },
+          "large-biomes": {
+            "name": "§aGroße Biome",
+            "lore": [
+              "",
+              "§7Eine Welt mit deutlich größeren Biomen",
+              "§7und weitläufigen Landschaften",
+              "",
+              "§eLinksklick §8- §7Welttyp auswählen"
+            ]
+          },
+          "amplified": {
+            "name": "§aZerklüftet",
+            "lore": [
+              "",
+              "§7Eine Welt mit extremen Höhenunterschieden",
+              "§7und gewaltigen Gebirgslandschaften",
+              "",
+              "§eLinksklick §8- §7Welttyp auswählen"
+            ]
+          }
+        }
+      },
+      "create": {
+        "title": "§bWelt erstellen",
+        "input": {
+          "world-name": {
+            "title": "Weltnamen eingeben",
+            "invalid": "Ungültiger Weltname",
+            "already-exists": "Diese Welt existiert bereits"
+          },
+          "seed": {
+            "title": "Seed eingeben",
+            "invalid": "Ungültiger Seed"
+          }
+        },
+        "item": {
+          "environment-select": {
+            "name": "§7Umgebung auswählen",
+            "lore": [
+              "",
+              "§7Umgebung: §a%world_environment%",
+              "",
+              "§eKlicke, um die Umgebung zu ändern",
+              ""
+            ]
+          },
+          "world-name": {
+            "name": "§7Weltnamen festlegen",
+            "lore": [
+              "",
+              "§7Name: §a%world_name%",
+              "",
+              "§eKlicke, um einen Namen einzugeben",
+              ""
+            ]
+          },
+          "world-type": {
+            "name": "§7Welttyp auswählen",
+            "lore": [
+              "",
+              "§7Welttyp: §a%world_type%",
+              "",
+              "§eKlicke, um den Welttyp zu ändern",
+              ""
+            ]
+          },
+          "structures-enabled": {
+            "name": "§7Strukturgenerierung: §aAktiviert",
+            "lore": [
+              "",
+              "§7Strukturen werden generiert",
+              "",
+              "§eKlicke, um Strukturen zu deaktivieren",
+              ""
+            ]
+          },
+          "structures-disabled": {
+            "name": "§7Strukturgenerierung: §cDeaktiviert",
+            "lore": [
+              "",
+              "§7Strukturen werden nicht generiert",
+              "",
+              "§eKlicke, um Strukturen zu aktivieren",
+              ""
+            ]
+          },
+          "hardcore-enabled": {
+            "name": "§7Hardcore: §aAktiviert",
+            "lore": [
+              "",
+              "§eKlicke, um Hardcore zu deaktivieren",
+              ""
+            ]
+          },
+          "hardcore-disabled": {
+            "name": "§7Hardcore: §cDeaktiviert",
+            "lore": [
+              "",
+              "§eKlicke, um Hardcore zu aktivieren",
+              ""
+            ]
+          },
+          "generator-select": {
+            "name": "§7Weltgenerator auswählen",
+            "lore": [
+              "",
+              "§7Generator: §a%generator%",
+              "",
+              "§eLinksklick §8- §7Generator auswählen",
+              "§eRechtsklick §8- §7Generator zurücksetzen",
+              ""
+            ]
+          },
+          "seed-input": {
+            "name": "§7Seed festlegen",
+            "lore": [
+              "",
+              "§7Seed: §a%seed%",
+              "",
+              "§eLinksklick §8- §7Seed eingeben",
+              "§eRechtsklick §8- §7Zufälligen Seed generieren",
+              ""
+            ]
+          },
+          "finalize": {
+            "name": "§aWelt erstellen",
+            "lore": [
+              "",
+              "§7Name: §a%world_name%",
+              "§7Umgebung: §a%world_environment%",
+              "§7Welttyp: §a%world_type%",
+              "§7Generator: §a%generator%",
+              "§7Seed: §a%seed%",
+              "§7Strukturen: %structures%",
+              "§7Hardcore: %hardcore%",
+              "",
+              "§aKlicke, um die Welt zu erstellen",
+              ""
+            ]
+          }
+        }
+      },
       "main": {
         "admin": {
           "title": "§bWelten §7| §fSeite %current_page%",
@@ -1081,6 +1306,17 @@
                 "",
                 "§7Öffnet ein §eMenü §7in dem du einen Ordner",
                 "§eauswählen §7sollst den du importieren möchtest",
+                ""
+              ]
+            },
+            "groups": {
+              "name": "§7Verwalte deine §bWeltgruppen",
+              "lore": [
+                "",
+                "§7Öffnet die Übersicht aller",
+                "§7Weltgruppen und Untergruppen",
+                "",
+                "§eKlicke, um das Menü zu öffnen",
                 ""
               ]
             }

@@ -1,7 +1,7 @@
 package com.dev7ex.multiworld.inventory.menu.world.main;
 
 import com.dev7ex.multiworld.api.inventory.menu.WorldInventoryMenu;
-import com.dev7ex.multiworld.api.inventory.menu.main.WorldGuestMainMenu;
+import com.dev7ex.multiworld.api.inventory.menu.world.main.WorldGuestMainMenu;
 import com.dev7ex.multiworld.api.world.WorldContext;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;

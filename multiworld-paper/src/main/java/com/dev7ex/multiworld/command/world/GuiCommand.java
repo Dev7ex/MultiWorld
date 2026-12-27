@@ -5,7 +5,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandArgument;
 import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.EmptyTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
-import com.dev7ex.multiworld.api.inventory.menu.main.WorldAdminMainMenu;
+import com.dev7ex.multiworld.api.inventory.menu.world.main.WorldAdminMainMenu;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.user.WorldUser;
