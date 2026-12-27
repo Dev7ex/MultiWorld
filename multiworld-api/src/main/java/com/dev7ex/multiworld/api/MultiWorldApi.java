@@ -38,201 +38,394 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 
+/**
+ * Provides the central access point to the MultiWorld API.
+ *
+ * <p>The API exposes the services responsible for world management, world groups,
+ * generators, backups, user management, storage, localization and other
+ * MultiWorld subsystems.</p>
+ *
+ * <p>Service instances are initialized and managed by the plugin implementation.
+ * Unless otherwise documented, the service accessors are intended to be used
+ * after MultiWorld has been successfully enabled and before it is disabled.</p>
+ *
+ * <p>Service references are exposed without replacement methods. Components
+ * such as managers and registries may still provide their own operations.</p>
+ *
+ * @author Dev7ex
+ */
 public interface MultiWorldApi extends Plugin, ConfigurationHolder {
 
-    @NotNull
-    default NamespacedKey createKey(@NotNull final String key) {
-        return new NamespacedKey(this, key);
-    }
+    // Core services
 
+    /**
+     * Returns the MultiWorld configuration.
+     *
+     * @return the plugin configuration
+     */
     @NotNull
     MultiWorldApiConfiguration getConfiguration();
 
+    /**
+     * Returns the scheduler abstraction used to execute platform-compatible tasks.
+     *
+     * @return the world scheduler
+     */
     @NotNull
     WorldScheduler getScheduler();
 
-    @Nullable
-    File getBackupDirectory();
-
-    void setBackupDirectory(@NotNull final File backupDirectory);
-
-    @Nullable
-    File getDatabaseDirectory();
-
-    void setDatabaseDirectory(@NotNull final File databaseDirectory);
-
-    @Nullable
-    File getGeneratorDirectory();
-
-    void setGeneratorDirectory(@NotNull final File generatorDirectory);
-
-    @Nullable
-    File getLanguageDirectory();
-
-    void setLanguageDirectory(@NotNull final File languageDirectory);
-
-    @Nullable
-    File getLogDirectory();
-
-    void setLogDirectory(@NotNull final File logDirectory);
-
-    @Nullable
-    File getUserDirectory();
-
-    void setUserDirectory(@NotNull final File userDirectory);
-
-    @NotNull WorldConfirmationManager getConfirmationManager();
-
-    @NotNull WorldConfirmationRegistry getConfirmationRegistry();
-
-    @NotNull
-    WorldInventoryMenuRegistry getInventoryMenuRegistry();
-
-    void setInventoryMenuRegistry(@NotNull final WorldInventoryMenuRegistry inventoryMenuRegistry);
-
-    @NotNull WorldLocalizationManager getLocalizationManager();
-
-    void setLocalizationManager(@NotNull final WorldLocalizationManager localizationManager);
-
-    @NotNull
-    WorldLocalizationRegistry getLocalizationRegistry();
-
-    void setLocalizationRegistry(@NotNull final WorldLocalizationRegistry localizationRegistry);
-
+    /**
+     * Returns the manager responsible for the lifecycle of MultiWorld modules.
+     *
+     * @return the module manager
+     */
     @NotNull
     WorldModuleManager getModuleManager();
 
-    void setModuleManager(@NotNull final WorldModuleManager moduleManager);
+    // Directories
 
+    /**
+     * Returns the directory used to store world backups.
+     *
+     * @return the backup directory, or {@code null} if not initialized
+     */
+    @Nullable
+    File getBackupDirectory();
+
+    /**
+     * Returns the directory used to store database files.
+     *
+     * @return the database directory, or {@code null} if not initialized
+     */
+    @Nullable
+    File getDatabaseDirectory();
+
+    /**
+     * Returns the directory used for world generator resources.
+     *
+     * @return the generator directory, or {@code null} if not initialized
+     */
+    @Nullable
+    File getGeneratorDirectory();
+
+    /**
+     * Returns the directory used to store localization resources.
+     *
+     * @return the language directory, or {@code null} if not initialized
+     */
+    @Nullable
+    File getLanguageDirectory();
+
+    /**
+     * Returns the directory used to store MultiWorld log files.
+     *
+     * @return the log directory, or {@code null} if not initialized
+     */
+    @Nullable
+    File getLogDirectory();
+
+    /**
+     * Returns the directory used to store user data.
+     *
+     * @return the user directory, or {@code null} if not initialized
+     */
+    @Nullable
+    File getUserDirectory();
+
+    // Confirmation
+
+    /**
+     * Returns the manager responsible for submitting and resolving confirmation requests.
+     *
+     * @return the confirmation manager
+     */
+    @NotNull
+    WorldConfirmationManager getConfirmationManager();
+
+    /**
+     * Returns the registry containing pending confirmation tasks.
+     *
+     * @return the confirmation registry
+     */
+    @NotNull
+    WorldConfirmationRegistry getConfirmationRegistry();
+
+    // Inventory menus
+
+    /**
+     * Returns the registry responsible for managing world inventory menus.
+     *
+     * @return the inventory menu registry
+     */
+    @NotNull
+    WorldInventoryMenuRegistry getInventoryMenuRegistry();
+
+    // Localization
+
+    /**
+     * Returns the manager responsible for resolving localized messages and components.
+     *
+     * @return the localization manager
+     */
+    @NotNull
+    WorldLocalizationManager getLocalizationManager();
+
+    /**
+     * Returns the registry of available localization resources.
+     *
+     * @return the localization registry
+     */
+    @NotNull
+    WorldLocalizationRegistry getLocalizationRegistry();
+
+    // Storage
+
+    /**
+     * Returns the manager responsible for storage initialization and shutdown.
+     *
+     * @return the storage manager
+     */
     @NotNull
     WorldStorageManager getStorageManager();
 
-    void setStorageManager(@NotNull final WorldStorageManager storageManager);
+    // Users
 
+    /**
+     * Returns the factory responsible for constructing world user objects.
+     *
+     * @return the world user factory
+     */
+    @NotNull
+    WorldUserFactory getUserFactory();
+
+    /**
+     * Returns the manager responsible for world user lifecycle operations.
+     *
+     * @return the world user manager
+     */
+    @NotNull
+    WorldUserManager getUserManager();
+
+    /**
+     * Returns the registry of world users managed at runtime.
+     *
+     * @return the world user registry
+     */
+    @NotNull
+    WorldUserRegistry getUserRegistry();
+
+    /**
+     * Returns the repository responsible for persistent world user data.
+     *
+     * @return the world user repository
+     */
+    @NotNull
+    WorldUserRepository getUserRepository();
+
+    // User inventories
+
+    /**
+     * Returns the factory responsible for constructing user inventory objects.
+     *
+     * @return the user inventory factory
+     */
+    @NotNull
+    WorldUserInventoryFactory getUserInventoryFactory();
+
+    /**
+     * Returns the registry of world user inventories.
+     *
+     * @return the user inventory registry
+     */
+    @NotNull
+    WorldUserInventoryRegistry getUserInventoryRegistry();
+
+    // World backups
+
+    /**
+     * Returns the factory responsible for constructing world backup objects.
+     *
+     * @return the world backup factory
+     */
+    @NotNull
+    WorldBackupFactory getBackupFactory();
+
+    /**
+     * Returns the manager responsible for world backup operations.
+     *
+     * @return the world backup manager
+     */
+    @NotNull
+    WorldBackupManager getBackupManager();
+
+    /**
+     * Returns the registry of world backups.
+     *
+     * @return the world backup registry
+     */
+    @NotNull
+    WorldBackupRegistry getBackupRegistry();
+
+    // World flags
+
+    /**
+     * Returns the registry of available world flags.
+     *
+     * @return the world flag registry
+     */
+    @NotNull
+    WorldFlagRegistry getFlagRegistry();
+
+    // World generators
+
+    /**
+     * Returns the factory responsible for constructing world generator objects.
+     *
+     * @return the world generator factory
+     */
+    @NotNull
+    WorldGeneratorFactory getGeneratorFactory();
+
+    /**
+     * Returns the registry of available world generator providers.
+     *
+     * @return the world generator registry
+     */
+    @NotNull
+    WorldGeneratorRegistry getGeneratorRegistry();
+
+    /**
+     * Returns the repository responsible for persistent world generator data.
+     *
+     * @return the world generator repository
+     */
+    @NotNull
+    WorldGeneratorRepository getGeneratorRepository();
+
+    /**
+     * Returns the resolver responsible for resolving registered world generators.
+     *
+     * @return the world generator resolver
+     */
+    @NotNull
+    WorldGeneratorResolver getGeneratorResolver();
+
+    /**
+     * Returns the registry of available terrain providers.
+     *
+     * @return the terrain provider registry
+     */
+    @NotNull
+    WorldTerrainProviderRegistry getTerrainProviderRegistry();
+
+    /**
+     * Returns the registry of available world generation layers.
+     *
+     * @return the generation layer registry
+     */
+    @NotNull
+    GenerationLayerRegistry getGenerationLayerRegistry();
+
+    // World groups
+
+    /**
+     * Returns the factory responsible for constructing world groups and their builders.
+     *
+     * @return the world group factory
+     */
+    @NotNull
+    WorldGroupFactory getGroupFactory();
+
+    /**
+     * Returns the manager responsible for creating, deleting and modifying world groups.
+     *
+     * @return the world group manager
+     */
+    @NotNull
+    WorldGroupManager getGroupManager();
+
+    /**
+     * Returns the registry of world groups and their hierarchy.
+     *
+     * @return the world group registry
+     */
+    @NotNull
+    WorldGroupRegistry getGroupRegistry();
+
+    /**
+     * Returns the repository responsible for persistent world group data.
+     *
+     * @return the world group repository
+     */
+    @NotNull
+    WorldGroupRepository getGroupRepository();
+
+    // Worlds
+
+    /**
+     * Returns the factory responsible for constructing world-related objects.
+     *
+     * @return the world factory
+     */
+    @NotNull
+    WorldFactory getWorldFactory();
+
+    /**
+     * Returns the manager responsible for world lifecycle and management operations.
+     *
+     * @return the world manager
+     */
+    @NotNull
+    WorldManager getWorldManager();
+
+    /**
+     * Returns the registry of worlds managed by MultiWorld.
+     *
+     * @return the world registry
+     */
+    @NotNull
+    WorldRegistry getWorldRegistry();
+
+    /**
+     * Returns the repository responsible for persistent world data.
+     *
+     * @return the world repository
+     */
+    @NotNull
+    WorldRepository getWorldRepository();
+
+    /**
+     * Returns the resolver responsible for resolving world references.
+     *
+     * @return the world resolver
+     */
+    @NotNull
+    WorldResolver getWorldResolver();
+
+    // Convenience methods
+
+    /**
+     * Returns the registry of storage providers managed by the storage manager.
+     *
+     * <p>This method delegates to {@link #getStorageManager()}.</p>
+     *
+     * @return the storage provider registry
+     */
     @NotNull
     default WorldStorageProviderRegistry getStorageProviderRegistry() {
         return this.getStorageManager().getProviderRegistry();
     }
 
+    /**
+     * Creates a namespaced key using the namespace of the MultiWorld plugin.
+     *
+     * @param key the key without its namespace
+     * @return the namespaced key
+     * @throws IllegalArgumentException if the key is invalid
+     */
     @NotNull
-    WorldUserInventoryFactory getUserInventoryFactory();
-
-    void setUserInventoryFactory(@NotNull final WorldUserInventoryFactory userInventoryFactory);
-
-    @NotNull
-    WorldUserInventoryRegistry getUserInventoryRegistry();
-
-    void setUserInventoryRegistry(@NotNull final WorldUserInventoryRegistry userInventoryRegistry);
-
-    @NotNull
-    WorldUserFactory getUserFactory();
-
-    void setUserFactory(@NotNull final WorldUserFactory userFactory);
-
-    @NotNull
-    WorldUserManager getUserManager();
-
-    void setUserManager(@NotNull final WorldUserManager userManager);
-
-    @NotNull
-    WorldUserRegistry getUserRegistry();
-
-    void setUserRegistry(@NotNull final WorldUserRegistry userRegistry);
-
-    WorldUserRepository getUserRepository();
-
-    void setUserRepository(@NotNull final WorldUserRepository userRepository);
-
-    @NotNull WorldBackupFactory getBackupFactory();
-
-    void setBackupFactory(@NotNull final WorldBackupFactory backupFactory);
-
-    @NotNull
-    WorldBackupManager getBackupManager();
-
-    void setBackupManager(@NotNull final WorldBackupManager backupManager);
-
-    @NotNull
-    WorldBackupRegistry getBackupRegistry();
-
-    void setBackupRegistry(@NotNull final WorldBackupRegistry backupRegistry);
-
-    @NotNull
-    WorldFlagRegistry getFlagRegistry();
-
-    void setFlagRegistry(@NotNull final WorldFlagRegistry flagRegistry);
-
-    @NotNull
-    WorldGeneratorFactory getGeneratorFactory();
-
-    void setGeneratorFactory(@NotNull final WorldGeneratorFactory generatorFactory);
-
-    @NotNull
-    WorldGeneratorRegistry getGeneratorRegistry();
-
-    void setGeneratorRegistry(@NotNull final WorldGeneratorRegistry generatorRegistry);
-
-    @NotNull
-    WorldGeneratorRepository getGeneratorRepository();
-
-    void setGeneratorRepository(@NotNull final WorldGeneratorRepository generatorRepository);
-
-    @NotNull
-    WorldGeneratorResolver getGeneratorResolver();
-
-    void setGeneratorResolver(@NotNull final WorldGeneratorResolver generatorResolver);
-
-    @NotNull
-    WorldTerrainProviderRegistry getTerrainProviderRegistry();
-
-    void setTerrainProviderRegistry(@NotNull final WorldTerrainProviderRegistry terrainProviderRegistry);
-
-    @NotNull
-    GenerationLayerRegistry getGenerationLayerRegistry();
-
-    void setGenerationLayerRegistry(@NotNull final GenerationLayerRegistry generationLayerRegistry);
-
-    @NotNull
-    WorldGroupFactory getGroupFactory();
-
-    void setGroupFactory(@NotNull final WorldGroupFactory groupFactory);
-
-    @NotNull WorldGroupManager getGroupManager();
-
-    void setGroupManager(@NotNull final WorldGroupManager groupManager);
-
-    @NotNull
-    WorldGroupRegistry getGroupRegistry();
-
-    void setGroupRegistry(@NotNull final WorldGroupRegistry groupRegistry);
-
-    WorldGroupRepository getGroupRepository();
-
-    void setGroupRepository(@NotNull final WorldGroupRepository groupRepository);
-
-    @NotNull
-    WorldFactory getWorldFactory();
-
-    void setWorldFactory(@NotNull final WorldFactory worldFactory);
-
-    @NotNull
-    WorldManager getWorldManager();
-
-    void setWorldManager(@NotNull final WorldManager worldManager);
-
-    @NotNull
-    WorldRegistry getWorldRegistry();
-
-    void setWorldRegistry(@NotNull final WorldRegistry worldRegistry);
-
-    @NotNull WorldRepository getWorldRepository();
-
-    void setWorldRepository(@NotNull final WorldRepository worldRepository);
-
-    @NotNull
-    WorldResolver getWorldResolver();
-
-    void setWorldResolver(@NotNull final WorldResolver resolver);
-
+    default NamespacedKey createKey(@NotNull final String key) {
+        return new NamespacedKey(this, key);
+    }
 
 }
