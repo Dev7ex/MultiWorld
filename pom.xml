@@ -16,6 +16,7 @@
     <modules>
         <module>multiworld-api</module>
         <module>multiworld-paper</module>
+        <module>multiworld-resources</module>
     </modules>
 
     <properties>
