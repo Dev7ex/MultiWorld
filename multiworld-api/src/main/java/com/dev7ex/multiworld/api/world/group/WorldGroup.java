@@ -4,12 +4,18 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Objects;
 
 /**
  * Represents a uniquely identified group of worlds within the MultiWorld system.
  *
- * <p>A world group provides identification, customizable presentation properties
- * and registration metadata.</p>
+ * <p>A world group provides identification, customizable presentation properties,
+ * hierarchical relationships and registration metadata.</p>
+ *
+ * <p>World groups may be organized hierarchically by assigning a parent group.
+ * Groups without a parent are considered root groups.</p>
  *
  * <p>The natural ordering of world groups is based on their numeric identifiers
  * in ascending order.</p>
@@ -25,6 +31,28 @@ public interface WorldGroup extends Comparable<WorldGroup> {
      * @return the world group identifier
      */
     int getId();
+
+    /**
+     * Returns the numeric identifier of the parent world group.
+     *
+     * @return the parent group identifier, or {@code null} if this
+     * group has no parent
+     */
+    @Nullable
+    Integer getParentId();
+
+    /**
+     * Sets the numeric identifier of the parent world group.
+     *
+     * <p>Setting the parent identifier to {@code null} makes this
+     * group a root group.</p>
+     *
+     * <p>Changes to the group hierarchy should be performed through
+     * the {@link WorldGroupManager} to ensure its consistency.</p>
+     *
+     * @param parentId the parent group identifier, or {@code null}
+     */
+    void setParentId(@Nullable final Integer parentId);
 
     /**
      * Returns the internal name of this world group.
@@ -118,6 +146,39 @@ public interface WorldGroup extends Comparable<WorldGroup> {
      *                              since the Unix epoch
      */
     void setRegistrationTimestamp(final long registrationTimestamp);
+
+    /**
+     * Returns whether this world group has no parent group.
+     *
+     * @return {@code true} if this group is a root group,
+     * otherwise {@code false}
+     */
+    default boolean isRoot() {
+        return this.getParentId() == null;
+    }
+
+    /**
+     * Returns whether this world group belongs to a parent group.
+     *
+     * @return {@code true} if this group is a subgroup,
+     * otherwise {@code false}
+     */
+    default boolean isSubGroup() {
+        return this.getParentId() != null;
+    }
+
+    /**
+     * Returns whether this world group is a direct child of the specified group.
+     *
+     * <p>This method does not consider indirect hierarchical relationships.</p>
+     *
+     * @param group the potential parent group
+     * @return {@code true} if the specified group is the direct parent
+     * of this group, otherwise {@code false}
+     */
+    default boolean isChildOf(@NotNull final WorldGroup group) {
+        return Objects.equals(this.getParentId(), group.getId());
+    }
 
     /**
      * Returns the internal name of this world group as a colored component.

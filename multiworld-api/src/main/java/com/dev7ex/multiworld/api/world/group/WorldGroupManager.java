@@ -3,7 +3,9 @@ package com.dev7ex.multiworld.api.world.group;
 import com.dev7ex.multiworld.api.util.OperationResult;
 import com.dev7ex.multiworld.api.world.group.operation.WorldGroupCreateOperation;
 import com.dev7ex.multiworld.api.world.group.operation.WorldGroupDeleteOperation;
+import com.dev7ex.multiworld.api.world.group.operation.WorldGroupMoveOperation;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * @author Dev7ex
@@ -12,9 +14,20 @@ import org.jetbrains.annotations.NotNull;
 public interface WorldGroupManager {
 
     @NotNull
-    OperationResult<WorldGroup, WorldGroupCreateOperation> create(final int groupId, @NotNull final String groupName, @NotNull final String creatorName);
+    default OperationResult<WorldGroup, WorldGroupCreateOperation> create(final int groupId, @NotNull final String groupName, @NotNull final String creatorName) {
+        return this.create(groupId, null, groupName, creatorName);
+    }
 
     @NotNull
-    OperationResult<WorldGroup, WorldGroupDeleteOperation.Failure> delete(final int groupId);
+    OperationResult<WorldGroup, WorldGroupCreateOperation> create(final int groupId, @Nullable final Integer parentId, @NotNull final String groupName, @NotNull final String creatorName);
+
+    @NotNull
+    OperationResult<WorldGroup, WorldGroupCreateOperation> create(@NotNull final WorldGroup group);
+
+    @NotNull
+    OperationResult<WorldGroup, WorldGroupDeleteOperation> delete(final int groupId);
+
+    @NotNull
+    OperationResult<WorldGroup, WorldGroupMoveOperation> move(final int groupId, @Nullable final Integer parentId);
 
 }

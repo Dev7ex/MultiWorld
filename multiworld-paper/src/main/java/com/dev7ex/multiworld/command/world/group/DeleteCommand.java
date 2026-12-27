@@ -5,11 +5,23 @@ import com.dev7ex.multicommon.api.command.PaperCommandArgument;
 import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
+import com.dev7ex.multiworld.api.world.group.WorldGroup;
+import com.dev7ex.multiworld.api.world.group.WorldGroupManager;
+import com.dev7ex.multiworld.api.world.group.WorldGroupRegistry;
+import com.dev7ex.multiworld.api.world.group.operation.WorldGroupDeleteOperation;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.concurrent.CompletionException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import java.util.stream.Stream;
 
 /**
  * @author Dev7ex
@@ -18,18 +30,100 @@ import java.util.List;
 @PaperCommandProperties(name = "delete", permission = "multiworld.command.world.group.delete")
 public class DeleteCommand extends PaperCommand implements ArgumentTabCompleter {
 
+    private final WorldLocalizationManager localizationManager;
+    private final WorldGroupManager groupManager;
+    private final WorldGroupRegistry groupRegistry;
+    private final Logger logger;
+
     public DeleteCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
+        this.localizationManager = plugin.getLocalizationManager();
+        this.groupManager = plugin.getGroupManager();
+        this.groupRegistry = plugin.getGroupRegistry();
+        this.logger = plugin.getLogger();
     }
 
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
+        if (arguments.length != 3) {
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_DELETE_USAGE));
+            return;
+        }
+        final String groupArgument = arguments[2].asString();
 
+        this.resolveGroup(groupArgument).ifPresentOrElse(group -> {
+            try {
+                this.groupManager.delete(group.getId())
+                        .ifSuccessOrElse(
+                                deletedGroup -> this.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_DELETE_SUCCESSFULLY_DELETED, deletedGroup, groupArgument),
+                                failure -> this.handleFailure(commandSender, failure, group, groupArgument)
+                        );
+
+            } catch (final CompletionException exception) {
+                this.logger.log(Level.WARNING, "Can't delete world group: " + group.getId(), exception);
+
+                this.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_DELETE_FAILED, group, groupArgument);
+            }
+
+        }, () -> commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_DELETE_NOT_FOUND)
+                .replaceText(builder -> builder.matchLiteral("%input%").replacement(groupArgument))));
     }
 
     @Override
-    public @Nullable List<String> onTabComplete(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
-        return List.of();
+    public List<String> onTabComplete(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
+        if (arguments.length != 3) {
+            return Collections.emptyList();
+        }
+        final String input = arguments[2].asString().toLowerCase(Locale.ROOT);
+
+        return this.groupRegistry.getGroups().stream()
+                .filter(group -> !this.groupRegistry.isDefaultGroup(group))
+                .sorted()
+                .flatMap(group -> Stream.of(group.getName(), String.valueOf(group.getId())))
+                .filter(value -> value.toLowerCase(Locale.ROOT).startsWith(input))
+                .distinct()
+                .toList();
+    }
+
+    @NotNull
+    private Optional<WorldGroup> resolveGroup(@NotNull final String input) {
+        try {
+            return this.groupRegistry.find(Integer.parseInt(input))
+                    .or(() -> this.groupRegistry.find(input));
+
+        } catch (final NumberFormatException exception) {
+            return this.groupRegistry.find(input);
+        }
+    }
+
+    private void handleFailure(@NotNull final CommandSender commandSender,
+                               @NotNull final WorldGroupDeleteOperation failure,
+                               @NotNull final WorldGroup group,
+                               @NotNull final String input) {
+        final WorldLocalizationEntry localizationEntry = switch (failure) {
+            case NOT_FOUND -> WorldLocalizationEntry.COMMAND_WORLD_GROUP_DELETE_NOT_FOUND;
+            case NOT_EMPTY -> WorldLocalizationEntry.COMMAND_WORLD_GROUP_DELETE_NOT_EMPTY;
+            case DEFAULT_GROUP -> WorldLocalizationEntry.COMMAND_WORLD_GROUP_DELETE_DEFAULT_GROUP;
+            case HAS_SUB_GROUPS -> WorldLocalizationEntry.COMMAND_WORLD_GROUP_DELETE_HAS_SUB_GROUPS;
+            case CANCELLED -> WorldLocalizationEntry.COMMAND_WORLD_GROUP_DELETE_CANCELLED;
+            case CANCELLED_SILENTLY -> null;
+        };
+
+        if (localizationEntry != null) {
+            this.sendMessage(commandSender, localizationEntry, group, input);
+        }
+    }
+
+    private void sendMessage(@NotNull final CommandSender commandSender,
+                             @NotNull final WorldLocalizationEntry localizationEntry,
+                             @NotNull final WorldGroup group,
+                             @NotNull final String input) {
+        commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, localizationEntry)
+                .replaceText(builder -> builder.matchLiteral("%input%").replacement(input))
+                .replaceText(builder -> builder.matchLiteral("%group_id%").replacement(String.valueOf(group.getId())))
+                .replaceText(builder -> builder.matchLiteral("%group_name%").replacement(group.getName()))
+                .replaceText(builder -> builder.matchLiteral("%group_display_name%").replacement(group.getDisplayName()))
+                .replaceText(builder -> builder.matchLiteral("%colored_group_display_name%").replacement(group.getColoredDisplayName())));
     }
 
 }

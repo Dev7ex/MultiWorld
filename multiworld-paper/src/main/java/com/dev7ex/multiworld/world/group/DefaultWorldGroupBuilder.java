@@ -11,6 +11,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * @author Dev7ex
@@ -22,6 +23,9 @@ import org.jetbrains.annotations.NotNull;
 public class DefaultWorldGroupBuilder implements WorldGroupBuilder {
 
     private int id = -1;
+
+    @Nullable
+    private Integer parentId;
 
     @NonNull
     private String name;
@@ -46,11 +50,19 @@ public class DefaultWorldGroupBuilder implements WorldGroupBuilder {
             throw new IllegalStateException("World group ID must not be negative");
         }
 
-        if (this.name.isBlank()) {
+        if ((this.parentId != null) && (this.parentId < 0)) {
+            throw new IllegalStateException("World group parent ID must not be negative");
+        }
+
+        if ((this.parentId != null) && (this.parentId == this.id)) {
+            throw new IllegalStateException("World group must not be its own parent");
+        }
+
+        if ((this.name == null) || (this.name.isBlank())) {
             throw new IllegalStateException("World group name must not be blank");
         }
 
-        if (this.creatorName.isBlank()) {
+        if ((this.creatorName == null) || (this.creatorName.isBlank())) {
             throw new IllegalStateException("World group creator name must not be blank");
         }
 
@@ -59,7 +71,7 @@ public class DefaultWorldGroupBuilder implements WorldGroupBuilder {
         }
         final String resolvedDisplayName = ((this.displayName == null) || (this.displayName.isBlank())) ? this.name : this.displayName;
 
-        return new DefaultWorldGroup(this.id, this.name, resolvedDisplayName, this.color, this.icon, this.creatorName, this.registrationTimestamp);
+        return new DefaultWorldGroup(this.id, this.parentId, this.name, resolvedDisplayName, this.color, this.icon, this.creatorName, this.registrationTimestamp);
     }
 
 }

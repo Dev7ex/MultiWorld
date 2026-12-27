@@ -7,6 +7,7 @@ import com.dev7ex.multiworld.api.world.group.WorldGroup;
 import com.dev7ex.multiworld.api.world.group.WorldGroupFactory;
 import com.dev7ex.multiworld.api.world.group.WorldGroupRepository;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.sql.*;
 import java.util.HashMap;
@@ -26,6 +27,7 @@ public final class SqlWorldGroupRepository implements WorldGroupRepository {
     private static final String CREATE_TABLE = """
             CREATE TABLE IF NOT EXISTS multiworld_groups (
                 id INTEGER NOT NULL PRIMARY KEY,
+                parent_id INTEGER NULL,
                 name TEXT NOT NULL,
                 display_name TEXT NOT NULL,
                 color VARCHAR(7) NOT NULL,
@@ -33,6 +35,11 @@ public final class SqlWorldGroupRepository implements WorldGroupRepository {
                 creator_name TEXT NOT NULL,
                 registration_timestamp BIGINT NOT NULL
             )
+            """;
+
+    private static final String ADD_PARENT_ID = """
+            ALTER TABLE multiworld_groups
+            ADD COLUMN parent_id INTEGER NULL
             """;
 
     private static final String INSERT = """
@@ -43,8 +50,9 @@ public final class SqlWorldGroupRepository implements WorldGroupRepository {
                 icon,
                 creator_name,
                 registration_timestamp,
+                parent_id,
                 id
-            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
     private static final String UPDATE = """
@@ -54,7 +62,8 @@ public final class SqlWorldGroupRepository implements WorldGroupRepository {
                 color = ?,
                 icon = ?,
                 creator_name = ?,
-                registration_timestamp = ?
+                registration_timestamp = ?,
+                parent_id = ?
             WHERE id = ?
             """;
 
@@ -81,6 +90,16 @@ public final class SqlWorldGroupRepository implements WorldGroupRepository {
             SELECT * FROM multiworld_groups
             """;
 
+    private static final String FIND_ALL_BY_PARENT_ID = """
+            SELECT * FROM multiworld_groups
+            WHERE parent_id = ?
+            """;
+
+    private static final String FIND_ALL_ROOT_GROUPS = """
+            SELECT * FROM multiworld_groups
+            WHERE parent_id IS NULL
+            """;
+
     private final WorldGroupFactory groupFactory;
     private final SqlStorageProvider storageProvider;
     private final Executor executor;
@@ -98,6 +117,10 @@ public final class SqlWorldGroupRepository implements WorldGroupRepository {
              final Statement statement = connection.createStatement()) {
 
             statement.execute(SqlWorldGroupRepository.CREATE_TABLE);
+
+            if (!this.hasColumn(connection, "parent_id")) {
+                statement.execute(SqlWorldGroupRepository.ADD_PARENT_ID);
+            }
 
         } catch (final SQLException exception) {
             throw new RepositoryException("Can't initialize world group schema", exception);
@@ -212,20 +235,31 @@ public final class SqlWorldGroupRepository implements WorldGroupRepository {
     @NotNull
     public CompletableFuture<Map<Integer, WorldGroup>> findAll() {
         return this.execute(() -> {
-            final Map<Integer, WorldGroup> groups = new HashMap<>();
+            try (final Connection connection = this.storageProvider.getConnection();
+                 final PreparedStatement statement = connection.prepareStatement(SqlWorldGroupRepository.FIND_ALL)) {
+
+                return this.readAll(statement);
+            }
+        });
+    }
+
+    @Override
+    @NotNull
+    public CompletableFuture<Map<Integer, WorldGroup>> findAllByParentId(@Nullable final Integer parentId) {
+        return this.execute(() -> {
+            final String query = (parentId == null)
+                    ? SqlWorldGroupRepository.FIND_ALL_ROOT_GROUPS
+                    : SqlWorldGroupRepository.FIND_ALL_BY_PARENT_ID;
 
             try (final Connection connection = this.storageProvider.getConnection();
-                 final PreparedStatement statement = connection.prepareStatement(SqlWorldGroupRepository.FIND_ALL);
-                 final ResultSet resultSet = statement.executeQuery()) {
+                 final PreparedStatement statement = connection.prepareStatement(query)) {
 
-                while (resultSet.next()) {
-                    final WorldGroupData data = this.read(resultSet);
-
-                    groups.put(data.id(), data.toGroup(this.groupFactory));
+                if (parentId != null) {
+                    statement.setInt(1, parentId);
                 }
-            }
 
-            return Map.copyOf(groups);
+                return this.readAll(statement);
+            }
         });
     }
 
@@ -239,6 +273,22 @@ public final class SqlWorldGroupRepository implements WorldGroupRepository {
         }
     }
 
+    private boolean hasColumn(@NotNull final Connection connection, @NotNull final String columnName) throws SQLException {
+        try (final Statement statement = connection.createStatement();
+             final ResultSet resultSet = statement.executeQuery("SELECT * FROM multiworld_groups WHERE 1 = 0")) {
+
+            final ResultSetMetaData metadata = resultSet.getMetaData();
+
+            for (int index = 1; index <= metadata.getColumnCount(); index++) {
+                if (metadata.getColumnName(index).equalsIgnoreCase(columnName)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
     private void bind(@NotNull final PreparedStatement statement,
                       @NotNull final WorldGroupData data) throws SQLException {
         statement.setString(1, data.name());
@@ -247,13 +297,25 @@ public final class SqlWorldGroupRepository implements WorldGroupRepository {
         statement.setString(4, data.icon());
         statement.setString(5, data.creatorName());
         statement.setLong(6, data.registrationTimestamp());
-        statement.setInt(7, data.id());
+
+        if (data.parentId() == null) {
+            statement.setNull(7, Types.INTEGER);
+
+        } else {
+            statement.setInt(7, data.parentId());
+        }
+
+        statement.setInt(8, data.id());
     }
 
     @NotNull
     private WorldGroupData read(@NotNull final ResultSet resultSet) throws SQLException {
+        final int parentValue = resultSet.getInt("parent_id");
+        final Integer parentId = resultSet.wasNull() ? null : parentValue;
+
         return new WorldGroupData(
                 resultSet.getInt("id"),
+                parentId,
                 resultSet.getString("name"),
                 resultSet.getString("display_name"),
                 resultSet.getString("color"),
@@ -261,6 +323,21 @@ public final class SqlWorldGroupRepository implements WorldGroupRepository {
                 resultSet.getString("creator_name"),
                 resultSet.getLong("registration_timestamp")
         );
+    }
+
+    @NotNull
+    private Map<Integer, WorldGroup> readAll(@NotNull final PreparedStatement statement) throws SQLException {
+        final Map<Integer, WorldGroup> groups = new HashMap<>();
+
+        try (final ResultSet resultSet = statement.executeQuery()) {
+            while (resultSet.next()) {
+                final WorldGroupData data = this.read(resultSet);
+
+                groups.put(data.id(), data.toGroup(this.groupFactory));
+            }
+        }
+
+        return Map.copyOf(groups);
     }
 
     private void executeTransaction(@NotNull final SqlOperation operation) throws SQLException {

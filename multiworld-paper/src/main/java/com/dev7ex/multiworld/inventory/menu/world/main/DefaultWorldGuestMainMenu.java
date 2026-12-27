@@ -1,4 +1,4 @@
-package com.dev7ex.multiworld.inventory.menu.main;
+package com.dev7ex.multiworld.inventory.menu.world.main;
 
 import com.dev7ex.multiworld.api.inventory.menu.WorldInventoryMenu;
 import com.dev7ex.multiworld.api.inventory.menu.main.WorldGuestMainMenu;

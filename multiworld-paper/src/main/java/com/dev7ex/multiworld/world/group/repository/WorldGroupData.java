@@ -5,6 +5,7 @@ import com.dev7ex.multiworld.api.world.group.WorldGroupFactory;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
@@ -14,6 +15,7 @@ import java.util.Objects;
  */
 record WorldGroupData(
         int id,
+        @Nullable Integer parentId,
         String name,
         String displayName,
         String color,
@@ -26,6 +28,7 @@ record WorldGroupData(
     static WorldGroupData from(@NotNull final WorldGroup group) {
         return new WorldGroupData(
                 group.getId(),
+                group.getParentId(),
                 group.getName(),
                 group.getDisplayName(),
                 group.getColor().asHexString(),
@@ -39,6 +42,7 @@ record WorldGroupData(
     WorldGroup toGroup(@NotNull final WorldGroupFactory factory) {
         return factory.builder()
                 .id(this.id)
+                .parentId(this.parentId)
                 .name(this.name)
                 .displayName(this.displayName)
                 .color(Objects.requireNonNull(TextColor.fromHexString(this.color), "color"))

@@ -1,4 +1,4 @@
-package com.dev7ex.multiworld.inventory.menu.main;
+package com.dev7ex.multiworld.inventory.menu.world.main;
 
 import com.dev7ex.multicommon.api.inventory.itemstack.ItemStackBuilder;
 import com.dev7ex.multicommon.api.inventory.slot.EmptyInventorySlot;

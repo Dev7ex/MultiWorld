@@ -109,10 +109,23 @@ public enum WorldLocalizationEntry {
     COMMAND_WORLD_GENERATOR_LIST_MESSAGE("command.world.generator.list.message"),
     COMMAND_WORLD_GENERATOR_LIST_ENTRY,
 
-    COMMAND_WORLD_GROUP_CREATE_USAGE,
+    COMMAND_WORLD_GROUP_CREATE_USAGE("command.world.group.create.usage"),
+    COMMAND_WORLD_GROUP_CREATE_INVALID_PROPERTY("command.world.group.create.invalid-property"),
+    COMMAND_WORLD_GROUP_CREATE_INVALID_PROPERTY_VALUE("command.world.group.create.invalid-property-value"),
+    COMMAND_WORLD_GROUP_CREATE_INVALID_CREATOR_NAME("command.world.group.create.invalid-creator-name"),
+    COMMAND_WORLD_GROUP_CREATE_PARENT_NOT_FOUND("command.world.group.create.parent-not-found"),
+    COMMAND_WORLD_GROUP_CREATE_CANCELLED("command.world.group.create.cancelled"),
+    COMMAND_WORLD_GROUP_CREATE_FAILED("command.world.group.create.failed"),
     COMMAND_WORLD_GROUP_CREATE_SUCCESSFULLY_CREATED("command.world.group.create.successfully-created"),
 
-    COMMAND_WORLD_GROUP_DELETE_USAGE,
+    COMMAND_WORLD_GROUP_DELETE_USAGE("command.world.group.delete.usage"),
+    COMMAND_WORLD_GROUP_DELETE_NOT_FOUND("command.world.group.delete.not-found"),
+    COMMAND_WORLD_GROUP_DELETE_NOT_EMPTY("command.world.group.delete.not-empty"),
+    COMMAND_WORLD_GROUP_DELETE_DEFAULT_GROUP("command.world.group.delete.default-group"),
+    COMMAND_WORLD_GROUP_DELETE_HAS_SUB_GROUPS("command.world.group.delete.has-sub-groups"),
+    COMMAND_WORLD_GROUP_DELETE_CANCELLED("command.world.group.delete.cancelled"),
+    COMMAND_WORLD_GROUP_DELETE_FAILED("command.world.group.delete.failed"),
+    COMMAND_WORLD_GROUP_DELETE_SUCCESSFULLY_DELETED("command.world.group.delete.successfully-deleted"),
 
     COMMAND_WORLD_GROUP_EDIT_USAGE,
 
@@ -121,8 +134,16 @@ public enum WorldLocalizationEntry {
     COMMAND_WORLD_GROUP_HELP,
     COMMAND_WORLD_GROUP_HELP_USAGE,
 
-    COMMAND_WORLD_GROUP_LIST_USAGE,
-    COMMAND_WORLD_GROUP_LIST_MESSAGE,
+    COMMAND_WORLD_GROUP_INFO_USAGE("command.world.group.info.usage"),
+    COMMAND_WORLD_GROUP_INFO_MESSAGE("command.world.group.info.message"),
+    COMMAND_WORLD_GROUP_INFO_NOT_FOUND("command.world.group.info.not-found"),
+    COMMAND_WORLD_GROUP_INFO_NONE("command.world.group.info.none"),
+    COMMAND_WORLD_GROUP_INFO_SEPARATOR("command.world.group.info.separator"),
+
+    COMMAND_WORLD_GROUP_LIST_USAGE("command.world.group.list.usage"),
+    COMMAND_WORLD_GROUP_LIST_MESSAGE("command.world.group.list.message"),
+    COMMAND_WORLD_GROUP_LIST_ENTRY("command.world.group.list.entry"),
+    COMMAND_WORLD_GROUP_LIST_PAGINATION("command.world.group.list.pagination"),
 
     COMMAND_WORLD_GUI_USAGE,
 
@@ -291,6 +312,80 @@ public enum WorldLocalizationEntry {
     MESSAGE_VALIDATION_INVALID_BOOLEAN("message.validation.invalid-boolean"),
     MESSAGE_VALIDATION_INVALID_SELECTOR("message.validation.invalid-selector"),
     // MESSAGE STOP
+
+    INVENTORY_WORLD_GROUP_CREATE_TITLE("inventory.world.group.create.title"),
+    INVENTORY_WORLD_GROUP_CREATE_COMMAND_PROMPT("inventory.world.group.create.command-prompt"),
+
+    INVENTORY_WORLD_GROUP_CREATE_ITEM_NAME_NAME("inventory.world.group.create.item.name.name"),
+    INVENTORY_WORLD_GROUP_CREATE_ITEM_NAME_LORE("inventory.world.group.create.item.name.lore"),
+
+    INVENTORY_WORLD_GROUP_CREATE_ITEM_ID_NAME("inventory.world.group.create.item.id.name"),
+    INVENTORY_WORLD_GROUP_CREATE_ITEM_ID_LORE("inventory.world.group.create.item.id.lore"),
+
+    INVENTORY_WORLD_GROUP_CREATE_ITEM_DISPLAY_NAME_NAME("inventory.world.group.create.item.display-name.name"),
+    INVENTORY_WORLD_GROUP_CREATE_ITEM_DISPLAY_NAME_LORE("inventory.world.group.create.item.display-name.lore"),
+
+    INVENTORY_WORLD_GROUP_CREATE_ITEM_PARENT_GROUP_NAME("inventory.world.group.create.item.parent-group.name"),
+    INVENTORY_WORLD_GROUP_CREATE_ITEM_PARENT_GROUP_LORE("inventory.world.group.create.item.parent-group.lore"),
+
+    INVENTORY_WORLD_GROUP_CREATE_ITEM_COLOR_NAME("inventory.world.group.create.item.color.name"),
+    INVENTORY_WORLD_GROUP_CREATE_ITEM_COLOR_LORE("inventory.world.group.create.item.color.lore"),
+
+    INVENTORY_WORLD_GROUP_CREATE_ITEM_ICON_NAME("inventory.world.group.create.item.icon.name"),
+    INVENTORY_WORLD_GROUP_CREATE_ITEM_ICON_LORE("inventory.world.group.create.item.icon.lore"),
+
+    INVENTORY_WORLD_GROUP_CREATE_ITEM_CANCEL_NAME("inventory.world.group.create.item.cancel.name"),
+    INVENTORY_WORLD_GROUP_CREATE_ITEM_CANCEL_LORE("inventory.world.group.create.item.cancel.lore"),
+
+    INVENTORY_WORLD_GROUP_CREATE_ITEM_OVERVIEW_NAME("inventory.world.group.create.item.overview.name"),
+    INVENTORY_WORLD_GROUP_CREATE_ITEM_OVERVIEW_LORE("inventory.world.group.create.item.overview.lore"),
+
+    INVENTORY_WORLD_GROUP_CREATE_ITEM_CONFIRM_NAME("inventory.world.group.create.item.confirm.name"),
+    INVENTORY_WORLD_GROUP_CREATE_ITEM_CONFIRM_LORE("inventory.world.group.create.item.confirm.lore"),
+
+    INVENTORY_WORLD_GROUP_MAIN_TITLE("inventory.world.group.main.title"),
+    INVENTORY_WORLD_GROUP_MAIN_ITEM_GROUP_NAME("inventory.world.group.main.item.group.name"),
+    INVENTORY_WORLD_GROUP_MAIN_ITEM_GROUP_LORE("inventory.world.group.main.item.group.lore"),
+    INVENTORY_WORLD_GROUP_MAIN_ITEM_CREATE_GROUP_NAME("inventory.world.group.main.item.create-group.name"),
+    INVENTORY_WORLD_GROUP_MAIN_ITEM_CREATE_GROUP_LORE("inventory.world.group.main.item.create-group.lore"),
+    INVENTORY_WORLD_GROUP_MAIN_ITEM_DELETE_GROUP_NAME("inventory.world.group.main.item.delete-group.name"),
+    INVENTORY_WORLD_GROUP_MAIN_ITEM_DELETE_GROUP_LORE("inventory.world.group.main.item.delete-group.lore"),
+
+    INVENTORY_WORLD_GROUP_SETTINGS_TITLE("inventory.world.group.settings.title"),
+    INVENTORY_WORLD_GROUP_SETTINGS_EDIT_PROMPT("inventory.world.group.settings.edit-prompt"),
+
+    INVENTORY_WORLD_GROUP_SETTINGS_ITEM_NAME_NAME("inventory.world.group.settings.item.name.name"),
+    INVENTORY_WORLD_GROUP_SETTINGS_ITEM_NAME_LORE("inventory.world.group.settings.item.name.lore"),
+
+    INVENTORY_WORLD_GROUP_SETTINGS_ITEM_DISPLAY_NAME_NAME("inventory.world.group.settings.item.display-name.name"),
+    INVENTORY_WORLD_GROUP_SETTINGS_ITEM_DISPLAY_NAME_LORE("inventory.world.group.settings.item.display-name.lore"),
+
+    INVENTORY_WORLD_GROUP_SETTINGS_ITEM_COLOR_NAME("inventory.world.group.settings.item.color.name"),
+    INVENTORY_WORLD_GROUP_SETTINGS_ITEM_COLOR_LORE("inventory.world.group.settings.item.color.lore"),
+
+    INVENTORY_WORLD_GROUP_SETTINGS_ITEM_ICON_NAME("inventory.world.group.settings.item.icon.name"),
+    INVENTORY_WORLD_GROUP_SETTINGS_ITEM_ICON_LORE("inventory.world.group.settings.item.icon.lore"),
+
+    INVENTORY_WORLD_GROUP_SETTINGS_ITEM_PARENT_GROUP_NAME("inventory.world.group.settings.item.parent-group.name"),
+    INVENTORY_WORLD_GROUP_SETTINGS_ITEM_PARENT_GROUP_LORE("inventory.world.group.settings.item.parent-group.lore"),
+
+    INVENTORY_WORLD_GROUP_SETTINGS_ITEM_SUB_GROUPS_NAME("inventory.world.group.settings.item.sub-groups.name"),
+    INVENTORY_WORLD_GROUP_SETTINGS_ITEM_SUB_GROUPS_LORE("inventory.world.group.settings.item.sub-groups.lore"),
+
+    INVENTORY_WORLD_GROUP_SETTINGS_ITEM_WORLDS_NAME("inventory.world.group.settings.item.worlds.name"),
+    INVENTORY_WORLD_GROUP_SETTINGS_ITEM_WORLDS_LORE("inventory.world.group.settings.item.worlds.lore"),
+
+    INVENTORY_WORLD_GROUP_SETTINGS_ITEM_INFORMATION_NAME("inventory.world.group.settings.item.information.name"),
+    INVENTORY_WORLD_GROUP_SETTINGS_ITEM_INFORMATION_LORE("inventory.world.group.settings.item.information.lore"),
+
+    INVENTORY_WORLD_GROUP_SETTINGS_ITEM_DELETE_GROUP_NAME("inventory.world.group.settings.item.delete-group.name"),
+    INVENTORY_WORLD_GROUP_SETTINGS_ITEM_DELETE_GROUP_LORE("inventory.world.group.settings.item.delete-group.lore"),
+
+    INVENTORY_WORLD_GROUP_SETTINGS_ITEM_OVERVIEW_NAME("inventory.world.group.settings.item.overview.name"),
+    INVENTORY_WORLD_GROUP_SETTINGS_ITEM_OVERVIEW_LORE("inventory.world.group.settings.item.overview.lore"),
+
+    ITEM_NAVIGATION_BACK_NAME("item.navigation-back.name"),
+    ITEM_NAVIGATION_BACK_LORE("item.navigation-back.lore"),
 
     // INVENTORY WORLD MAIN ADMIN START
     INVENTORY_WORLD_MAIN_ADMIN_TITLE("inventory.world.main.admin.title"),

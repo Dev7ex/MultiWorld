@@ -4,6 +4,7 @@ import com.dev7ex.multiworld.api.world.group.WorldGroup;
 import lombok.*;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * @author Dev7ex
@@ -19,6 +20,10 @@ public class DefaultWorldGroup implements WorldGroup {
     @EqualsAndHashCode.Include
     @ToString.Include
     private final int id;
+
+    @Nullable
+    @ToString.Include
+    private Integer parentId;
 
     @NonNull
     @ToString.Include

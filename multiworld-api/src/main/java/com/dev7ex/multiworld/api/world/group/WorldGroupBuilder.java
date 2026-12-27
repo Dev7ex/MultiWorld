@@ -3,12 +3,14 @@ package com.dev7ex.multiworld.api.world.group;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Represents a fluent builder for constructing {@link WorldGroup} instances.
  *
  * <p>The builder provides a configurable construction process for world group
- * identification, presentation properties and registration metadata.</p>
+ * identification, hierarchical relationships, presentation properties and
+ * registration metadata.</p>
  *
  * <p>Required properties must be specified before invoking {@link #build()}.
  * Optional properties may be initialized with implementation-specific defaults.</p>
@@ -26,6 +28,18 @@ public interface WorldGroupBuilder {
      */
     @NotNull
     WorldGroupBuilder id(final int id);
+
+    /**
+     * Specifies the numeric identifier of the parent world group.
+     *
+     * <p>A {@code null} parent identifier indicates that the resulting
+     * world group is a root group.</p>
+     *
+     * @param parentId the parent group identifier, or {@code null}
+     * @return this builder for method chaining
+     */
+    @NotNull
+    WorldGroupBuilder parentId(@Nullable final Integer parentId);
 
     /**
      * Specifies the internal name of the world group.
@@ -84,6 +98,32 @@ public interface WorldGroupBuilder {
      */
     @NotNull
     WorldGroupBuilder registrationTimestamp(final long registrationTimestamp);
+
+    /**
+     * Specifies the parent world group.
+     *
+     * <p>The identifier of the specified group is used as the parent
+     * identifier without retaining a reference to the group instance.</p>
+     *
+     * @param parent the parent world group
+     * @return this builder for method chaining
+     */
+    @NotNull
+    default WorldGroupBuilder parent(@NotNull final WorldGroup parent) {
+        return this.parentId(parent.getId());
+    }
+
+    /**
+     * Configures the world group as a root group.
+     *
+     * <p>Any previously specified parent identifier is removed.</p>
+     *
+     * @return this builder for method chaining
+     */
+    @NotNull
+    default WorldGroupBuilder root() {
+        return this.parentId(null);
+    }
 
     /**
      * Constructs a new world group using the currently configured properties.

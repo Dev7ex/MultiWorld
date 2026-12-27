@@ -6,11 +6,9 @@ import com.dev7ex.multiworld.api.MultiWorldApi;
 import com.dev7ex.multiworld.api.world.group.WorldGroup;
 import com.dev7ex.multiworld.api.world.group.WorldGroupFactory;
 import com.dev7ex.multiworld.api.world.group.WorldGroupRepository;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import com.google.gson.*;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -22,11 +20,13 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.function.Predicate;
 
 /**
  * @author Dev7ex
@@ -144,7 +144,6 @@ public final class JsonWorldGroupRepository implements WorldGroupRepository {
             if (!root.has(key)) {
                 return Optional.empty();
             }
-
             final WorldGroupData data = this.deserialize(id, root.getAsJsonObject(key));
 
             return Optional.of(data.toGroup(this.groupFactory));
@@ -154,24 +153,36 @@ public final class JsonWorldGroupRepository implements WorldGroupRepository {
     @Override
     @NotNull
     public CompletableFuture<Map<Integer, WorldGroup>> findAll() {
-        return this.execute(() -> {
-            final Map<Integer, WorldGroup> groups = new HashMap<>();
+        return this.execute(() -> this.readAll(data -> true));
+    }
 
-            this.read().entrySet().forEach(entry -> {
-                final int id = Integer.parseInt(entry.getKey());
-                final WorldGroupData data = this.deserialize(id, entry.getValue().getAsJsonObject());
+    @Override
+    @NotNull
+    public CompletableFuture<Map<Integer, WorldGroup>> findAllByParentId(@Nullable final Integer parentId) {
+        return this.execute(() -> this.readAll(data -> Objects.equals(data.parentId(), parentId)));
+    }
 
+    @NotNull
+    private Map<Integer, WorldGroup> readAll(@NotNull final Predicate<WorldGroupData> filter) throws IOException {
+        final Map<Integer, WorldGroup> groups = new HashMap<>();
+
+        this.read().entrySet().forEach(entry -> {
+            final int id = Integer.parseInt(entry.getKey());
+            final WorldGroupData data = this.deserialize(id, entry.getValue().getAsJsonObject());
+
+            if (filter.test(data)) {
                 groups.put(id, data.toGroup(this.groupFactory));
-            });
-
-            return Map.copyOf(groups);
+            }
         });
+
+        return Map.copyOf(groups);
     }
 
     @NotNull
     private JsonObject serialize(@NotNull final WorldGroupData data) {
         final JsonObject object = new JsonObject();
 
+        object.addProperty("parent-id", data.parentId());
         object.addProperty("name", data.name());
         object.addProperty("display-name", data.displayName());
         object.addProperty("color", data.color());
@@ -184,8 +195,15 @@ public final class JsonWorldGroupRepository implements WorldGroupRepository {
 
     @NotNull
     private WorldGroupData deserialize(final int id, @NotNull final JsonObject object) {
+        final JsonElement parentElement = object.get("parent-id");
+
+        final Integer parentId = ((parentElement == null) || (parentElement.isJsonNull()))
+                ? null
+                : parentElement.getAsInt();
+
         return new WorldGroupData(
                 id,
+                parentId,
                 object.get("name").getAsString(),
                 object.get("display-name").getAsString(),
                 object.get("color").getAsString(),
@@ -212,7 +230,6 @@ public final class JsonWorldGroupRepository implements WorldGroupRepository {
             this.writeFile(this.file, root);
             return;
         }
-
         final Path temporaryFile = Files.createTempFile(
                 this.file.getParent(),
                 "group-",

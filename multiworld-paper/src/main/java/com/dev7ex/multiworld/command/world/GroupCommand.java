@@ -9,7 +9,11 @@ import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.command.world.group.CreateCommand;
+import com.dev7ex.multiworld.command.world.group.DeleteCommand;
+import com.dev7ex.multiworld.command.world.group.GuiCommand;
 import com.dev7ex.multiworld.command.world.group.HelpCommand;
+import com.dev7ex.multiworld.command.world.group.InfoCommand;
+import com.dev7ex.multiworld.command.world.group.ListCommand;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -33,8 +37,12 @@ public class GroupCommand extends PaperCommand implements ArgumentTabCompleter {
         this.localizationManager = plugin.getLocalizationManager();
         this.helpCommand = new HelpCommand(plugin);
 
+        this.registerSubCommand(new GuiCommand(plugin));
         this.registerSubCommand(new CreateCommand(plugin));
+        this.registerSubCommand(new DeleteCommand(plugin));
         this.registerSubCommand(this.helpCommand);
+        this.registerSubCommand(new ListCommand(plugin));
+        this.registerSubCommand(new InfoCommand(plugin));
     }
 
     @Override
