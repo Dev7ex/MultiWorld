@@ -28,8 +28,17 @@ import java.util.function.Consumer;
  */
 public final class DefaultWorldSearchMenu extends WorldInventoryMenu {
 
-    private static final String CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789_-.: ";
+    private static final String CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789_-.: äöüß";
     private static final int MAX_LENGTH = 64;
+    private static final Material[] LETTER_ICONS = {
+            Material.APPLE, Material.BREAD, Material.CARROT, Material.DIAMOND,
+            Material.EMERALD, Material.FEATHER, Material.GOLD_INGOT, Material.HONEY_BOTTLE,
+            Material.IRON_INGOT, Material.JUKEBOX, Material.KELP, Material.LANTERN,
+            Material.MAP, Material.NETHER_STAR, Material.OAK_LOG, Material.PAPER,
+            Material.QUARTZ, Material.REDSTONE, Material.SUGAR, Material.TNT,
+            Material.BUCKET, Material.VINE, Material.WHEAT, Material.CROSSBOW,
+            Material.YELLOW_DYE, Material.ZOMBIE_HEAD
+    };
 
     private final MultiWorldPlugin plugin = MultiWorldPlugin.getInstance();
     private final WorldLocalizationManager localizationManager = this.plugin.getLocalizationManager();
@@ -80,11 +89,15 @@ public final class DefaultWorldSearchMenu extends WorldInventoryMenu {
             final char character = DefaultWorldSearchMenu.CHARACTERS.charAt(slot);
             final Component display = character == ' '
                     ? this.localizationManager.resolveComponent(super.getPlayer(), WorldLocalizationEntry.INVENTORY_WORLD_SEARCH_SPACE)
-                    : Component.text(String.valueOf(character).toUpperCase(java.util.Locale.ROOT));
-            super.setSlot(slot, new InventorySlot(new ItemStackBuilder(Material.PAPER)
+                    : Component.text(character == 'ß' ? "ß" : String.valueOf(character).toUpperCase(java.util.Locale.ROOT));
+            final ItemStack key = new ItemStackBuilder(DefaultWorldSearchMenu.icon(character))
                     .editMeta(ItemMeta.class, meta -> meta.displayName(display.decoration(TextDecoration.ITALIC, false)))
-                    .build(), event -> {
-                if (this.query.length() < DefaultWorldSearchMenu.MAX_LENGTH) {
+                    .build();
+            if (character >= '1' && character <= '9') {
+                key.setAmount(character - '0');
+            }
+            super.setSlot(slot, new InventorySlot(key, event -> {
+                if (!this.completed && this.query.length() < DefaultWorldSearchMenu.MAX_LENGTH) {
                     this.query += character;
                     this.onUpdate();
                     this.playClick();
@@ -118,6 +131,26 @@ public final class DefaultWorldSearchMenu extends WorldInventoryMenu {
         }));
         super.setSlot(53, new InventorySlot(this.item(Material.LIME_DYE,
                 WorldLocalizationEntry.INVENTORY_WORLD_SEARCH_APPLY), event -> this.finish(true)));
+    }
+
+    @NotNull
+    private static Material icon(final char character) {
+        if (character >= 'a' && character <= 'z') {
+            return DefaultWorldSearchMenu.LETTER_ICONS[character - 'a'];
+        }
+        return switch (character) {
+            case '0' -> Material.SNOWBALL;
+            case '_' -> Material.IRON_NUGGET;
+            case '-' -> Material.STICK;
+            case '.' -> Material.STONE_BUTTON;
+            case ':' -> Material.REPEATER;
+            case ' ' -> Material.WHITE_DYE;
+            case 'ä' -> Material.GOLDEN_APPLE;
+            case 'ö' -> Material.OAK_SAPLING;
+            case 'ü' -> Material.WATER_BUCKET;
+            case 'ß' -> Material.BROWN_DYE;
+            default -> Material.PAPER;
+        };
     }
 
     @NotNull
