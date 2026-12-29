@@ -83,7 +83,8 @@
             {
               "text": ""
             }
-          ]
+          ],
+          "usage": "%prefix% §cVerwendung: /world backup help [Seite]"
         },
         "list": {
           "usage": "%prefix% §cVerwendung: /world backup list <Welt>",
@@ -228,7 +229,8 @@
             {
               "text": ""
             }
-          ]
+          ],
+          "usage": "%prefix% §cVerwendung: /world config help [Seite]"
         },
         "reload": {
           "usage": "%prefix% §cVerwendung: /world config reload",
@@ -322,7 +324,8 @@
             {
               "text": ""
             }
-          ]
+          ],
+          "usage": "%prefix% §cVerwendung: /world generator help [Seite]"
         },
         "list": {
           "usage": "%prefix% §cVerwendung: /world generator list [Seite]",
@@ -403,11 +406,11 @@
               }
             },
             {
-              "text": "§7» §7/world group §bedit §7<Gruppe> <Eigenschaft> <Wert>",
-              "hover": "§7Bearbeitet eine Eigenschaft der Weltgruppe\n\n§9Beispiel: §7/world group edit farming\n\n§a§n§oKlicke, um diesen Befehl in den Chat zu übernehmen",
+              "text": "§7» §7/world group §bmodify §7<Gruppe> --<Eigenschaft> <Wert>",
+              "hover": "§7Bearbeitet Eigenschaften einer Weltgruppe\n\n§9Beispiel: §7/world group modify farming --color #FFAA00\n\n§a§n§oKlicke, um diesen Befehl in den Chat zu übernehmen",
               "click": {
                 "action": "SUGGEST_COMMAND",
-                "text": "/world group edit "
+                "text": "/world group modify "
               }
             },
             {
@@ -446,7 +449,8 @@
             {
               "text": ""
             }
-          ]
+          ],
+          "usage": "%prefix% §cVerwendung: /world group help [Seite]"
         },
         "info": {
           "usage": "%prefix% §7Verwendung: §b/world group info §7<Gruppe>",
@@ -454,20 +458,48 @@
           "none": "§8Keine",
           "separator": "§7, ",
           "message": [
-            {"text": "§7Informationen zur Weltgruppe %colored_group_display_name%"},
-            {"text": ""},
-            {"text": "§7» §7ID: §b%group_id%"},
-            {"text": "§7» §7Name: §b%group_name%"},
-            {"text": "§7» §7Anzeigename: %colored_group_display_name%"},
-            {"text": "§7» §7Farbe: §b%group_color%"},
-            {"text": "§7» §7Icon: §b%group_icon%"},
-            {"text": ""},
-            {"text": "§7» §7Ersteller: §b%creator_name%"},
-            {"text": "§7» §7Registriert am: §b%registration_timestamp%"},
-            {"text": ""},
-            {"text": "§7» §7Übergeordnete Gruppe: %parent_group%"},
-            {"text": "§7» §7Untergruppen §8(§b%sub_group_count%§8)§7: %sub_groups%"},
-            {"text": ""}
+            {
+              "text": "§7Informationen zur Weltgruppe %colored_group_display_name%"
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§7» §7ID: §b%group_id%"
+            },
+            {
+              "text": "§7» §7Name: §b%group_name%"
+            },
+            {
+              "text": "§7» §7Anzeigename: %colored_group_display_name%"
+            },
+            {
+              "text": "§7» §7Farbe: §b%group_color%"
+            },
+            {
+              "text": "§7» §7Icon: §b%group_icon%"
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§7» §7Ersteller: §b%creator_name%"
+            },
+            {
+              "text": "§7» §7Registriert am: §b%registration_timestamp%"
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§7» §7Übergeordnete Gruppe: %parent_group%"
+            },
+            {
+              "text": "§7» §7Untergruppen §8(§b%sub_group_count%§8)§7: %sub_groups%"
+            },
+            {
+              "text": ""
+            }
           ]
         },
         "list": {
@@ -480,18 +512,21 @@
           "pagination": "§7Seite: §b%current_page%§7/§b%maximum_pages% §8[%previous_page% §8| %next_page%§8]"
         },
         "modify": {
-          "usage": "%prefix% §cVerwendung: /world group modify <Gruppe> <Optionen>",
-          "invalid-property": "%prefix% §7Die Eigenschaft §e%property% §7ist §cungültig",
-          "invalid-property-value": "%prefix% §7Der Wert §e%input% §7ist für die Eigenschaft §e%property% §cungültig",
-          "duplicate-property": "%prefix% §7Die Eigenschaft §e%property% §7wurde mehrfach angegeben",
-          "not-found": "%prefix% §7Die Weltgruppe §a%group_name% §7existiert §cnicht",
-          "name-already-exists": "%prefix% §cDer angegebene Gruppenname ist bereits vergeben",
-          "default-group": "%prefix% §7Die Standardgruppe kann keiner übergeordneten Gruppe zugewiesen werden",
-          "parent-not-found": "%prefix% §7Die angegebene übergeordnete Gruppe existiert §cnicht",
+          "usage": "%prefix% §cVerwendung: /world group modify <Gruppe> --<Eigenschaft> <Wert> [...]",
+          "invalid-property": "%prefix% §cDie Eigenschaft §e%property% §cist ungültig",
+          "duplicate-property": "%prefix% §cDie Eigenschaft §e%property% §cwurde mehrfach angegeben",
+          "invalid-property-value": "%prefix% §cDer Wert §e%input% §cist für die Eigenschaft §e%property% §cungültig",
+          "not-found": "%prefix% §7Die Weltgruppe §c%group_name% §7existiert nicht",
+          "name-already-exists": "%prefix% §cDer neue Gruppenname ist bereits vergeben",
+          "default-group": "%prefix% §cDie Standardgruppe kann keiner übergeordneten Gruppe zugewiesen werden",
+          "parent-not-found": "%prefix% §cDie übergeordnete Gruppe wurde nicht gefunden",
           "circular-hierarchy": "%prefix% §cDiese Änderung würde eine zyklische Gruppenhierarchie erzeugen",
-          "failed": "%prefix% §7Die Weltgruppe §a%group_name% §7konnte §cnicht §7bearbeitet werden",
-          "successfully-modified": "%prefix% §7Die Weltgruppe %colored_group_display_name% §7wurde erfolgreich bearbeitet",
-          "cancelled": "%prefix% §7Das Bearbeiten der Weltgruppe §a%group_name% §7wurde §cabgebrochen"
+          "failed": "%prefix% §7Die Weltgruppe §c%group_name% §7konnte nicht bearbeitet werden",
+          "cancelled": "%prefix% §7Das Bearbeiten der Weltgruppe §a%group_name% §7wurde §cabgebrochen",
+          "successfully-modified": "%prefix% §7Die Weltgruppe %colored_group_display_name% §7wurde erfolgreich bearbeitet"
+        },
+        "gui": {
+          "usage": "%prefix% §cVerwendung: /world group gui"
         }
       },
       "gui": {
@@ -1035,231 +1070,6 @@
   },
   "inventory": {
     "world": {
-      "generator-select": {
-        "title": "§bWeltgenerator auswählen",
-        "item": {
-          "generator": {
-            "name": "§b%generator_key%",
-            "lore": [
-              "",
-              "§7Verwendet diesen Generator",
-              "§7zur Generierung deiner Welt",
-              "",
-              "§eKlick §8- §7Generator auswählen"
-            ]
-          },
-          "default-generator": {
-            "name": "§aStandardgenerator",
-            "lore": [
-              "",
-              "§7Verwendet die standardmäßige",
-              "§7Minecraft-Weltgenerierung",
-              "",
-              "§eKlick §8- §7Standardgenerator auswählen"
-            ]
-          }
-        }
-      },
-      "environment-select": {
-        "title": "§bWeltumgebung auswählen",
-        "item": {
-          "overworld": {
-            "name": "§aOberwelt",
-            "lore": [
-              "",
-              "§7Die klassische Minecraft-Oberwelt",
-              "§7mit natürlichen Landschaften und Biomen",
-              "",
-              "§eLinksklick §8- §7Umgebung auswählen"
-            ]
-          },
-          "nether": {
-            "name": "§cNether",
-            "lore": [
-              "",
-              "§7Eine höllische Dimension mit",
-              "§7Lava, Festungen und gefährlichen Kreaturen",
-              "",
-              "§eLinksklick §8- §7Umgebung auswählen"
-            ]
-          },
-          "the-end": {
-            "name": "§5Das Ende",
-            "lore": [
-              "",
-              "§7Eine mysteriöse Dimension mit",
-              "§7schwebenden Inseln und Leere",
-              "",
-              "§eLinksklick §8- §7Umgebung auswählen"
-            ]
-          }
-        }
-      },
-      "type-select": {
-        "title": "§bWelttyp auswählen",
-        "item": {
-          "normal": {
-            "name": "§aNormal",
-            "lore": [
-              "",
-              "§7Standardmäßige Weltgenerierung",
-              "§7mit natürlichen Landschaften und Biomen",
-              "",
-              "§eLinksklick §8- §7Welttyp auswählen"
-            ]
-          },
-          "flat": {
-            "name": "§aFlachland",
-            "lore": [
-              "",
-              "§7Eine vollständig flache Welt",
-              "§7Ideal für Bauprojekte",
-              "",
-              "§eLinksklick §8- §7Welttyp auswählen"
-            ]
-          },
-          "large-biomes": {
-            "name": "§aGroße Biome",
-            "lore": [
-              "",
-              "§7Eine Welt mit deutlich größeren Biomen",
-              "§7und weitläufigen Landschaften",
-              "",
-              "§eLinksklick §8- §7Welttyp auswählen"
-            ]
-          },
-          "amplified": {
-            "name": "§aZerklüftet",
-            "lore": [
-              "",
-              "§7Eine Welt mit extremen Höhenunterschieden",
-              "§7und gewaltigen Gebirgslandschaften",
-              "",
-              "§eLinksklick §8- §7Welttyp auswählen"
-            ]
-          }
-        }
-      },
-      "create": {
-        "title": "§bWelt erstellen",
-        "input": {
-          "world-name": {
-            "title": "Weltnamen eingeben",
-            "invalid": "Ungültiger Weltname",
-            "already-exists": "Diese Welt existiert bereits"
-          },
-          "seed": {
-            "title": "Seed eingeben",
-            "invalid": "Ungültiger Seed"
-          }
-        },
-        "item": {
-          "environment-select": {
-            "name": "§7Umgebung auswählen",
-            "lore": [
-              "",
-              "§7Umgebung: §a%world_environment%",
-              "",
-              "§eKlicke, um die Umgebung zu ändern",
-              ""
-            ]
-          },
-          "world-name": {
-            "name": "§7Weltnamen festlegen",
-            "lore": [
-              "",
-              "§7Name: §a%world_name%",
-              "",
-              "§eKlicke, um einen Namen einzugeben",
-              ""
-            ]
-          },
-          "world-type": {
-            "name": "§7Welttyp auswählen",
-            "lore": [
-              "",
-              "§7Welttyp: §a%world_type%",
-              "",
-              "§eKlicke, um den Welttyp zu ändern",
-              ""
-            ]
-          },
-          "structures-enabled": {
-            "name": "§7Strukturgenerierung: §aAktiviert",
-            "lore": [
-              "",
-              "§7Strukturen werden generiert",
-              "",
-              "§eKlicke, um Strukturen zu deaktivieren",
-              ""
-            ]
-          },
-          "structures-disabled": {
-            "name": "§7Strukturgenerierung: §cDeaktiviert",
-            "lore": [
-              "",
-              "§7Strukturen werden nicht generiert",
-              "",
-              "§eKlicke, um Strukturen zu aktivieren",
-              ""
-            ]
-          },
-          "hardcore-enabled": {
-            "name": "§7Hardcore: §aAktiviert",
-            "lore": [
-              "",
-              "§eKlicke, um Hardcore zu deaktivieren",
-              ""
-            ]
-          },
-          "hardcore-disabled": {
-            "name": "§7Hardcore: §cDeaktiviert",
-            "lore": [
-              "",
-              "§eKlicke, um Hardcore zu aktivieren",
-              ""
-            ]
-          },
-          "generator-select": {
-            "name": "§7Weltgenerator auswählen",
-            "lore": [
-              "",
-              "§7Generator: §a%generator%",
-              "",
-              "§eLinksklick §8- §7Generator auswählen",
-              "§eRechtsklick §8- §7Generator zurücksetzen",
-              ""
-            ]
-          },
-          "seed-input": {
-            "name": "§7Seed festlegen",
-            "lore": [
-              "",
-              "§7Seed: §a%seed%",
-              "",
-              "§eLinksklick §8- §7Seed eingeben",
-              "§eRechtsklick §8- §7Zufälligen Seed generieren",
-              ""
-            ]
-          },
-          "finalize": {
-            "name": "§aWelt erstellen",
-            "lore": [
-              "",
-              "§7Name: §a%world_name%",
-              "§7Umgebung: §a%world_environment%",
-              "§7Welttyp: §a%world_type%",
-              "§7Generator: §a%generator%",
-              "§7Seed: §a%seed%",
-              "§7Strukturen: %structures%",
-              "§7Hardcore: %hardcore%",
-              "",
-              "§aKlicke, um die Welt zu erstellen",
-              ""
-            ]
-          }
-        }
-      },
       "main": {
         "admin": {
           "title": "§bWelten §7| §fSeite %current_page%",
@@ -1274,6 +1084,11 @@
                 "§7Geladen: %loaded%",
                 "§7Spieler: %world_player_count%",
                 "§7Gruppe: %world_group_display_name%",
+                "",
+                "§eLinksklick §8- §7Teleportieren",
+                "§eRechtsklick §8- §7Einstellungen öffnen",
+                "§eShift-Linksklick §8- §7Informationen anzeigen",
+                "§eShift-Rechtsklick §8- §7Laden / Entladen vorbereiten",
                 ""
               ]
             },
@@ -1296,16 +1111,56 @@
               ]
             },
             "groups": {
-              "name": "§7Verwalte deine §bWeltgruppen",
+              "name": "§7Verwalte §bWeltgruppen",
               "lore": [
                 "",
-                "§7Öffnet die Übersicht aller",
-                "§7Weltgruppen und Untergruppen",
+                "§7Öffnet die Übersicht der Weltgruppen",
+                ""
+              ]
+            },
+            "search": {
+              "name": "§7Welten §bsuchen",
+              "lore": [
                 "",
-                "§eKlicke, um das Menü zu öffnen",
+                "§7Suche: §a%search_query%",
+                "",
+                "§eLinksklick §8- §7Suche eingeben",
+                "§eRechtsklick §8- §7Suche zurücksetzen",
+                ""
+              ]
+            },
+            "filter": {
+              "name": "§7Filter und Sortierung",
+              "lore": [
+                "",
+                "§7Filter: §a%filter%",
+                "§7Sortierung: §a%sort%",
+                "",
+                "§eLinksklick §8- §7Nächster Filter",
+                "§eRechtsklick §8- §7Sortierung ändern",
+                "§eShift-Klick §8- §7Alles zurücksetzen",
                 ""
               ]
             }
+          },
+          "search": {
+            "all": "Alle Welten"
+          },
+          "filter": {
+            "all": "Alle Welten",
+            "loaded": "Geladene Welten",
+            "unloaded": "Ungeladene Welten",
+            "overworld": "Oberwelt",
+            "nether": "Nether",
+            "the-end": "Das Ende"
+          },
+          "sort": {
+            "name": "Name (A–Z)",
+            "oldest": "Älteste zuerst",
+            "newest": "Neueste zuerst",
+            "loaded-first": "Geladene zuerst",
+            "group": "Weltgruppe (ID)",
+            "players": "Spieleranzahl"
           }
         },
         "guest": {
@@ -1324,9 +1179,152 @@
         }
       },
       "group": {
+        "main": {
+          "title": "§bWeltgruppen §7| §fSeite %current_page%",
+          "item": {
+            "group": {
+              "name": "%group_colored_display_name%",
+              "lore": [
+                "",
+                "§7ID: §a%group_id%",
+                "§7Ersteller: §a%creator_name%",
+                "§7Registriert am: §a%registration_timestamp%",
+                "§7Welten: §a%group_world_count%",
+                "§7Untergruppen: §a%group_sub_group_count%",
+                "",
+                "§eLinksklick §8- §7Gruppe öffnen",
+                "§eRechtsklick §8- §7Einstellungen öffnen",
+                ""
+              ]
+            },
+            "create-group": {
+              "name": "§7Erstelle eine neue §bWeltgruppe",
+              "lore": [
+                "",
+                "§7Sendet einen anklickbaren Befehl",
+                "§7zum Erstellen einer Weltgruppe",
+                ""
+              ]
+            },
+            "delete-group": {
+              "name": "§7Lösche eine existierende §cWeltgruppe",
+              "lore": [
+                "",
+                "§7Sendet einen anklickbaren Befehl",
+                "§7zum Löschen einer Weltgruppe",
+                ""
+              ]
+            }
+          }
+        },
+        "settings": {
+          "title": "§bWeltgruppeneinstellungen",
+          "edit-prompt": "%prefix% §7Klicke hier, um die Eigenschaft §b%property% §7zu bearbeiten",
+          "item": {
+            "name": {
+              "name": "§7Name ändern",
+              "lore": [
+                "",
+                "§7Aktueller Wert: §a%group_name%",
+                "",
+                "§eKlicke, um den Namen zu ändern",
+                ""
+              ]
+            },
+            "display-name": {
+              "name": "§7Anzeigename ändern",
+              "lore": [
+                "",
+                "§7Aktueller Wert: §a%group_display_name%",
+                "",
+                "§eKlicke, um den Anzeigenamen zu ändern",
+                ""
+              ]
+            },
+            "color": {
+              "name": "§7Farbe ändern",
+              "lore": [
+                "",
+                "§7Aktueller Wert: §a%group_color%",
+                "",
+                "§eKlicke, um die Farbe zu ändern",
+                ""
+              ]
+            },
+            "icon": {
+              "name": "§7Icon ändern",
+              "lore": [
+                "",
+                "§7Aktueller Wert: §a%group_icon%",
+                "",
+                "§eKlicke, um das Icon zu ändern",
+                ""
+              ]
+            },
+            "parent-group": {
+              "name": "§7Übergeordnete Gruppe",
+              "lore": [
+                "",
+                "§7Gruppe: §a%parent_group_display_name%",
+                "",
+                "§eKlicke, um die übergeordnete Gruppe zu ändern",
+                ""
+              ]
+            },
+            "sub-groups": {
+              "name": "§7Untergruppen",
+              "lore": [
+                "",
+                "§7Untergruppen: §a%group_sub_group_count%",
+                "",
+                "§eKlicke, um Untergruppen zu verwalten",
+                ""
+              ]
+            },
+            "worlds": {
+              "name": "§7Zugewiesene Welten",
+              "lore": [
+                "",
+                "§7Welten: §a%group_world_count%",
+                ""
+              ]
+            },
+            "information": {
+              "name": "§7Gruppeninformationen",
+              "lore": [
+                "",
+                "§7ID: §a%group_id%",
+                "§7Name: §a%group_name%",
+                "§7Ersteller: §a%creator_name%",
+                "§7Registriert am: §a%registration_timestamp%",
+                ""
+              ]
+            },
+            "delete-group": {
+              "name": "§cGruppe löschen",
+              "lore": [
+                "",
+                "§7Bereitet das Löschen dieser Gruppe vor",
+                "",
+                "§cKlicke, um fortzufahren",
+                ""
+              ]
+            },
+            "overview": {
+              "name": "%group_colored_display_name%",
+              "lore": [
+                "",
+                "§7ID: §a%group_id%",
+                "§7Welten: §a%group_world_count%",
+                "§7Untergruppen: §a%group_sub_group_count%",
+                ""
+              ]
+            }
+          }
+        },
         "create": {
           "title": "§bWeltgruppe erstellen",
-          "command-prompt": "%prefix% §7Klicke hier, um die konfigurierte Weltgruppe individuell anzupassen und zu erstellen",
+          "command-prompt": "%prefix% §7Klicke hier, um die konfigurierte Weltgruppe anzupassen und zu erstellen",
           "item": {
             "name": {
               "name": "§7Name",
@@ -1334,7 +1332,7 @@
                 "",
                 "§7Aktueller Wert: §a%group_name%",
                 "",
-                "§eLinksklick §8- §7Individuellen Namen eingeben",
+                "§eLinksklick §8- §7Eigenen Namen eingeben",
                 "§eRechtsklick §8- §7Erstellernamen verwenden oder zurücksetzen",
                 ""
               ]
@@ -1420,155 +1418,342 @@
               "lore": [
                 "",
                 "§7Erstellt die Weltgruppe mit den",
-                "§7ausgewählten Einstellungen",
+                "§7gewählten Einstellungen",
                 "",
                 "§aKlicke, um fortzufahren",
                 ""
               ]
             }
           }
-        },
-        "main": {
-          "title": "§bWeltgruppen §7| §fSeite %current_page%",
-          "item": {
-            "group": {
-              "name": "%group_colored_display_name%",
-              "lore": [
-                "",
-                "§7ID: §a%group_id%",
-                "§7Ersteller: §a%creator_name%",
-                "§7Registriert am: §a%registration_timestamp%",
-                "§7Welten: §a%group_world_count%",
-                "§7Untergruppen: §a%group_sub_group_count%",
-                "",
-                "§eLinksklick §8- §7Gruppe öffnen",
-                "§eRechtsklick §8- §7Einstellungen öffnen",
-                ""
-              ]
-            },
-            "create-group": {
-              "name": "§7Erstelle eine neue §bWeltgruppe",
-              "lore": [
-                "",
-                "§7Sendet einen anklickbaren Befehl",
-                "§7zum Erstellen einer Weltgruppe",
-                ""
-              ]
-            },
-            "delete-group": {
-              "name": "§7Lösche eine existierende §cWeltgruppe",
-              "lore": [
-                "",
-                "§7Sendet einen anklickbaren Befehl",
-                "§7zum Löschen einer Weltgruppe",
-                ""
-              ]
-            }
+        }
+      },
+      "environment-select": {
+        "title": "§bWeltumgebung auswählen",
+        "item": {
+          "overworld": {
+            "name": "§aOberwelt",
+            "lore": [
+              "",
+              "§7Eine gewöhnliche Minecraft-Oberwelt",
+              ""
+            ]
+          },
+          "nether": {
+            "name": "§cNether",
+            "lore": [
+              "",
+              "§7Eine Welt voller Lava und Feuer",
+              ""
+            ]
+          },
+          "the-end": {
+            "name": "§5Das Ende",
+            "lore": [
+              "",
+              "§7Eine Welt aus schwebenden Endinseln",
+              ""
+            ]
+          }
+        }
+      },
+      "type-select": {
+        "title": "§bWelttyp auswählen",
+        "item": {
+          "normal": {
+            "name": "§aNormal",
+            "lore": [
+              "",
+              "§7Der gewöhnliche Minecraft-Welttyp",
+              ""
+            ]
+          },
+          "flat": {
+            "name": "§aFlachland",
+            "lore": [
+              "",
+              "§7Eine flache Welt",
+              ""
+            ]
+          },
+          "large-biomes": {
+            "name": "§aGroße Biome",
+            "lore": [
+              "",
+              "§7Eine Welt mit größeren Biomen",
+              ""
+            ]
+          },
+          "amplified": {
+            "name": "§aVerstärkt",
+            "lore": [
+              "",
+              "§7Eine Welt mit extremerem Gelände",
+              ""
+            ]
+          }
+        }
+      },
+      "generator-select": {
+        "title": "§bWeltgenerator auswählen",
+        "item": {
+          "default-generator": {
+            "name": "§aStandardgenerator",
+            "lore": [
+              "",
+              "§7Verwendet den Standardgenerator",
+              ""
+            ]
+          },
+          "generator": {
+            "name": "§b%generator_key%",
+            "lore": [
+              "",
+              "§7Klicke, um diesen Generator auszuwählen",
+              ""
+            ]
+          }
+        }
+      },
+      "create": {
+        "title": "§bWelt erstellen",
+        "input": {
+          "world-name": {
+            "title": "§7Weltname eingeben",
+            "invalid": "%prefix% §cDer Weltname ist ungültig",
+            "already-exists": "%prefix% §cEine Welt mit diesem Namen existiert bereits"
+          },
+          "seed": {
+            "title": "§7Seed eingeben",
+            "invalid": "%prefix% §cDer Seed ist ungültig"
           }
         },
-        "settings": {
-          "title": "§bGruppe §7| %group_colored_display_name%",
-          "edit-prompt": "%prefix% §7Klicke hier, um die Eigenschaft §b%property% §7zu bearbeiten",
-          "item": {
-            "name": {
-              "name": "§7Name ändern",
-              "lore": [
-                "",
-                "§7Aktueller Wert: §a%group_name%",
-                "",
-                "§eKlicke, um den Namen zu ändern",
-                ""
-              ]
-            },
-            "display-name": {
-              "name": "§7Anzeigename ändern",
-              "lore": [
-                "",
-                "§7Aktueller Wert: §a%group_display_name%",
-                "",
-                "§eKlicke, um den Anzeigenamen zu ändern",
-                ""
-              ]
-            },
-            "color": {
-              "name": "§7Farbe ändern",
-              "lore": [
-                "",
-                "§7Aktueller Wert: §a%group_color%",
-                "",
-                "§eKlicke, um die Farbe zu ändern",
-                ""
-              ]
-            },
-            "icon": {
-              "name": "§7Icon ändern",
-              "lore": [
-                "",
-                "§7Aktueller Wert: §a%group_icon%",
-                "",
-                "§eKlicke, um das Icon zu ändern",
-                ""
-              ]
-            },
-            "parent-group": {
-              "name": "§7Übergeordnete Gruppe",
-              "lore": [
-                "",
-                "§7Gruppe: §a%parent_group_display_name%",
-                "",
-                "§eKlicke, um die Zuordnung zu ändern",
-                ""
-              ]
-            },
-            "sub-groups": {
-              "name": "§7Untergruppen",
-              "lore": [
-                "",
-                "§7Untergruppen: §a%group_sub_group_count%",
-                "",
-                "§eKlicke, um die Untergruppen zu verwalten",
-                ""
-              ]
-            },
-            "worlds": {
-              "name": "§7Zugeordnete Welten",
-              "lore": [
-                "",
-                "§7Welten: §a%group_world_count%",
-                ""
-              ]
-            },
-            "information": {
-              "name": "§7Gruppeninformationen",
-              "lore": [
-                "",
-                "§7ID: §a%group_id%",
-                "§7Name: §a%group_name%",
-                "§7Ersteller: §a%creator_name%",
-                "§7Registriert am: §a%registration_timestamp%",
-                ""
-              ]
-            },
-            "delete-group": {
-              "name": "§cGruppe löschen",
-              "lore": [
-                "",
-                "§7Bereitet das Löschen dieser Gruppe vor",
-                "",
-                "§cKlicke, um fortzufahren",
-                ""
-              ]
-            },
-            "overview": {
-              "name": "%group_colored_display_name%",
-              "lore": [
-                "",
-                "§7ID: §a%group_id%",
-                "§7Welten: §a%group_world_count%",
-                "§7Untergruppen: §a%group_sub_group_count%",
-                ""
-              ]
-            }
+        "item": {
+          "environment-select": {
+            "name": "§7Weltumgebung",
+            "lore": [
+              "",
+              "§7Weltumgebung auswählen",
+              ""
+            ]
+          },
+          "finalize": {
+            "name": "§aWelt erstellen",
+            "lore": [
+              "",
+              "§7Erstellt die Welt mit den gewählten Einstellungen",
+              ""
+            ]
+          },
+          "generator-select": {
+            "name": "§7Weltgenerator",
+            "lore": [
+              "",
+              "§7Weltgenerator auswählen",
+              ""
+            ]
+          },
+          "hardcore-disabled": {
+            "name": "§cHardcore deaktiviert",
+            "lore": [
+              "",
+              "§7Klicke zum Aktivieren",
+              ""
+            ]
+          },
+          "hardcore-enabled": {
+            "name": "§aHardcore aktiviert",
+            "lore": [
+              "",
+              "§7Klicke zum Deaktivieren",
+              ""
+            ]
+          },
+          "seed-input": {
+            "name": "§7Seed",
+            "lore": [
+              "",
+              "§7Seed der Welt eingeben",
+              ""
+            ]
+          },
+          "structures-disabled": {
+            "name": "§cStrukturen deaktiviert",
+            "lore": [
+              "",
+              "§7Klicke zum Aktivieren",
+              ""
+            ]
+          },
+          "structures-enabled": {
+            "name": "§aStrukturen aktiviert",
+            "lore": [
+              "",
+              "§7Klicke zum Deaktivieren",
+              ""
+            ]
+          },
+          "world-name": {
+            "name": "§7Weltname",
+            "lore": [
+              "",
+              "§7Namen der Welt eingeben",
+              ""
+            ]
+          },
+          "world-type": {
+            "name": "§7Welttyp",
+            "lore": [
+              "",
+              "§7Welttyp auswählen",
+              ""
+            ]
+          }
+        }
+      },
+      "search": {
+        "title": "§bWeltsuche",
+        "space": "§7Leerzeichen",
+        "backspace": "§cLetztes Zeichen löschen",
+        "query": "§7Suche: §a%search_query%",
+        "clear": "§cSuche zurücksetzen",
+        "apply": "§aSuche anwenden"
+      },
+      "settings": {
+        "title": "§bWelteinstellungen §7| %world_colored_display_name%",
+        "command-prompt": "%prefix% §7Klicke, um den Befehl §b%command% §7in den Chat zu übernehmen",
+        "item": {
+          "overview": {
+            "name": "%world_colored_display_name%",
+            "lore": [
+              "",
+              "§7Name: §a%world_name%",
+              "§7Umgebung: §a%world_environment%",
+              "§7Typ: §a%world_type%",
+              ""
+            ]
+          },
+          "information": {
+            "name": "§7Weltinformationen",
+            "lore": [
+              "",
+              "§7Zeigt weitere Informationen zur Welt an",
+              ""
+            ]
+          },
+          "teleport-world": {
+            "name": "§7Zur Welt teleportieren",
+            "lore": [
+              "",
+              "§7Teleportiert dich zur Welt",
+              ""
+            ]
+          },
+          "rename": {
+            "name": "§7Welt umbenennen",
+            "lore": [
+              "",
+              "§7Öffnet den Befehl zur Umbenennung",
+              ""
+            ]
+          },
+          "backups": {
+            "name": "§7Sicherungen",
+            "lore": [
+              "",
+              "§7Zeigt alle Sicherungen dieser Welt an",
+              ""
+            ]
+          },
+          "load-world": {
+            "name": "§aWelt laden",
+            "lore": [
+              "",
+              "§7Lädt die Welt",
+              ""
+            ]
+          },
+          "unload-world": {
+            "name": "§cWelt entladen",
+            "lore": [
+              "",
+              "§7Bereitet das Entladen vor",
+              ""
+            ]
+          },
+          "flags": {
+            "name": "§7Weltflags",
+            "lore": [
+              "",
+              "§7Öffnet den Befehl zur Änderung einer Flag",
+              ""
+            ]
+          },
+          "gamerules": {
+            "name": "§7Spielregeln",
+            "lore": [
+              "",
+              "§7Öffnet den Befehl zur Änderung einer Spielregel",
+              ""
+            ]
+          },
+          "linking": {
+            "name": "§7Weltverknüpfungen",
+            "lore": [
+              "",
+              "§7Öffnet den Befehl zur Verknüpfung",
+              ""
+            ]
+          },
+          "whitelist": {
+            "name": "§7Whitelist",
+            "lore": [
+              "",
+              "§7Zeigt die Whitelist dieser Welt an",
+              ""
+            ]
+          },
+          "blacklist": {
+            "name": "§7Blacklist",
+            "lore": [
+              "",
+              "§7Zeigt die Blacklist dieser Welt an",
+              ""
+            ]
+          },
+          "set-spawn": {
+            "name": "§7Weltspawn setzen",
+            "lore": [
+              "",
+              "§7Bereitet den Befehl für deine aktuelle Position vor",
+              ""
+            ]
+          },
+          "delete-world": {
+            "name": "§cWelt löschen",
+            "lore": [
+              "",
+              "§7Bereitet den Löschbefehl vor",
+              ""
+            ]
+          },
+          "metadata": {
+            "name": "§7Darstellung",
+            "lore": [
+              "",
+              "§7Anzeigename: §a%world_display_name%",
+              "§7Farbe: §a%world_color%",
+              "§7Icon: §a%world_icon%",
+              ""
+            ]
+          },
+          "group": {
+            "name": "§7Weltgruppe",
+            "lore": [
+              "",
+              "§7ID: §a%world_group%",
+              "§7Gruppe: %world_group_display_name%",
+              ""
+            ]
           }
         }
       }
@@ -1598,6 +1783,22 @@
         "",
         "§7Bringt dich auf die nächste",
         "§7Seite sofern vorhanden",
+        ""
+      ]
+    },
+    "navigation-previous-disabled": {
+      "name": "§8« Vorherige Seite",
+      "lore": [
+        "",
+        "§7Du befindest dich auf der ersten Seite",
+        ""
+      ]
+    },
+    "navigation-next-disabled": {
+      "name": "§8Nächste Seite »",
+      "lore": [
+        "",
+        "§7Du befindest dich auf der letzten Seite",
         ""
       ]
     },
