@@ -71,18 +71,10 @@
                 "text": "/world backup restore "
               }
             },
-            {
-              "text": ""
-            },
-            {
-              "text": "§bTip: §7Use §eTab §7for auto-completion!"
-            },
-            {
-              "text": "§bTip: §7Use the §earrow buttons §7to navigate"
-            },
-            {
-              "text": ""
-            }
+            {"text": ""},
+            {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
+            {"text": "§bTip: §7Use the §earrow buttons §7to navigate"},
+            {"text": ""}
           ],
           "usage": "%prefix% §cUsage: /world backup help [Page]"
         },
@@ -167,18 +159,10 @@
                 "text": "/world blacklist "
               }
             },
-            {
-              "text": ""
-            },
-            {
-              "text": "§bTip: §7Use §eTab §7for auto-completion!"
-            },
-            {
-              "text": "§bTip: §7Use the §earrow buttons §7to navigate"
-            },
-            {
-              "text": ""
-            }
+            {"text": ""},
+            {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
+            {"text": "§bTip: §7Use the §earrow buttons §7to navigate"},
+            {"text": ""}
           ]
         },
         "list": {
@@ -217,18 +201,10 @@
                 "text": "/world config reload"
               }
             },
-            {
-              "text": ""
-            },
-            {
-              "text": "§bTip: §7Use §eTab §7for auto-completion!"
-            },
-            {
-              "text": "§bTip: §7Use the §earrow buttons §7to navigate"
-            },
-            {
-              "text": ""
-            }
+            {"text": ""},
+            {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
+            {"text": "§bTip: §7Use the §earrow buttons §7to navigate"},
+            {"text": ""}
           ],
           "usage": "%prefix% §cUsage: /world config help [Page]"
         },
@@ -312,18 +288,10 @@
                 "text": "/world generator list "
               }
             },
-            {
-              "text": ""
-            },
-            {
-              "text": "§bTip: §7Use §eTab §7for auto-completion!"
-            },
-            {
-              "text": "§bTip: §7Use the §earrow buttons §7to navigate"
-            },
-            {
-              "text": ""
-            }
+            {"text": ""},
+            {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
+            {"text": "§bTip: §7Use the §earrow buttons §7to navigate"},
+            {"text": ""}
           ],
           "usage": "%prefix% §cUsage: /world generator help [Page]"
         },
@@ -339,30 +307,14 @@
         "info": {
           "usage": "%prefix% §7Usage: §b/world generator info §7<Generator>",
           "message": [
-            {
-              "text": "§7Information about generator §b%generator_key%"
-            },
-            {
-              "text": ""
-            },
-            {
-              "text": "§7» §7Key: §b%generator_key%"
-            },
-            {
-              "text": "§7» §7Namespace: §b%generator_namespace%"
-            },
-            {
-              "text": "§7» §7Name: §b%generator_name%"
-            },
-            {
-              "text": "§7» §7Owner: §b%generator_owner%"
-            },
-            {
-              "text": "§7» §7Source: §b%generator_source%"
-            },
-            {
-              "text": ""
-            }
+            {"text": "§7Information about generator §b%generator_key%"},
+            {"text": ""},
+            {"text": "§7» §7Key: §b%generator_key%"},
+            {"text": "§7» §7Namespace: §b%generator_namespace%"},
+            {"text": "§7» §7Name: §b%generator_name%"},
+            {"text": "§7» §7Owner: §b%generator_owner%"},
+            {"text": "§7» §7Source: §b%generator_source%"},
+            {"text": ""}
           ]
         }
       },
@@ -445,18 +397,10 @@
                 "text": "/world group list "
               }
             },
-            {
-              "text": ""
-            },
-            {
-              "text": "§bTip: §7Use §eTab §7for auto-completion!"
-            },
-            {
-              "text": "§bTip: §7Use the §earrow buttons §7to navigate"
-            },
-            {
-              "text": ""
-            }
+            {"text": ""},
+            {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
+            {"text": "§bTip: §7Use the §earrow buttons §7to navigate"},
+            {"text": ""}
           ],
           "usage": "%prefix% §cUsage: /world group help [Page]"
         },
@@ -466,48 +410,20 @@
           "none": "§8None",
           "separator": "§7, ",
           "message": [
-            {
-              "text": "§7Information about world group %colored_group_display_name%"
-            },
-            {
-              "text": ""
-            },
-            {
-              "text": "§7» §7ID: §b%group_id%"
-            },
-            {
-              "text": "§7» §7Name: §b%group_name%"
-            },
-            {
-              "text": "§7» §7Display name: %colored_group_display_name%"
-            },
-            {
-              "text": "§7» §7Color: §b%group_color%"
-            },
-            {
-              "text": "§7» §7Icon: §b%group_icon%"
-            },
-            {
-              "text": ""
-            },
-            {
-              "text": "§7» §7Creator: §b%creator_name%"
-            },
-            {
-              "text": "§7» §7Registered on: §b%registration_timestamp%"
-            },
-            {
-              "text": ""
-            },
-            {
-              "text": "§7» §7Parent group: %parent_group%"
-            },
-            {
-              "text": "§7» §7Subgroups §8(§b%sub_group_count%§8)§7: %sub_groups%"
-            },
-            {
-              "text": ""
-            }
+            {"text": "§7Information about world group %colored_group_display_name%"},
+            {"text": ""},
+            {"text": "§7» §7ID: §b%group_id%"},
+            {"text": "§7» §7Name: §b%group_name%"},
+            {"text": "§7» §7Display name: %colored_group_display_name%"},
+            {"text": "§7» §7Color: §b%group_color%"},
+            {"text": "§7» §7Icon: §b%group_icon%"},
+            {"text": ""},
+            {"text": "§7» §7Creator: §b%creator_name%"},
+            {"text": "§7» §7Registered on: §b%registration_timestamp%"},
+            {"text": ""},
+            {"text": "§7» §7Parent group: %parent_group%"},
+            {"text": "§7» §7Subgroups §8(§b%sub_group_count%§8)§7: %sub_groups%"},
+            {"text": ""}
           ]
         },
         "list": {
@@ -594,18 +510,10 @@
               "text": "/world create "
             }
           },
-          {
-            "text": ""
-          },
-          {
-            "text": "§bTip: §7Use §eTab §7for auto-completion!"
-          },
-          {
-            "text": "§bTip: §7Use the §earrow buttons §7to navigate"
-          },
-          {
-            "text": ""
-          }
+          {"text": ""},
+          {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
+          {"text": "§bTip: §7Use the §earrow buttons §7to navigate"},
+          {"text": ""}
         ],
         "2": [
           {
@@ -656,18 +564,10 @@
               "text": "/world generator "
             }
           },
-          {
-            "text": ""
-          },
-          {
-            "text": "§bTip: §7Use §eTab §7for auto-completion!"
-          },
-          {
-            "text": "§bTip: §7Use the §earrow buttons §7to navigate"
-          },
-          {
-            "text": ""
-          }
+          {"text": ""},
+          {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
+          {"text": "§bTip: §7Use the §earrow buttons §7to navigate"},
+          {"text": ""}
         ],
         "3": [
           {
@@ -718,18 +618,10 @@
               "text": "/world language help "
             }
           },
-          {
-            "text": ""
-          },
-          {
-            "text": "§bTip: §7Use §eTab §7for auto-completion!"
-          },
-          {
-            "text": "§bTip: §7Use the §earrow buttons §7to navigate"
-          },
-          {
-            "text": ""
-          }
+          {"text": ""},
+          {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
+          {"text": "§bTip: §7Use the §earrow buttons §7to navigate"},
+          {"text": ""}
         ],
         "4": [
           {
@@ -780,18 +672,10 @@
               "text": "/world teleport "
             }
           },
-          {
-            "text": ""
-          },
-          {
-            "text": "§bTip: §7Use §eTab §7for auto-completion!"
-          },
-          {
-            "text": "§bTip: §7Use the §earrow buttons §7to navigate"
-          },
-          {
-            "text": ""
-          }
+          {"text": ""},
+          {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
+          {"text": "§bTip: §7Use the §earrow buttons §7to navigate"},
+          {"text": ""}
         ],
         "5": [
           {
@@ -818,18 +702,10 @@
               "text": "/world whitelist help 1"
             }
           },
-          {
-            "text": ""
-          },
-          {
-            "text": "§bTip: §7Use §eTab §7for auto-completion!"
-          },
-          {
-            "text": "§bTip: §7Use the §earrow buttons §7to navigate"
-          },
-          {
-            "text": ""
-          }
+          {"text": ""},
+          {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
+          {"text": "§bTip: §7Use the §earrow buttons §7to navigate"},
+          {"text": ""}
         ]
       },
       "import": {
@@ -987,15 +863,9 @@
                 "text": "/world version report"
               }
             },
-            {
-              "text": ""
-            },
-            {
-              "text": "§bTip: §7Use §eTab §7for auto-completion!"
-            },
-            {
-              "text": "§bTip: §7Use the §earrow buttons §7to navigate"
-            }
+            {"text": ""},
+            {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
+            {"text": "§bTip: §7Use the §earrow buttons §7to navigate"}
           ]
         },
         "info": {
@@ -1089,35 +959,65 @@
               "name": "%world_colored_display_name%",
               "lore": [
                 "",
-                "§7Creator: §a%creator_name%",
-                "§7Registered on: §a%registration_timestamp%",
-                "§7Whitelist enabled: %whitelist_enabled%",
-                "§7Loaded: %loaded%",
-                "§7Players: %world_player_count%",
-                "§7Group: %world_group_display_name%",
+                "§8▪ §7Name: §f%world_name%",
+                "§8▪ §7Status: %loaded%",
+                "§8▪ §7Players: §a%world_player_count%",
                 "",
-                "§eLeft-click §8- §7Teleport",
-                "§eRight-click §8- §7Open settings",
-                "§eShift-left-click §8- §7Show information",
-                "§eShift-right-click §8- §7Load / prepare unloading",
+                "§8▪ §7Environment: §b%world_environment%",
+                "§8▪ §7World type: §b%world_type%",
+                "§8▪ §7Generator: §b%generator%",
+                "",
+                "§8▪ §7Creator: §f%creator_name%",
+                "§8▪ §7Registered: §f%registration_timestamp%",
+                "",
+                "§8[§eLeft-click§8] » §7Open settings",
+                "§8[§eRight-click§8] » §7Teleport",
+                "§8[§eShift-left-click§8] » §7%details_action%",
+                "§8[§eShift-right-click§8] » §7%load_action%",
+                ""
+              ],
+              "expanded-lore": [
+                "",
+                "§8▪ §7Name: §f%world_name%",
+                "§8▪ §7Status: %loaded%",
+                "§8▪ §7Players: §a%world_player_count%",
+                "",
+                "§8▪ §7Environment: §b%world_environment%",
+                "§8▪ §7World type: §b%world_type%",
+                "§8▪ §7Generator: §b%generator%",
+                "",
+                "§8▪ §7Creator: §f%creator_name%",
+                "§8▪ §7Registered: §f%registration_timestamp%",
+                "",
+                "§8▪ §7Seed: §f%world_seed%",
+                "§8▪ §7Key: §f%world_key%",
+                "§8▪ §7World group: %world_group_display_name%",
+                "",
+                "§8[§eLeft-click§8] » §7Open settings",
+                "§8[§eRight-click§8] » §7Teleport",
+                "§8[§eShift-left-click§8] » §7%details_action%",
+                "§8[§eShift-right-click§8] » §7%load_action%",
                 ""
               ]
             },
             "create-world": {
-              "name": "§7Create a new §bworld",
+              "name": "§bCreate world",
               "lore": [
                 "",
-                "§7Opens a §emenu §7where you can",
-                "§eselect §7a world environment",
+                "§7Opens the menu for creating",
+                "§7a new world.",
+                "",
+                "§8[§eClick§8] » §7Open menu",
                 ""
               ]
             },
             "import-world": {
-              "name": "§7Import an existing §bworld",
+              "name": "§bImport world",
               "lore": [
                 "",
-                "§7Opens a §emenu §7where you can",
-                "§eselect §7a world folder to import",
+                "§7Shows existing, unregistered world folders.",
+                "",
+                "§8[§eClick§8] » §7Open import menu",
                 ""
               ]
             },
@@ -1135,8 +1035,8 @@
                 "",
                 "§7Search: §a%search_query%",
                 "",
-                "§eLeft-click §8- §7Enter search",
-                "§eRight-click §8- §7Clear search",
+                "§8[§eLeft-click§8] » §7Enter search",
+                "§8[§eRight-click§8] » §7Clear search",
                 ""
               ]
             },
@@ -1144,12 +1044,67 @@
               "name": "§7Filter and sorting",
               "lore": [
                 "",
-                "§7Filter: §a%filter%",
-                "§7Sort: §a%sort%",
+                "§7Load status: §a%load_filter%",
+                "§7Environment: §a%environment_filter%",
+                "§7Sorting: §a%sort%",
                 "",
-                "§eLeft-click §8- §7Next filter",
-                "§eRight-click §8- §7Change sorting",
-                "§eShift-click §8- §7Reset all",
+                "§8[§eLeft-click§8] » §7Open filter menu",
+                "§8[§eRight-click§8] » §7Reset filters and sorting",
+                ""
+              ]
+            },
+            "overview": {
+              "lore": [
+                "",
+                "§7Page: §b%current_page%§7/§b%maximal_pages%",
+                "§7Results: §b%result_count%",
+                "§7Total worlds: §b%world_count%",
+                "§7Loaded worlds: §a%loaded_count%",
+                "§7Search: §a%search_query%",
+                "",
+                "§8[§eLeft-click§8] » §7Refresh",
+                "§8[§eRight-click§8] » §7Search worlds",
+                "§8[§eShift-right-click§8] » §7Clear search",
+                ""
+              ]
+            },
+            "refresh": {
+              "name": "§bRefresh",
+              "lore": [
+                "",
+                "§7Refreshes the world overview.",
+                "§7Keeps your search and filters.",
+                ""
+              ]
+            },
+            "previous": {
+              "lore": [
+                "",
+                "§8[§eClick§8] » §7Previous page",
+                "§8[§eShift-click§8] » §7First page",
+                ""
+              ]
+            },
+            "next": {
+              "lore": [
+                "",
+                "§8[§eClick§8] » §7Next page",
+                "§8[§eShift-click§8] » §7Last page",
+                ""
+              ]
+            },
+            "empty": {
+              "name": "§cNo worlds found",
+              "lore": [
+                "",
+                "§7Create or import a world.",
+                ""
+              ],
+              "filtered-lore": [
+                "",
+                "§7No world matches your selection.",
+                "",
+                "§8[§eClick§8] » §7Clear search and filters",
                 ""
               ]
             }
@@ -1171,7 +1126,23 @@
             "newest": "Newest first",
             "loaded-first": "Loaded first",
             "group": "World group (ID)",
-            "players": "Player count"
+            "players": "Player count",
+            "name-descending": "Name (Z–A)"
+          },
+          "status": {
+            "loaded": "§aLoaded",
+            "unloaded": "§cUnloaded"
+          },
+          "generator": {
+            "default": "Vanilla"
+          },
+          "details": {
+            "show": "Show details",
+            "hide": "Hide details"
+          },
+          "action": {
+            "load": "Load world",
+            "unload": "Prepare unloading"
           }
         },
         "guest": {
@@ -1203,8 +1174,8 @@
                 "§7Worlds: §a%group_world_count%",
                 "§7Subgroups: §a%group_sub_group_count%",
                 "",
-                "§eLeft-click §8- §7Open group",
-                "§eRight-click §8- §7Open settings",
+                "§8[§eLeft-click§8] » §7Open group",
+                "§8[§eRight-click§8] » §7Open settings",
                 ""
               ]
             },
@@ -1214,6 +1185,8 @@
                 "",
                 "§7Sends a clickable command",
                 "§7to create a world group",
+                "",
+                "§8[§eClick§8] » §7Prepare command",
                 ""
               ]
             },
@@ -1223,6 +1196,8 @@
                 "",
                 "§7Sends a clickable command",
                 "§7to delete a world group",
+                "",
+                "§8[§eClick§8] » §7Prepare command",
                 ""
               ]
             }
@@ -1238,7 +1213,7 @@
                 "",
                 "§7Current value: §a%group_name%",
                 "",
-                "§eClick to change the name",
+                "§8[§eClick§8] » §7Change name",
                 ""
               ]
             },
@@ -1248,7 +1223,7 @@
                 "",
                 "§7Current value: §a%group_display_name%",
                 "",
-                "§eClick to change the display name",
+                "§8[§eClick§8] » §7Change display name",
                 ""
               ]
             },
@@ -1258,7 +1233,7 @@
                 "",
                 "§7Current value: §a%group_color%",
                 "",
-                "§eClick to change the color",
+                "§8[§eClick§8] » §7Change color",
                 ""
               ]
             },
@@ -1268,7 +1243,7 @@
                 "",
                 "§7Current value: §a%group_icon%",
                 "",
-                "§eClick to change the icon",
+                "§8[§eClick§8] » §7Change icon",
                 ""
               ]
             },
@@ -1278,7 +1253,7 @@
                 "",
                 "§7Group: §a%parent_group_display_name%",
                 "",
-                "§eClick to change the parent group",
+                "§8[§eClick§8] » §7Change parent group",
                 ""
               ]
             },
@@ -1288,7 +1263,7 @@
                 "",
                 "§7Subgroups: §a%group_sub_group_count%",
                 "",
-                "§eClick to manage subgroups",
+                "§8[§eClick§8] » §7Manage subgroups",
                 ""
               ]
             },
@@ -1317,7 +1292,7 @@
                 "",
                 "§7Prepares the deletion of this group",
                 "",
-                "§cClick to continue",
+                "§8[§eClick§8] » §7Continue",
                 ""
               ]
             },
@@ -1343,8 +1318,8 @@
                 "",
                 "§7Current value: §a%group_name%",
                 "",
-                "§eLeft-click §8- §7Enter a custom name",
-                "§eRight-click §8- §7Use the creator name or reset it",
+                "§8[§eLeft-click§8] » §7Enter a custom name",
+                "§8[§eRight-click§8] » §7Use the creator name or reset it",
                 ""
               ]
             },
@@ -1354,8 +1329,8 @@
                 "",
                 "§7Current value: §a%group_id%",
                 "",
-                "§eLeft-click §8- §7Next available ID",
-                "§eRight-click §8- §7Previous available ID",
+                "§8[§eLeft-click§8] » §7Next available ID",
+                "§8[§eRight-click§8] » §7Previous available ID",
                 ""
               ]
             },
@@ -1365,7 +1340,7 @@
                 "",
                 "§7Current value: §a%group_display_name%",
                 "",
-                "§eClick to customize the display name",
+                "§8[§eClick§8] » §7Customize display name",
                 ""
               ]
             },
@@ -1375,8 +1350,8 @@
                 "",
                 "§7Group: §a%parent_group_display_name%",
                 "",
-                "§eLeft-click §8- §7Next group",
-                "§eRight-click §8- §7Previous group",
+                "§8[§eLeft-click§8] » §7Next group",
+                "§8[§eRight-click§8] » §7Previous group",
                 ""
               ]
             },
@@ -1386,8 +1361,8 @@
                 "",
                 "§7Current value: §a%group_color%",
                 "",
-                "§eLeft-click §8- §7Next color",
-                "§eRight-click §8- §7Previous color",
+                "§8[§eLeft-click§8] » §7Next color",
+                "§8[§eRight-click§8] » §7Previous color",
                 ""
               ]
             },
@@ -1397,8 +1372,8 @@
                 "",
                 "§7Current value: §a%group_icon%",
                 "",
-                "§eLeft-click §8- §7Next icon",
-                "§eRight-click §8- §7Previous icon",
+                "§8[§eLeft-click§8] » §7Next icon",
+                "§8[§eRight-click§8] » §7Previous icon",
                 ""
               ]
             },
@@ -1407,6 +1382,8 @@
               "lore": [
                 "",
                 "§7Returns to the group overview",
+                "",
+                "§8[§eClick§8] » §7Cancel",
                 ""
               ]
             },
@@ -1431,7 +1408,7 @@
                 "§7Creates the world group using",
                 "§7the selected settings",
                 "",
-                "§aClick to continue",
+                "§8[§eClick§8] » §7Continue",
                 ""
               ]
             }
@@ -1446,6 +1423,8 @@
             "lore": [
               "",
               "§7A standard Minecraft overworld",
+              "",
+              "§8[§eClick§8] » §7Select",
               ""
             ]
           },
@@ -1454,6 +1433,8 @@
             "lore": [
               "",
               "§7A world filled with lava and fire",
+              "",
+              "§8[§eClick§8] » §7Select",
               ""
             ]
           },
@@ -1462,6 +1443,8 @@
             "lore": [
               "",
               "§7A world of floating End islands",
+              "",
+              "§8[§eClick§8] » §7Select",
               ""
             ]
           }
@@ -1475,6 +1458,8 @@
             "lore": [
               "",
               "§7The standard Minecraft world type",
+              "",
+              "§8[§eClick§8] » §7Select",
               ""
             ]
           },
@@ -1483,6 +1468,8 @@
             "lore": [
               "",
               "§7A flat world",
+              "",
+              "§8[§eClick§8] » §7Select",
               ""
             ]
           },
@@ -1491,6 +1478,8 @@
             "lore": [
               "",
               "§7A world with larger biomes",
+              "",
+              "§8[§eClick§8] » §7Select",
               ""
             ]
           },
@@ -1499,6 +1488,8 @@
             "lore": [
               "",
               "§7A world with more extreme terrain",
+              "",
+              "§8[§eClick§8] » §7Select",
               ""
             ]
           }
@@ -1512,6 +1503,8 @@
             "lore": [
               "",
               "§7Uses the default generator",
+              "",
+              "§8[§eClick§8] » §7Select",
               ""
             ]
           },
@@ -1519,7 +1512,7 @@
             "name": "§b%generator_key%",
             "lore": [
               "",
-              "§7Click to select this generator",
+              "§8[§eClick§8] » §7Select generator",
               ""
             ]
           }
@@ -1543,7 +1536,9 @@
             "name": "§7World environment",
             "lore": [
               "",
-              "§7Select the world environment",
+              "§8▪ §7Environment: §b%world_environment%",
+              "",
+              "§8[§eClick§8] » §7Select environment",
               ""
             ]
           },
@@ -1551,7 +1546,16 @@
             "name": "§aCreate world",
             "lore": [
               "",
-              "§7Creates the world with the selected settings",
+              "§8▪ §7Name: §f%world_name%",
+              "§8▪ §7Environment: §b%world_environment%",
+              "§8▪ §7World type: §b%world_type%",
+              "§8▪ §7Generator: §b%generator%",
+              "§8▪ §7Seed: §f%seed%",
+              "",
+              "§8▪ §7Structures: %structures%",
+              "§8▪ §7Hardcore: %hardcore%",
+              "",
+              "§8[§eLeft-click§8] » §7Create world",
               ""
             ]
           },
@@ -1559,7 +1563,10 @@
             "name": "§7World generator",
             "lore": [
               "",
-              "§7Select the world generator",
+              "§8▪ §7Generator: §b%generator%",
+              "",
+              "§8[§eLeft-click§8] » §7Select generator",
+              "§8[§eRight-click§8] » §7Use default generator",
               ""
             ]
           },
@@ -1567,7 +1574,7 @@
             "name": "§cHardcore disabled",
             "lore": [
               "",
-              "§7Click to enable",
+              "§8[§eClick§8] » §7Enable",
               ""
             ]
           },
@@ -1575,7 +1582,7 @@
             "name": "§aHardcore enabled",
             "lore": [
               "",
-              "§7Click to disable",
+              "§8[§eClick§8] » §7Disable",
               ""
             ]
           },
@@ -1583,7 +1590,10 @@
             "name": "§7Seed",
             "lore": [
               "",
-              "§7Enter the world seed",
+              "§8▪ §7Seed: §f%seed%",
+              "",
+              "§8[§eLeft-click§8] » §7Enter seed",
+              "§8[§eRight-click§8] » §7Generate random seed",
               ""
             ]
           },
@@ -1591,7 +1601,7 @@
             "name": "§cStructures disabled",
             "lore": [
               "",
-              "§7Click to enable",
+              "§8[§eClick§8] » §7Enable",
               ""
             ]
           },
@@ -1599,7 +1609,7 @@
             "name": "§aStructures enabled",
             "lore": [
               "",
-              "§7Click to disable",
+              "§8[§eClick§8] » §7Disable",
               ""
             ]
           },
@@ -1607,7 +1617,9 @@
             "name": "§7World name",
             "lore": [
               "",
-              "§7Enter the world name",
+              "§8▪ §7Name: §f%world_name%",
+              "",
+              "§8[§eClick§8] » §7Enter name",
               ""
             ]
           },
@@ -1615,10 +1627,18 @@
             "name": "§7World type",
             "lore": [
               "",
-              "§7Select the world type",
+              "§8▪ §7World type: §b%world_type%",
+              "",
+              "§8[§eClick§8] » §7Select world type",
               ""
             ]
           }
+        },
+        "value": {
+          "not-set": "Not set",
+          "enabled": "§aEnabled",
+          "disabled": "§cDisabled",
+          "default-generator": "Vanilla"
         }
       },
       "search": {
@@ -1648,6 +1668,8 @@
             "lore": [
               "",
               "§7Displays additional world information",
+              "",
+              "§8[§eClick§8] » §7Show information",
               ""
             ]
           },
@@ -1656,6 +1678,8 @@
             "lore": [
               "",
               "§7Teleports you to the world",
+              "",
+              "§8[§eClick§8] » §7Teleport",
               ""
             ]
           },
@@ -1664,6 +1688,8 @@
             "lore": [
               "",
               "§7Opens the rename command",
+              "",
+              "§8[§eClick§8] » §7Prepare rename",
               ""
             ]
           },
@@ -1671,7 +1697,9 @@
             "name": "§7Backups",
             "lore": [
               "",
-              "§7Lists backups of this world",
+              "§7Manage the backups of this world.",
+              "",
+              "§8[§eClick§8] » §7Open backup menu",
               ""
             ]
           },
@@ -1680,6 +1708,8 @@
             "lore": [
               "",
               "§7Loads the world",
+              "",
+              "§8[§eClick§8] » §7Load world",
               ""
             ]
           },
@@ -1688,6 +1718,8 @@
             "lore": [
               "",
               "§7Prepares world unloading",
+              "",
+              "§8[§eClick§8] » §7Prepare unloading",
               ""
             ]
           },
@@ -1696,6 +1728,8 @@
             "lore": [
               "",
               "§7Opens the flag command",
+              "",
+              "§8[§eClick§8] » §7Prepare command",
               ""
             ]
           },
@@ -1704,6 +1738,8 @@
             "lore": [
               "",
               "§7Opens the game rule command",
+              "",
+              "§8[§eClick§8] » §7Prepare command",
               ""
             ]
           },
@@ -1712,6 +1748,8 @@
             "lore": [
               "",
               "§7Opens the link command",
+              "",
+              "§8[§eClick§8] » §7Prepare command",
               ""
             ]
           },
@@ -1720,6 +1758,8 @@
             "lore": [
               "",
               "§7Displays this world’s whitelist",
+              "",
+              "§8[§eClick§8] » §7Show whitelist",
               ""
             ]
           },
@@ -1728,6 +1768,8 @@
             "lore": [
               "",
               "§7Displays this world’s blacklist",
+              "",
+              "§8[§eClick§8] » §7Show blacklist",
               ""
             ]
           },
@@ -1736,6 +1778,8 @@
             "lore": [
               "",
               "§7Prepares the command for your current position",
+              "",
+              "§8[§eClick§8] » §7Prepare command",
               ""
             ]
           },
@@ -1744,6 +1788,8 @@
             "lore": [
               "",
               "§7Prepares the delete command",
+              "",
+              "§8[§eClick§8] » §7Prepare deletion",
               ""
             ]
           },
@@ -1765,7 +1811,325 @@
               "§7Group: %world_group_display_name%",
               ""
             ]
+          },
+          "users": {
+            "name": "§7Users",
+            "lore": [
+              "",
+              "§7Shows the active users of this world.",
+              "",
+              "§8[§eClick§8] » §7Open users",
+              ""
+            ]
           }
+        }
+      },
+      "filter": {
+        "title": "§bWorlds §7| §fFilters and sorting",
+        "load-title": "§bLoad status",
+        "environment-title": "§bEnvironment",
+        "sort-title": "§bSorting",
+        "all-environments": "All environments",
+        "players-unavailable": {
+          "lore": [
+            "",
+            "§7Unavailable on Folia.",
+            ""
+          ]
+        },
+        "summary": {
+          "name": "§bCurrent selection",
+          "lore": [
+            "",
+            "§7Load status: §a%load_filter%",
+            "§7Environment: §a%environment_filter%",
+            "§7Sorting: §a%sort%",
+            ""
+          ]
+        },
+        "reset": {
+          "name": "§cReset",
+          "lore": [
+            "",
+            "§7Resets filters and sorting.",
+            "§7Keeps your search.",
+            ""
+          ]
+        },
+        "apply": {
+          "name": "§aApply",
+          "lore": [
+            "",
+            "§7Applies your selection.",
+            ""
+          ]
+        },
+        "selected-lore": [
+          "",
+          "§aSelected",
+          ""
+        ],
+        "select-lore": [
+          "",
+          "§8[§eClick§8] » §7Select",
+          ""
+        ]
+      },
+      "import": {
+        "title": "§bImport world §7| §fPage %current_page%",
+        "item": {
+          "directory": {
+            "name": "§b%world_name%",
+            "lore": [
+              "",
+              "§7Folder: §b%world_name%",
+              "§7level.dat modified: §b%last_modified%",
+              "",
+              "§8[§eLeft-click§8] » §7Select environment",
+              "§8[§eRight-click§8] » §7Prepare import command",
+              ""
+            ]
+          },
+          "unsupported": {
+            "lore": [
+              "",
+              "§7Folder: §b%world_name%",
+              "",
+              "§cThe name is not suitable as a",
+              "§csingle command argument.",
+              ""
+            ]
+          },
+          "loading": {
+            "name": "§bScanning worlds",
+            "lore": [
+              "",
+              "§7Checking world directories.",
+              ""
+            ]
+          },
+          "empty": {
+            "name": "§cNo importable worlds",
+            "lore": [
+              "",
+              "§7No additional world folders found.",
+              "",
+              "§8[§eClick§8] » §7Scan again",
+              ""
+            ]
+          },
+          "failed": {
+            "name": "§cScan failed",
+            "lore": [
+              "",
+              "§7World folders could not be read.",
+              "",
+              "§8[§eClick§8] » §7Try again",
+              ""
+            ]
+          },
+          "overview": {
+            "lore": [
+              "",
+              "§7Page: §b%current_page%§7/§b%maximal_pages%",
+              "§7Importable folders: §b%directory_count%",
+              "",
+              "§8[§eClick§8] » §7Refresh",
+              ""
+            ]
+          }
+        },
+        "environment": {
+          "title": "§bImport §7| §fEnvironment",
+          "info-lore": [
+            "",
+            "§7Choose the actual environment",
+            "§7of the existing world.",
+            ""
+          ],
+          "option-lore": [
+            "",
+            "§8[§eLeft-click§8] » §7Import world",
+            "§8[§eRight-click§8] » §7Prepare import command with options",
+            ""
+          ]
+        },
+        "already-registered": "%prefix% §7The world §c%world_name% §7is already registered.",
+        "command-prompt": "%prefix% §7Click here to prepare the import of §b%world_name%§7."
+      },
+      "user-select": {
+        "title": "§bUsers",
+        "item": {
+          "user": {
+            "name": "§b%user_name%",
+            "lore": [
+              "",
+              "§8▪ §7Game mode: §b%user_game_mode%",
+              "§8▪ §7Health: §b%user_health% ♥",
+              "§8▪ §7Level: §b%user_level%",
+              "§8▪ §7Ping: §b%user_ping% ms",
+              "§8▪ §7Position: §b%user_location%",
+              "",
+              "§8[§eLeft-click§8] » §7Teleport",
+              ""
+            ]
+          },
+          "refresh": {
+            "name": "§7Refresh users",
+            "lore": [
+              "",
+              "§8[§eClick§8] » §7Refresh list",
+              ""
+            ]
+          },
+          "empty": {
+            "name": "§7No users",
+            "lore": [
+              "",
+              "§7No users are online in this world.",
+              ""
+            ]
+          },
+          "loading": {
+            "name": "§7Loading users…",
+            "lore": [
+              "",
+              "§7Please wait a moment.",
+              ""
+            ]
+          }
+        }
+      },
+      "backup": {
+        "main": {
+          "title": "§bBackups",
+          "item": {
+            "backup": {
+              "name": "§b%backup_date%",
+              "lore": [
+                "",
+                "§8▪ §7World: §b%world_name%",
+                "§8▪ §7Created at: §b%backup_date%",
+                "",
+                "§8[§eLeft-click§8] » §7Select for restoration",
+                "§8[§eRight-click§8] » §7Prepare deletion",
+                ""
+              ]
+            },
+            "create": {
+              "name": "§aCreate backup",
+              "lore": [
+                "",
+                "§7Creates a new backup of this world.",
+                "",
+                "§8[§eClick§8] » §7Create backup",
+                ""
+              ]
+            },
+            "restore": {
+              "name": "§aConfirm restoration",
+              "lore": [
+                "",
+                "§8▪ §7Backup: §b%backup_date%",
+                "",
+                "§cThe current world state will be replaced.",
+                "",
+                "§8[§eClick§8] » §7Restore world",
+                ""
+              ]
+            },
+            "refresh": {
+              "name": "§7Refresh backups",
+              "lore": [
+                "",
+                "§8[§eClick§8] » §7Refresh list",
+                ""
+              ]
+            },
+            "empty": {
+              "name": "§7No backups",
+              "lore": [
+                "",
+                "§7No backups exist for this world.",
+                ""
+              ]
+            }
+          }
+        },
+        "delete": {
+          "title": "§cDelete backup",
+          "item": {
+            "backup": {
+              "name": "§b%backup_date%",
+              "lore": [
+                "",
+                "§8▪ §7World: §b%world_name%",
+                "§8▪ §7Created at: §b%backup_date%",
+                ""
+              ]
+            },
+            "cancel": {
+              "name": "§7Cancel",
+              "lore": [
+                "",
+                "§8[§eClick§8] » §7Return to backups",
+                ""
+              ]
+            },
+            "confirm": {
+              "name": "§cConfirm deletion",
+              "lore": [
+                "",
+                "§8▪ §7Backup: §b%backup_date%",
+                "",
+                "§cThis backup will be permanently deleted.",
+                "",
+                "§8[§eClick§8] » §7Delete backup",
+                ""
+              ]
+            }
+          }
+        }
+      },
+      "color-select": {
+        "title": "§bSelect color",
+        "item": {
+          "color": {
+            "name": "%color_name%",
+            "lore": [
+              "",
+              "§8▪ §7Color code: §b%color_hex%",
+              "",
+              "§8[§eClick§8] » §7Select color",
+              ""
+            ]
+          },
+          "selected": {
+            "name": "§7Selected color",
+            "lore": [
+              "",
+              "§8▪ §7Color code: §b%color_hex%",
+              ""
+            ]
+          }
+        },
+        "color": {
+          "white": "White",
+          "orange": "Orange",
+          "magenta": "Magenta",
+          "light-blue": "Light Blue",
+          "yellow": "Yellow",
+          "lime": "Lime",
+          "pink": "Pink",
+          "gray": "Gray",
+          "light-gray": "Light Gray",
+          "cyan": "Cyan",
+          "purple": "Purple",
+          "blue": "Blue",
+          "brown": "Brown",
+          "green": "Green",
+          "red": "Red",
+          "black": "Black"
         }
       }
     }
@@ -1776,6 +2140,8 @@
       "lore": [
         "",
         "§7Closes this menu",
+        "",
+        "§8[§eClick§8] » §7Close menu",
         ""
       ]
     },
@@ -1785,6 +2151,8 @@
         "",
         "§7Takes you to the previous",
         "§7page if available",
+        "",
+        "§8[§eClick§8] » §7Previous page",
         ""
       ]
     },
@@ -1794,6 +2162,8 @@
         "",
         "§7Takes you to the next",
         "§7page if available",
+        "",
+        "§8[§eClick§8] » §7Next page",
         ""
       ]
     },
@@ -1825,8 +2195,9 @@
       "name": "§c« §7Back",
       "lore": [
         "",
-        "§7Returns you to the parent",
-        "§7group level",
+        "§7Returns to the previous menu.",
+        "",
+        "§8[§eClick§8] » §7Go back",
         ""
       ]
     }
@@ -1844,26 +2215,14 @@
     },
     "layout": {
       "header": [
-        {
-          "text": " "
-        },
-        {
-          "text": "§8§m                         §r§r %placeholder% §8§m                         §8"
-        },
-        {
-          "text": " "
-        }
+        {"text": " "},
+        {"text": "§8§m                         §r§r %placeholder% §8§m                         §8"},
+        {"text": " "}
       ],
       "footer": [
-        {
-          "text": " "
-        },
-        {
-          "text": "§8§m                         §r§r %placeholder% §8§m                         §8"
-        },
-        {
-          "text": " "
-        }
+        {"text": " "},
+        {"text": "§8§m                         §r§r %placeholder% §8§m                         §8"},
+        {"text": " "}
       ]
     },
     "pagination": {
