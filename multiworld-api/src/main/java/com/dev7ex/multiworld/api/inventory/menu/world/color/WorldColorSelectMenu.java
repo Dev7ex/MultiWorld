@@ -1,22 +1,17 @@
 package com.dev7ex.multiworld.api.inventory.menu.world.color;
 
-import com.dev7ex.multiworld.api.inventory.WorldInventoryHolder;
-import org.bukkit.DyeColor;
-import org.bukkit.entity.Player;
+import net.kyori.adventure.text.format.TextColor;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
-
 /**
+ * Represents a reusable selector for world and group presentation colors.
+ *
  * @author Dev7ex
- * @since 10.07.2025
+ * @since 19.06.2025
  */
-public interface WorldColorSelectMenu extends WorldInventoryHolder {
+public interface WorldColorSelectMenu {
 
-    void populateColors(@NotNull final Player player);
-
-    void populateNavigationBar(@NotNull final Player player);
-
-    List<DyeColor> getDyeColors();
+    @NotNull
+    TextColor getSelectedColor();
 
 }
