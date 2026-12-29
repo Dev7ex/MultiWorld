@@ -83,7 +83,8 @@
             {
               "text": ""
             }
-          ]
+          ],
+          "usage": "%prefix% §cUsage: /world backup help [Page]"
         },
         "list": {
           "usage": "%prefix% §cUsage: /world backup list <World>",
@@ -228,7 +229,8 @@
             {
               "text": ""
             }
-          ]
+          ],
+          "usage": "%prefix% §cUsage: /world config help [Page]"
         },
         "reload": {
           "usage": "%prefix% §cUsage: /world config reload",
@@ -322,7 +324,8 @@
             {
               "text": ""
             }
-          ]
+          ],
+          "usage": "%prefix% §cUsage: /world generator help [Page]"
         },
         "list": {
           "usage": "%prefix% §cUsage: /world generator list [Page]",
@@ -403,11 +406,11 @@
               }
             },
             {
-              "text": "§7» §7/world group §bedit §7<Group> <Property> <Value>",
-              "hover": "§7Edits a property of the world group\n\n§9Example: §7/world group edit farming\n\n§a§n§oClick to insert this command into chat",
+              "text": "§7» §7/world group §bmodify §7<Group> --<Property> <Value>",
+              "hover": "§7Modifies properties of a world group\n\n§9Example: §7/world group modify farming --color #FFAA00\n\n§a§n§oClick to insert this command into chat",
               "click": {
                 "action": "SUGGEST_COMMAND",
-                "text": "/world group edit "
+                "text": "/world group modify "
               }
             },
             {
@@ -454,7 +457,8 @@
             {
               "text": ""
             }
-          ]
+          ],
+          "usage": "%prefix% §cUsage: /world group help [Page]"
         },
         "info": {
           "usage": "%prefix% §7Usage: §b/world group info §7<Group>",
@@ -520,6 +524,20 @@
         },
         "gui": {
           "usage": "%prefix% §cUsage: /world group gui"
+        },
+        "modify": {
+          "usage": "%prefix% §cUsage: /world group modify <Group> --<Property> <Value> [...]",
+          "invalid-property": "%prefix% §cThe property §e%property% §cis invalid",
+          "duplicate-property": "%prefix% §cThe property §e%property% §cwas specified multiple times",
+          "invalid-property-value": "%prefix% §cThe value §e%input% §cis invalid for the property §e%property%",
+          "not-found": "%prefix% §7The world group §c%group_name% §7does not exist",
+          "name-already-exists": "%prefix% §cThe new group name is already in use",
+          "default-group": "%prefix% §cThe default group cannot be assigned a parent group",
+          "parent-not-found": "%prefix% §cThe parent group was not found",
+          "circular-hierarchy": "%prefix% §cThis change would create a circular group hierarchy",
+          "failed": "%prefix% §7The world group §c%group_name% §7could not be modified",
+          "cancelled": "%prefix% §7Modification of the world group §a%group_name% §7was §ccancelled",
+          "successfully-modified": "%prefix% §7The world group %colored_group_display_name% §7was successfully modified"
         }
       },
       "gui": {
@@ -1077,6 +1095,11 @@
                 "§7Loaded: %loaded%",
                 "§7Players: %world_player_count%",
                 "§7Group: %world_group_display_name%",
+                "",
+                "§eLeft-click §8- §7Teleport",
+                "§eRight-click §8- §7Open settings",
+                "§eShift-left-click §8- §7Show information",
+                "§eShift-right-click §8- §7Load / prepare unloading",
                 ""
               ]
             },
@@ -1097,7 +1120,58 @@
                 "§eselect §7a world folder to import",
                 ""
               ]
+            },
+            "groups": {
+              "name": "§7Manage §bworld groups",
+              "lore": [
+                "",
+                "§7Opens the world group overview",
+                ""
+              ]
+            },
+            "search": {
+              "name": "§7Search §bworlds",
+              "lore": [
+                "",
+                "§7Search: §a%search_query%",
+                "",
+                "§eLeft-click §8- §7Enter search",
+                "§eRight-click §8- §7Clear search",
+                ""
+              ]
+            },
+            "filter": {
+              "name": "§7Filter and sorting",
+              "lore": [
+                "",
+                "§7Filter: §a%filter%",
+                "§7Sort: §a%sort%",
+                "",
+                "§eLeft-click §8- §7Next filter",
+                "§eRight-click §8- §7Change sorting",
+                "§eShift-click §8- §7Reset all",
+                ""
+              ]
             }
+          },
+          "search": {
+            "all": "All worlds"
+          },
+          "filter": {
+            "all": "All worlds",
+            "loaded": "Loaded worlds",
+            "unloaded": "Unloaded worlds",
+            "overworld": "Overworld",
+            "nether": "Nether",
+            "the-end": "The End"
+          },
+          "sort": {
+            "name": "Name (A–Z)",
+            "oldest": "Oldest first",
+            "newest": "Newest first",
+            "loaded-first": "Loaded first",
+            "group": "World group (ID)",
+            "players": "Player count"
           }
         },
         "guest": {
@@ -1363,6 +1437,336 @@
             }
           }
         }
+      },
+      "environment-select": {
+        "title": "§bSelect world environment",
+        "item": {
+          "overworld": {
+            "name": "§aOverworld",
+            "lore": [
+              "",
+              "§7A standard Minecraft overworld",
+              ""
+            ]
+          },
+          "nether": {
+            "name": "§cNether",
+            "lore": [
+              "",
+              "§7A world filled with lava and fire",
+              ""
+            ]
+          },
+          "the-end": {
+            "name": "§5The End",
+            "lore": [
+              "",
+              "§7A world of floating End islands",
+              ""
+            ]
+          }
+        }
+      },
+      "type-select": {
+        "title": "§bSelect world type",
+        "item": {
+          "normal": {
+            "name": "§aNormal",
+            "lore": [
+              "",
+              "§7The standard Minecraft world type",
+              ""
+            ]
+          },
+          "flat": {
+            "name": "§aFlat",
+            "lore": [
+              "",
+              "§7A flat world",
+              ""
+            ]
+          },
+          "large-biomes": {
+            "name": "§aLarge biomes",
+            "lore": [
+              "",
+              "§7A world with larger biomes",
+              ""
+            ]
+          },
+          "amplified": {
+            "name": "§aAmplified",
+            "lore": [
+              "",
+              "§7A world with more extreme terrain",
+              ""
+            ]
+          }
+        }
+      },
+      "generator-select": {
+        "title": "§bSelect world generator",
+        "item": {
+          "default-generator": {
+            "name": "§aDefault generator",
+            "lore": [
+              "",
+              "§7Uses the default generator",
+              ""
+            ]
+          },
+          "generator": {
+            "name": "§b%generator_key%",
+            "lore": [
+              "",
+              "§7Click to select this generator",
+              ""
+            ]
+          }
+        }
+      },
+      "create": {
+        "title": "§bCreate world",
+        "input": {
+          "world-name": {
+            "title": "§7Enter world name",
+            "invalid": "%prefix% §cThe world name is invalid",
+            "already-exists": "%prefix% §cA world with this name already exists"
+          },
+          "seed": {
+            "title": "§7Enter seed",
+            "invalid": "%prefix% §cThe seed is invalid"
+          }
+        },
+        "item": {
+          "environment-select": {
+            "name": "§7World environment",
+            "lore": [
+              "",
+              "§7Select the world environment",
+              ""
+            ]
+          },
+          "finalize": {
+            "name": "§aCreate world",
+            "lore": [
+              "",
+              "§7Creates the world with the selected settings",
+              ""
+            ]
+          },
+          "generator-select": {
+            "name": "§7World generator",
+            "lore": [
+              "",
+              "§7Select the world generator",
+              ""
+            ]
+          },
+          "hardcore-disabled": {
+            "name": "§cHardcore disabled",
+            "lore": [
+              "",
+              "§7Click to enable",
+              ""
+            ]
+          },
+          "hardcore-enabled": {
+            "name": "§aHardcore enabled",
+            "lore": [
+              "",
+              "§7Click to disable",
+              ""
+            ]
+          },
+          "seed-input": {
+            "name": "§7Seed",
+            "lore": [
+              "",
+              "§7Enter the world seed",
+              ""
+            ]
+          },
+          "structures-disabled": {
+            "name": "§cStructures disabled",
+            "lore": [
+              "",
+              "§7Click to enable",
+              ""
+            ]
+          },
+          "structures-enabled": {
+            "name": "§aStructures enabled",
+            "lore": [
+              "",
+              "§7Click to disable",
+              ""
+            ]
+          },
+          "world-name": {
+            "name": "§7World name",
+            "lore": [
+              "",
+              "§7Enter the world name",
+              ""
+            ]
+          },
+          "world-type": {
+            "name": "§7World type",
+            "lore": [
+              "",
+              "§7Select the world type",
+              ""
+            ]
+          }
+        }
+      },
+      "search": {
+        "title": "§bWorld search",
+        "space": "§7Space",
+        "backspace": "§cDelete last character",
+        "query": "§7Search: §a%search_query%",
+        "clear": "§cClear search",
+        "apply": "§aApply search"
+      },
+      "settings": {
+        "title": "§bWorld settings §7| %world_colored_display_name%",
+        "command-prompt": "%prefix% §7Click to insert the command §b%command% §7into chat",
+        "item": {
+          "overview": {
+            "name": "%world_colored_display_name%",
+            "lore": [
+              "",
+              "§7Name: §a%world_name%",
+              "§7Environment: §a%world_environment%",
+              "§7Type: §a%world_type%",
+              ""
+            ]
+          },
+          "information": {
+            "name": "§7World information",
+            "lore": [
+              "",
+              "§7Displays additional world information",
+              ""
+            ]
+          },
+          "teleport-world": {
+            "name": "§7Teleport to world",
+            "lore": [
+              "",
+              "§7Teleports you to the world",
+              ""
+            ]
+          },
+          "rename": {
+            "name": "§7Rename world",
+            "lore": [
+              "",
+              "§7Opens the rename command",
+              ""
+            ]
+          },
+          "backups": {
+            "name": "§7Backups",
+            "lore": [
+              "",
+              "§7Lists backups of this world",
+              ""
+            ]
+          },
+          "load-world": {
+            "name": "§aLoad world",
+            "lore": [
+              "",
+              "§7Loads the world",
+              ""
+            ]
+          },
+          "unload-world": {
+            "name": "§cUnload world",
+            "lore": [
+              "",
+              "§7Prepares world unloading",
+              ""
+            ]
+          },
+          "flags": {
+            "name": "§7World flags",
+            "lore": [
+              "",
+              "§7Opens the flag command",
+              ""
+            ]
+          },
+          "gamerules": {
+            "name": "§7Game rules",
+            "lore": [
+              "",
+              "§7Opens the game rule command",
+              ""
+            ]
+          },
+          "linking": {
+            "name": "§7World links",
+            "lore": [
+              "",
+              "§7Opens the link command",
+              ""
+            ]
+          },
+          "whitelist": {
+            "name": "§7Whitelist",
+            "lore": [
+              "",
+              "§7Displays this world’s whitelist",
+              ""
+            ]
+          },
+          "blacklist": {
+            "name": "§7Blacklist",
+            "lore": [
+              "",
+              "§7Displays this world’s blacklist",
+              ""
+            ]
+          },
+          "set-spawn": {
+            "name": "§7Set world spawn",
+            "lore": [
+              "",
+              "§7Prepares the command for your current position",
+              ""
+            ]
+          },
+          "delete-world": {
+            "name": "§cDelete world",
+            "lore": [
+              "",
+              "§7Prepares the delete command",
+              ""
+            ]
+          },
+          "metadata": {
+            "name": "§7Appearance",
+            "lore": [
+              "",
+              "§7Display name: §a%world_display_name%",
+              "§7Color: §a%world_color%",
+              "§7Icon: §a%world_icon%",
+              ""
+            ]
+          },
+          "group": {
+            "name": "§7World group",
+            "lore": [
+              "",
+              "§7ID: §a%world_group%",
+              "§7Group: %world_group_display_name%",
+              ""
+            ]
+          }
+        }
       }
     }
   },
@@ -1390,6 +1794,22 @@
         "",
         "§7Takes you to the next",
         "§7page if available",
+        ""
+      ]
+    },
+    "navigation-previous-disabled": {
+      "name": "§8« Previous page",
+      "lore": [
+        "",
+        "§7You are on the first page",
+        ""
+      ]
+    },
+    "navigation-next-disabled": {
+      "name": "§8Next page »",
+      "lore": [
+        "",
+        "§7You are on the last page",
         ""
       ]
     },
