@@ -428,6 +428,14 @@ public enum WorldLocalizationEntry {
     INVENTORY_WORLD_MAIN_ADMIN_ITEM_WORLD_NAME("inventory.world.main.admin.item.world.name"),
     INVENTORY_WORLD_MAIN_ADMIN_ITEM_WORLD_LORE("inventory.world.main.admin.item.world.lore"),
 
+    // World main menu - world item details
+    INVENTORY_WORLD_MAIN_ADMIN_ITEM_WORLD_EXPANDED_LORE("inventory.world.main.admin.item.world.expanded-lore"),
+    INVENTORY_WORLD_MAIN_ADMIN_GENERATOR_DEFAULT("inventory.world.main.admin.generator.default"),
+    INVENTORY_WORLD_MAIN_ADMIN_DETAILS_SHOW("inventory.world.main.admin.details.show"),
+    INVENTORY_WORLD_MAIN_ADMIN_DETAILS_HIDE("inventory.world.main.admin.details.hide"),
+    INVENTORY_WORLD_MAIN_ADMIN_ACTION_LOAD("inventory.world.main.admin.action.load"),
+    INVENTORY_WORLD_MAIN_ADMIN_ACTION_UNLOAD("inventory.world.main.admin.action.unload"),
+
     // World main menu - search, filter and sorting
     INVENTORY_WORLD_MAIN_ADMIN_ITEM_SEARCH_NAME("inventory.world.main.admin.item.search.name"),
     INVENTORY_WORLD_MAIN_ADMIN_ITEM_SEARCH_LORE("inventory.world.main.admin.item.search.lore"),
@@ -447,6 +455,19 @@ public enum WorldLocalizationEntry {
     INVENTORY_WORLD_MAIN_ADMIN_SORT_GROUP("inventory.world.main.admin.sort.group"),
     INVENTORY_WORLD_MAIN_ADMIN_SORT_PLAYERS("inventory.world.main.admin.sort.players"),
 
+    // World main menu - overview, navigation and status
+    INVENTORY_WORLD_MAIN_ADMIN_ITEM_OVERVIEW_LORE("inventory.world.main.admin.item.overview.lore"),
+    INVENTORY_WORLD_MAIN_ADMIN_ITEM_REFRESH_NAME("inventory.world.main.admin.item.refresh.name"),
+    INVENTORY_WORLD_MAIN_ADMIN_ITEM_REFRESH_LORE("inventory.world.main.admin.item.refresh.lore"),
+    INVENTORY_WORLD_MAIN_ADMIN_ITEM_PREVIOUS_LORE("inventory.world.main.admin.item.previous.lore"),
+    INVENTORY_WORLD_MAIN_ADMIN_ITEM_NEXT_LORE("inventory.world.main.admin.item.next.lore"),
+    INVENTORY_WORLD_MAIN_ADMIN_ITEM_EMPTY_NAME("inventory.world.main.admin.item.empty.name"),
+    INVENTORY_WORLD_MAIN_ADMIN_ITEM_EMPTY_LORE("inventory.world.main.admin.item.empty.lore"),
+    INVENTORY_WORLD_MAIN_ADMIN_ITEM_EMPTY_FILTERED_LORE("inventory.world.main.admin.item.empty.filtered-lore"),
+    INVENTORY_WORLD_MAIN_ADMIN_SORT_NAME_DESCENDING("inventory.world.main.admin.sort.name-descending"),
+    INVENTORY_WORLD_MAIN_ADMIN_STATUS_LOADED("inventory.world.main.admin.status.loaded"),
+    INVENTORY_WORLD_MAIN_ADMIN_STATUS_UNLOADED("inventory.world.main.admin.status.unloaded"),
+
     // World main menu - guest
     INVENTORY_WORLD_MAIN_GUEST_TITLE("inventory.world.main.guest.title"),
     INVENTORY_WORLD_MAIN_GUEST_WORLD_NAME("inventory.world.main.guest.world.name"),
@@ -459,6 +480,40 @@ public enum WorldLocalizationEntry {
     INVENTORY_WORLD_SEARCH_QUERY("inventory.world.search.query"),
     INVENTORY_WORLD_SEARCH_CLEAR("inventory.world.search.clear"),
     INVENTORY_WORLD_SEARCH_APPLY("inventory.world.search.apply"),
+
+    // World filter menu
+    INVENTORY_WORLD_FILTER_TITLE("inventory.world.filter.title"),
+    INVENTORY_WORLD_FILTER_LOAD_TITLE("inventory.world.filter.load-title"),
+    INVENTORY_WORLD_FILTER_ENVIRONMENT_TITLE("inventory.world.filter.environment-title"),
+    INVENTORY_WORLD_FILTER_SORT_TITLE("inventory.world.filter.sort-title"),
+    INVENTORY_WORLD_FILTER_ALL_ENVIRONMENTS("inventory.world.filter.all-environments"),
+    INVENTORY_WORLD_FILTER_PLAYERS_UNAVAILABLE_LORE("inventory.world.filter.players-unavailable.lore"),
+    INVENTORY_WORLD_FILTER_SUMMARY_NAME("inventory.world.filter.summary.name"),
+    INVENTORY_WORLD_FILTER_SUMMARY_LORE("inventory.world.filter.summary.lore"),
+    INVENTORY_WORLD_FILTER_RESET_NAME("inventory.world.filter.reset.name"),
+    INVENTORY_WORLD_FILTER_RESET_LORE("inventory.world.filter.reset.lore"),
+    INVENTORY_WORLD_FILTER_APPLY_NAME("inventory.world.filter.apply.name"),
+    INVENTORY_WORLD_FILTER_APPLY_LORE("inventory.world.filter.apply.lore"),
+    INVENTORY_WORLD_FILTER_SELECTED_LORE("inventory.world.filter.selected-lore"),
+    INVENTORY_WORLD_FILTER_SELECT_LORE("inventory.world.filter.select-lore"),
+
+    // World import menu
+    INVENTORY_WORLD_IMPORT_TITLE("inventory.world.import.title"),
+    INVENTORY_WORLD_IMPORT_ITEM_DIRECTORY_NAME("inventory.world.import.item.directory.name"),
+    INVENTORY_WORLD_IMPORT_ITEM_DIRECTORY_LORE("inventory.world.import.item.directory.lore"),
+    INVENTORY_WORLD_IMPORT_ITEM_UNSUPPORTED_LORE("inventory.world.import.item.unsupported.lore"),
+    INVENTORY_WORLD_IMPORT_ITEM_LOADING_NAME("inventory.world.import.item.loading.name"),
+    INVENTORY_WORLD_IMPORT_ITEM_LOADING_LORE("inventory.world.import.item.loading.lore"),
+    INVENTORY_WORLD_IMPORT_ITEM_EMPTY_NAME("inventory.world.import.item.empty.name"),
+    INVENTORY_WORLD_IMPORT_ITEM_EMPTY_LORE("inventory.world.import.item.empty.lore"),
+    INVENTORY_WORLD_IMPORT_ITEM_FAILED_NAME("inventory.world.import.item.failed.name"),
+    INVENTORY_WORLD_IMPORT_ITEM_FAILED_LORE("inventory.world.import.item.failed.lore"),
+    INVENTORY_WORLD_IMPORT_ITEM_OVERVIEW_LORE("inventory.world.import.item.overview.lore"),
+    INVENTORY_WORLD_IMPORT_ENVIRONMENT_TITLE("inventory.world.import.environment.title"),
+    INVENTORY_WORLD_IMPORT_ENVIRONMENT_INFO_LORE("inventory.world.import.environment.info-lore"),
+    INVENTORY_WORLD_IMPORT_ENVIRONMENT_OPTION_LORE("inventory.world.import.environment.option-lore"),
+    INVENTORY_WORLD_IMPORT_ALREADY_REGISTERED("inventory.world.import.already-registered"),
+    INVENTORY_WORLD_IMPORT_COMMAND_PROMPT("inventory.world.import.command-prompt"),
 
     // World creation menu - title
     INVENTORY_WORLD_CREATE_TITLE("inventory.world.create.title"),
@@ -493,6 +548,12 @@ public enum WorldLocalizationEntry {
     INVENTORY_WORLD_CREATE_ITEM_WORLD_NAME_LORE("inventory.world.create.item.world-name.lore"),
     INVENTORY_WORLD_CREATE_ITEM_WORLD_TYPE_NAME("inventory.world.create.item.world-type.name"),
     INVENTORY_WORLD_CREATE_ITEM_WORLD_TYPE_LORE("inventory.world.create.item.world-type.lore"),
+
+    // World creation menu - property values
+    INVENTORY_WORLD_CREATE_VALUE_DEFAULT_GENERATOR("inventory.world.create.value.default-generator"),
+    INVENTORY_WORLD_CREATE_VALUE_NOT_SET("inventory.world.create.value.not-set"),
+    INVENTORY_WORLD_CREATE_VALUE_ENABLED("inventory.world.create.value.enabled"),
+    INVENTORY_WORLD_CREATE_VALUE_DISABLED("inventory.world.create.value.disabled"),
 
     // Environment selection menu
     INVENTORY_WORLD_ENVIRONMENT_SELECT_TITLE("inventory.world.environment-select.title"),
@@ -556,6 +617,58 @@ public enum WorldLocalizationEntry {
     INVENTORY_WORLD_SETTINGS_ITEM_METADATA_LORE("inventory.world.settings.item.metadata.lore"),
     INVENTORY_WORLD_SETTINGS_ITEM_GROUP_NAME("inventory.world.settings.item.group.name"),
     INVENTORY_WORLD_SETTINGS_ITEM_GROUP_LORE("inventory.world.settings.item.group.lore"),
+
+    // World user selection, backup and color selection menus
+    INVENTORY_WORLD_USER_SELECT_TITLE("inventory.world.user-select.title"),
+    INVENTORY_WORLD_USER_SELECT_ITEM_USER_NAME("inventory.world.user-select.item.user.name"),
+    INVENTORY_WORLD_USER_SELECT_ITEM_USER_LORE("inventory.world.user-select.item.user.lore"),
+    INVENTORY_WORLD_USER_SELECT_ITEM_REFRESH_NAME("inventory.world.user-select.item.refresh.name"),
+    INVENTORY_WORLD_USER_SELECT_ITEM_REFRESH_LORE("inventory.world.user-select.item.refresh.lore"),
+    INVENTORY_WORLD_USER_SELECT_ITEM_EMPTY_NAME("inventory.world.user-select.item.empty.name"),
+    INVENTORY_WORLD_USER_SELECT_ITEM_EMPTY_LORE("inventory.world.user-select.item.empty.lore"),
+    INVENTORY_WORLD_USER_SELECT_ITEM_LOADING_NAME("inventory.world.user-select.item.loading.name"),
+    INVENTORY_WORLD_USER_SELECT_ITEM_LOADING_LORE("inventory.world.user-select.item.loading.lore"),
+    INVENTORY_WORLD_BACKUP_MAIN_TITLE("inventory.world.backup.main.title"),
+    INVENTORY_WORLD_BACKUP_MAIN_ITEM_BACKUP_NAME("inventory.world.backup.main.item.backup.name"),
+    INVENTORY_WORLD_BACKUP_MAIN_ITEM_BACKUP_LORE("inventory.world.backup.main.item.backup.lore"),
+    INVENTORY_WORLD_BACKUP_MAIN_ITEM_CREATE_NAME("inventory.world.backup.main.item.create.name"),
+    INVENTORY_WORLD_BACKUP_MAIN_ITEM_CREATE_LORE("inventory.world.backup.main.item.create.lore"),
+    INVENTORY_WORLD_BACKUP_MAIN_ITEM_RESTORE_NAME("inventory.world.backup.main.item.restore.name"),
+    INVENTORY_WORLD_BACKUP_MAIN_ITEM_RESTORE_LORE("inventory.world.backup.main.item.restore.lore"),
+    INVENTORY_WORLD_BACKUP_MAIN_ITEM_REFRESH_NAME("inventory.world.backup.main.item.refresh.name"),
+    INVENTORY_WORLD_BACKUP_MAIN_ITEM_REFRESH_LORE("inventory.world.backup.main.item.refresh.lore"),
+    INVENTORY_WORLD_BACKUP_MAIN_ITEM_EMPTY_NAME("inventory.world.backup.main.item.empty.name"),
+    INVENTORY_WORLD_BACKUP_MAIN_ITEM_EMPTY_LORE("inventory.world.backup.main.item.empty.lore"),
+    INVENTORY_WORLD_BACKUP_DELETE_TITLE("inventory.world.backup.delete.title"),
+    INVENTORY_WORLD_BACKUP_DELETE_ITEM_BACKUP_NAME("inventory.world.backup.delete.item.backup.name"),
+    INVENTORY_WORLD_BACKUP_DELETE_ITEM_BACKUP_LORE("inventory.world.backup.delete.item.backup.lore"),
+    INVENTORY_WORLD_BACKUP_DELETE_ITEM_CANCEL_NAME("inventory.world.backup.delete.item.cancel.name"),
+    INVENTORY_WORLD_BACKUP_DELETE_ITEM_CANCEL_LORE("inventory.world.backup.delete.item.cancel.lore"),
+    INVENTORY_WORLD_BACKUP_DELETE_ITEM_CONFIRM_NAME("inventory.world.backup.delete.item.confirm.name"),
+    INVENTORY_WORLD_BACKUP_DELETE_ITEM_CONFIRM_LORE("inventory.world.backup.delete.item.confirm.lore"),
+    INVENTORY_WORLD_COLOR_SELECT_TITLE("inventory.world.color-select.title"),
+    INVENTORY_WORLD_COLOR_SELECT_ITEM_COLOR_NAME("inventory.world.color-select.item.color.name"),
+    INVENTORY_WORLD_COLOR_SELECT_ITEM_COLOR_LORE("inventory.world.color-select.item.color.lore"),
+    INVENTORY_WORLD_COLOR_SELECT_ITEM_SELECTED_NAME("inventory.world.color-select.item.selected.name"),
+    INVENTORY_WORLD_COLOR_SELECT_ITEM_SELECTED_LORE("inventory.world.color-select.item.selected.lore"),
+    INVENTORY_WORLD_COLOR_SELECT_COLOR_WHITE("inventory.world.color-select.color.white"),
+    INVENTORY_WORLD_COLOR_SELECT_COLOR_ORANGE("inventory.world.color-select.color.orange"),
+    INVENTORY_WORLD_COLOR_SELECT_COLOR_MAGENTA("inventory.world.color-select.color.magenta"),
+    INVENTORY_WORLD_COLOR_SELECT_COLOR_LIGHT_BLUE("inventory.world.color-select.color.light-blue"),
+    INVENTORY_WORLD_COLOR_SELECT_COLOR_YELLOW("inventory.world.color-select.color.yellow"),
+    INVENTORY_WORLD_COLOR_SELECT_COLOR_LIME("inventory.world.color-select.color.lime"),
+    INVENTORY_WORLD_COLOR_SELECT_COLOR_PINK("inventory.world.color-select.color.pink"),
+    INVENTORY_WORLD_COLOR_SELECT_COLOR_GRAY("inventory.world.color-select.color.gray"),
+    INVENTORY_WORLD_COLOR_SELECT_COLOR_LIGHT_GRAY("inventory.world.color-select.color.light-gray"),
+    INVENTORY_WORLD_COLOR_SELECT_COLOR_CYAN("inventory.world.color-select.color.cyan"),
+    INVENTORY_WORLD_COLOR_SELECT_COLOR_PURPLE("inventory.world.color-select.color.purple"),
+    INVENTORY_WORLD_COLOR_SELECT_COLOR_BLUE("inventory.world.color-select.color.blue"),
+    INVENTORY_WORLD_COLOR_SELECT_COLOR_BROWN("inventory.world.color-select.color.brown"),
+    INVENTORY_WORLD_COLOR_SELECT_COLOR_GREEN("inventory.world.color-select.color.green"),
+    INVENTORY_WORLD_COLOR_SELECT_COLOR_RED("inventory.world.color-select.color.red"),
+    INVENTORY_WORLD_COLOR_SELECT_COLOR_BLACK("inventory.world.color-select.color.black"),
+    INVENTORY_WORLD_SETTINGS_ITEM_USERS_NAME("inventory.world.settings.item.users.name"),
+    INVENTORY_WORLD_SETTINGS_ITEM_USERS_LORE("inventory.world.settings.item.users.lore"),
 
     // ========================================================================
     // WORLD GROUP INVENTORY LOCALIZATION
@@ -649,41 +762,27 @@ public enum WorldLocalizationEntry {
     // ========================================================================
 
     // Legacy aliases retained for API compatibility.
-    /**
-     * @deprecated Use {@link #MESSAGE_NO_PERMISSION} instead.
-     */
+    /** @deprecated Use {@link #MESSAGE_NO_PERMISSION} instead. */
     @Deprecated
-    NO_PERMISSION(WorldLocalizationEntry.MESSAGE_NO_PERMISSION.key),
-    /**
-     * @deprecated Use {@link #MESSAGE_NO_CONSOLE_COMMAND} instead.
-     */
+    NO_PERMISSION(MESSAGE_NO_PERMISSION.key),
+    /** @deprecated Use {@link #MESSAGE_NO_CONSOLE_COMMAND} instead. */
     @Deprecated
-    NO_CONSOLE_COMMAND(WorldLocalizationEntry.MESSAGE_NO_CONSOLE_COMMAND.key),
-    /**
-     * @deprecated Use {@link #MESSAGE_NO_PLAYER_COMMAND} instead.
-     */
+    NO_CONSOLE_COMMAND(MESSAGE_NO_CONSOLE_COMMAND.key),
+    /** @deprecated Use {@link #MESSAGE_NO_PLAYER_COMMAND} instead. */
     @Deprecated
-    NO_PLAYER_COMMAND(WorldLocalizationEntry.MESSAGE_NO_PLAYER_COMMAND.key),
-    /**
-     * @deprecated Use {@link #MESSAGE_NO_PLAYER_FOUND} instead.
-     */
+    NO_PLAYER_COMMAND(MESSAGE_NO_PLAYER_COMMAND.key),
+    /** @deprecated Use {@link #MESSAGE_NO_PLAYER_FOUND} instead. */
     @Deprecated
-    NO_PLAYER_FOUND(WorldLocalizationEntry.MESSAGE_NO_PLAYER_FOUND.key),
-    /**
-     * @deprecated Use {@link #MESSAGE_LAYOUT_HEADER} instead.
-     */
+    NO_PLAYER_FOUND(MESSAGE_NO_PLAYER_FOUND.key),
+    /** @deprecated Use {@link #MESSAGE_LAYOUT_HEADER} instead. */
     @Deprecated
-    HEADER(WorldLocalizationEntry.MESSAGE_LAYOUT_HEADER.key),
-    /**
-     * @deprecated Use {@link #MESSAGE_LAYOUT_FOOTER} instead.
-     */
+    HEADER(MESSAGE_LAYOUT_HEADER.key),
+    /** @deprecated Use {@link #MESSAGE_LAYOUT_FOOTER} instead. */
     @Deprecated
-    FOOTER(WorldLocalizationEntry.MESSAGE_LAYOUT_FOOTER.key),
-    /**
-     * @deprecated Use {@link #FORMAT_TIME} instead.
-     */
+    FOOTER(MESSAGE_LAYOUT_FOOTER.key),
+    /** @deprecated Use {@link #FORMAT_TIME} instead. */
     @Deprecated
-    TIME_FORMAT(WorldLocalizationEntry.FORMAT_TIME.key);
+    TIME_FORMAT(FORMAT_TIME.key);
 
     private final String key;
 
