@@ -2,11 +2,29 @@ package com.dev7ex.multiworld.api.permission;
 
 import lombok.AccessLevel;
 import lombok.Getter;
+import org.bukkit.Bukkit;
+import org.bukkit.permissions.Permissible;
 import org.bukkit.permissions.Permission;
 import org.bukkit.permissions.PermissionDefault;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
 /**
+ * Defines the static permission nodes and their default values used by MultiWorld.
+ *
+ * <p>Each entry provides access to its Bukkit representation and supports
+ * permission checks, registration lookups and navigation of the node hierarchy.</p>
+ *
+ * <p>The node hierarchy describes naming relationships only. It does not
+ * establish Bukkit permission inheritance or register permissions.</p>
+ *
  * @author Dev7ex
  * @since 16.07.2025
  */
@@ -25,10 +43,12 @@ public enum MultiWorldPermission {
     COMMAND_WORLD_CREATE("multiworld.command.world.create", PermissionDefault.OP),
     COMMAND_WORLD_DEBUG("multiworld.command.world.debug", PermissionDefault.OP),
     COMMAND_WORLD_DELETE("multiworld.command.world.delete", PermissionDefault.OP),
+    COMMAND_WORLD_DENY("multiworld.command.world.deny", PermissionDefault.OP),
     COMMAND_WORLD_FLAG("multiworld.command.world.flag", PermissionDefault.OP),
     COMMAND_WORLD_GAMERULE("multiworld.command.world.gamerule", PermissionDefault.OP),
     COMMAND_WORLD_GENERATOR("multiworld.command.world.generator", PermissionDefault.OP),
     COMMAND_WORLD_GROUP("multiworld.command.world.group", PermissionDefault.OP),
+    COMMAND_WORLD_GUI("multiworld.command.world.gui", PermissionDefault.OP),
     COMMAND_WORLD_HELP("multiworld.command.world.help", PermissionDefault.OP),
     COMMAND_WORLD_IMPORT("multiworld.command.world.import", PermissionDefault.OP),
     COMMAND_WORLD_INFO("multiworld.command.world.info", PermissionDefault.OP),
@@ -66,13 +86,16 @@ public enum MultiWorldPermission {
     // /world generator
     COMMAND_WORLD_GENERATOR_HELP("multiworld.command.world.generator.help", PermissionDefault.OP),
     COMMAND_WORLD_GENERATOR_INFO("multiworld.command.world.generator.info", PermissionDefault.OP),
+    COMMAND_WORLD_GENERATOR_LIST("multiworld.command.world.generator.list", PermissionDefault.OP),
 
     // /world group
     COMMAND_WORLD_GROUP_CREATE("multiworld.command.world.group.create", PermissionDefault.OP),
     COMMAND_WORLD_GROUP_DELETE("multiworld.command.world.group.delete", PermissionDefault.OP),
+    COMMAND_WORLD_GROUP_GUI("multiworld.command.world.group.gui", PermissionDefault.OP),
     COMMAND_WORLD_GROUP_HELP("multiworld.command.world.group.help", PermissionDefault.OP),
     COMMAND_WORLD_GROUP_INFO("multiworld.command.world.group.info", PermissionDefault.OP),
     COMMAND_WORLD_GROUP_LIST("multiworld.command.world.group.list", PermissionDefault.OP),
+    COMMAND_WORLD_GROUP_MODIFY("multiworld.command.world.group.modify", PermissionDefault.OP),
 
     // /world language
     COMMAND_WORLD_LANGUAGE_HELP("multiworld.command.world.language.help", PermissionDefault.OP),
@@ -93,7 +116,11 @@ public enum MultiWorldPermission {
     COMMAND_WORLD_WHITELIST_LIST("multiworld.command.world.whitelist.list", PermissionDefault.OP),
     COMMAND_WORLD_WHITELIST_REMOVE("multiworld.command.world.whitelist.remove", PermissionDefault.OP);
 
+    private static final Map<String, MultiWorldPermission> BY_NODE = Arrays.stream(MultiWorldPermission.values())
+            .collect(Collectors.toUnmodifiableMap(MultiWorldPermission::getNode, Function.identity()));
+
     private final String node;
+    
     private final PermissionDefault defaultValue;
 
     MultiWorldPermission(@NotNull final String node, @NotNull final PermissionDefault defaultValue) {
@@ -101,8 +128,111 @@ public enum MultiWorldPermission {
         this.defaultValue = defaultValue;
     }
 
+    /**
+     * Creates a new Bukkit permission with the configured node and default value.
+     *
+     * <p>The resulting permission is not automatically registered.</p>
+     *
+     * @return a new Bukkit permission
+     */
+    @NotNull
     public Permission asBukkit() {
         return new Permission(this.node, this.defaultValue);
+    }
+
+    /**
+     * Tests whether this permission is granted to the specified permissible.
+     *
+     * @param permissible the permissible whose permissions are checked
+     * @return {@code true} if the permission is granted
+     */
+    public boolean isGrantedTo(@NotNull final Permissible permissible) {
+        return permissible.hasPermission(this.node);
+    }
+
+    /**
+     * Tests whether this permission is not granted to the specified permissible.
+     *
+     * <p>This includes both explicitly denied and otherwise ungranted
+     * permissions.</p>
+     *
+     * @param permissible the permissible whose permissions are checked
+     * @return {@code true} if the permission is not granted
+     */
+    public boolean isDeniedTo(@NotNull final Permissible permissible) {
+        return !this.isGrantedTo(permissible);
+    }
+
+    /**
+     * Tests whether the permission node is registered with Bukkit.
+     *
+     * <p>This method requires an initialized Bukkit server.</p>
+     *
+     * @return {@code true} if a permission with this node is registered
+     */
+    public boolean isRegistered() {
+        return Bukkit.getPluginManager().getPermission(this.node) != null;
+    }
+
+    /**
+     * Finds the immediately preceding node in the permission hierarchy.
+     *
+     * <p>The parent must be defined in this enum. This method does not
+     * inspect Bukkit permission inheritance.</p>
+     *
+     * @return the parent permission, or an empty optional if none is defined
+     */
+    @NotNull
+    public Optional<MultiWorldPermission> getParent() {
+        final int separatorIndex = this.node.lastIndexOf('.');
+
+        if (separatorIndex == -1) {
+            return Optional.empty();
+        }
+
+        return MultiWorldPermission.find(this.node.substring(0, separatorIndex));
+    }
+
+    /**
+     * Returns the direct children of this permission in the node hierarchy.
+     *
+     * <p>The returned list is unmodifiable and follows enum declaration order.
+     * Indirect descendants and Bukkit inheritance relationships are not included.</p>
+     *
+     * @return the direct child permissions
+     */
+    @NotNull
+    public List<MultiWorldPermission> getChildren() {
+        return Arrays.stream(MultiWorldPermission.values())
+                .filter(permission -> permission.getParent()
+                        .filter(parent -> parent == this)
+                        .isPresent())
+                .toList();
+    }
+
+    /**
+     * Finds the static permission associated with the specified node.
+     *
+     * <p>The lookup is case-insensitive.</p>
+     *
+     * @param node the permission node to find
+     * @return the matching permission, or an empty optional if none is defined
+     */
+    @NotNull
+    public static Optional<MultiWorldPermission> find(@NotNull final String node) {
+        return Optional.ofNullable(MultiWorldPermission.BY_NODE.get(node.toLowerCase(Locale.ROOT)));
+    }
+
+    /**
+     * Tests whether the specified node identifies a permission defined in this enum.
+     *
+     * <p>This does not validate arbitrary Bukkit permission nodes.</p>
+     *
+     * @param node the permission node to check
+     * @return {@code true} if the node is defined in this enum
+     */
+    public static boolean isValidNode(@NotNull final String node) {
+        return MultiWorldPermission.find(node).isPresent();
     }
 
 }
