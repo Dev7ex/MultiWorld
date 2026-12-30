@@ -4,7 +4,6 @@
     <source media="(prefers-color-scheme: light)" srcset="multiworld-resources/src/main/resources/banner-light.png">
     <img alt="MultiWorld" src="multiworld-resources/src/main/resources/banner-dark.png" width="100%">
   </picture>
-  <br><br>
   <!-- Version & Compatibility -->
   <a href="https://github.com/Dev7ex/MultiWorld/releases">
     <img src="https://img.shields.io/github/v/release/Dev7ex/MultiWorld?style=flat&logo=github&label=Version&labelColor=21262d&color=187b89" alt="Version">
