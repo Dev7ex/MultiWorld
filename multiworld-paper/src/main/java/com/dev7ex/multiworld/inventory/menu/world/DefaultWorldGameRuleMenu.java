@@ -6,6 +6,8 @@ import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.permission.MultiWorldPermission;
 import com.dev7ex.multiworld.api.user.WorldUser;
 import com.dev7ex.multiworld.api.world.WorldContext;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import org.bukkit.GameRule;
 import org.bukkit.Material;
@@ -27,6 +29,20 @@ public final class DefaultWorldGameRuleMenu extends AbstractWorldContextMenu {
 
     private static final MultiWorldPermission PERMISSION =
             MultiWorldPermission.COMMAND_WORLD_GAMERULE;
+
+    private static final Sound PAGE_SOUND = Sound.sound(
+            Key.key("minecraft:item.book.page_turn"),
+            Sound.Source.MASTER,
+            1.0F,
+            1.0F
+    );
+
+    private static final Sound CLICK_SOUND = Sound.sound(
+            Key.key("minecraft:ui.button.click"),
+            Sound.Source.MASTER,
+            0.6F,
+            1.2F
+    );
 
     private List<Entry> entries = List.of();
 
@@ -67,7 +83,11 @@ public final class DefaultWorldGameRuleMenu extends AbstractWorldContextMenu {
                 final Object defaultValue = world.getGameRuleDefault(gameRule);
 
                 if ((value != null) && (defaultValue != null)) {
-                    availableEntries.add(new Entry(gameRule, value, defaultValue));
+                    availableEntries.add(new Entry(
+                            gameRule,
+                            value,
+                            defaultValue
+                    ));
                 }
 
             } catch (final IllegalArgumentException exception) {
@@ -114,13 +134,9 @@ public final class DefaultWorldGameRuleMenu extends AbstractWorldContextMenu {
         for (int index = startIndex; index < endIndex; index++) {
             final Entry entry = filteredEntries.get(index);
 
-            final Material material = (entry.value() instanceof final Boolean enabled)
-                    ? (enabled ? Material.LIME_DYE : Material.RED_DYE)
-                    : Material.PAPER;
-
             super.setSlot(index - startIndex, new InventorySlot(
                     this.item(
-                            material,
+                            this.resolveIcon(entry.rule()),
                             WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_GAMERULES_RULE_NAME,
                             WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_GAMERULES_RULE_LORE,
                             Map.of(
@@ -135,16 +151,21 @@ public final class DefaultWorldGameRuleMenu extends AbstractWorldContextMenu {
                             return;
                         }
 
-                        this.later(() -> this.edit(
-                                entry,
-                                event.getClick() == ClickType.RIGHT
-                        ));
+                        final boolean reset = event.getClick() == ClickType.RIGHT;
+
+                        this.later(() -> this.edit(entry, reset));
                     }
             ));
         }
 
         this.navigation(this.page, maximumPages, nextPage -> {
+            if (nextPage == this.page) {
+                return;
+            }
+
             this.page = nextPage;
+            super.getPlayer().playSound(DefaultWorldGameRuleMenu.PAGE_SOUND);
+
             this.render();
         });
 
@@ -155,16 +176,20 @@ public final class DefaultWorldGameRuleMenu extends AbstractWorldContextMenu {
                 WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_GAMERULES_SEARCH_LORE,
                 DefaultWorldGameRuleMenu.PERMISSION,
                 this.value(this.query.isBlank() ? "-" : this.query),
-                () -> this.input(
-                        DefaultWorldGameRuleMenu.PERMISSION,
-                        this.query,
-                        input -> input.length() <= 64,
-                        input -> {
-                            this.query = input;
-                            this.page = 1;
-                            this.render();
-                        }
-                )
+                () -> {
+                    super.getPlayer().playSound(DefaultWorldGameRuleMenu.CLICK_SOUND);
+
+                    this.input(
+                            DefaultWorldGameRuleMenu.PERMISSION,
+                            this.query,
+                            input -> input.length() <= 64,
+                            input -> {
+                                this.query = input;
+                                this.page = 1;
+                                this.render();
+                            }
+                    );
+                }
         );
     }
 
@@ -172,6 +197,8 @@ public final class DefaultWorldGameRuleMenu extends AbstractWorldContextMenu {
         if (!this.visible() || !this.allowed(DefaultWorldGameRuleMenu.PERMISSION)) {
             return;
         }
+
+        super.getPlayer().playSound(DefaultWorldGameRuleMenu.CLICK_SOUND);
 
         if (reset) {
             this.change(DefaultWorldGameRuleMenu.PERMISSION, world -> this.setGameRule(
@@ -213,6 +240,96 @@ public final class DefaultWorldGameRuleMenu extends AbstractWorldContextMenu {
                     "Invalid game rule value: " + gameRule.getName()
             );
         }
+    }
+
+    @NotNull
+    private Material resolveIcon(@NotNull final GameRule<?> gameRule) {
+        final String name = gameRule.getName()
+                .toLowerCase(Locale.ROOT)
+                .replace("minecraft:", "")
+                .replace("_", "");
+
+        return switch (name) {
+
+            // World and environment
+            case "dodaylightcycle", "advancedaytime" -> Material.CLOCK;
+            case "doweathercycle", "advanceweather" -> Material.WATER_BUCKET;
+            case "dofiretick", "firespread" -> Material.FLINT_AND_STEEL;
+            case "randomtickspeed" -> Material.WHEAT_SEEDS;
+            case "snowaccumulationheight" -> Material.SNOW_BLOCK;
+            case "water source conversion", "watersourceconversion" -> Material.WATER_BUCKET;
+            case "lavasourceconversion" -> Material.LAVA_BUCKET;
+
+            // Players
+            case "keepinventory" -> Material.CHEST;
+            case "naturalregeneration" -> Material.GOLDEN_APPLE;
+            case "playerssleepingpercentage" -> Material.RED_BED;
+            case "doimmediaterespawn", "immediaterespawn" -> Material.RESPAWN_ANCHOR;
+            case "spawnradius" -> Material.COMPASS;
+            case "spectatorsgeneratechunks" -> Material.ENDER_EYE;
+            case "disableelytramovementcheck" -> Material.ELYTRA;
+            case "disableplayer movementcheck", "disableplayermovementcheck" -> Material.FEATHER;
+            case "allowenteringnetherusingportals" -> Material.OBSIDIAN;
+
+            // Damage
+            case "falldamage" -> Material.FEATHER;
+            case "firedamage" -> Material.BLAZE_POWDER;
+            case "drowningdamage" -> Material.TURTLE_HELMET;
+            case "freezedamage" -> Material.POWDER_SNOW_BUCKET;
+            case "pvp" -> Material.IRON_SWORD;
+
+            // Entities and spawning
+            case "domobspawning", "spawnmobs" -> Material.SPAWNER;
+            case "mobgriefing" -> Material.CREEPER_HEAD;
+            case "maxentitycramming" -> Material.ZOMBIE_HEAD;
+            case "doinsomnia", "spawnphantoms" -> Material.PHANTOM_MEMBRANE;
+            case "dopatrolspawning", "spawnpatrols" -> Material.CROSSBOW;
+            case "dotraderspawning", "spawnwanderingtraders" -> Material.EMERALD;
+            case "dowardenspawning", "spawnwardens" -> Material.SCULK_SHRIEKER;
+            case "disable raids", "disableraids", "raids" -> Material.OMINOUS_BOTTLE;
+            case "universalanger" -> Material.PIGLIN_HEAD;
+            case "forgiv deadplayers", "forgivdeadplayers", "forgivedeadplayers" -> Material.TOTEM_OF_UNDYING;
+
+            // Drops and loot
+            case "domobloot", "mobdrops" -> Material.ROTTEN_FLESH;
+            case "dotiledrops", "blockdrops" -> Material.DIAMOND_PICKAXE;
+            case "doentitydrops", "entitydrops" -> Material.ITEM_FRAME;
+            case "dovinespread", "vinespread" -> Material.VINE;
+            case "doholimitedcrafting", "dolimitedcrafting", "limitedcrafting" -> Material.CRAFTING_TABLE;
+
+            // Explosions
+            case "tntexplosiondropdecay", "tntexplodes" -> Material.TNT;
+            case "blockexplosiondropdecay" -> Material.COBBLESTONE;
+            case "mobexplosiondropdecay" -> Material.GUNPOWDER;
+            case "projectilescanbreakblocks" -> Material.ARROW;
+
+            // Commands and debugging
+            case "commandblockoutput" -> Material.COMMAND_BLOCK;
+            case "commandblocksenabled" -> Material.COMMAND_BLOCK;
+            case "sendcommandfeedback" -> Material.PAPER;
+            case "logadmincommands" -> Material.WRITABLE_BOOK;
+            case "maxcommandchainlength" -> Material.CHAIN_COMMAND_BLOCK;
+            case "maxcommandforkcount" -> Material.REPEATING_COMMAND_BLOCK;
+            case "commandmodificationblocklimit" -> Material.STRUCTURE_BLOCK;
+            case "reduceddebuginfo" -> Material.SPYGLASS;
+
+            // Messages and notifications
+            case "showdeathmessages" -> Material.SKELETON_SKULL;
+            case "announceadvancements", "showadvancementmessages" -> Material.EXPERIENCE_BOTTLE;
+
+            // Vehicles and portals
+            case "maxminecartspeed", "minecartmaxspeed" -> Material.MINECART;
+            case "playersnetherportaldefaultdelay" -> Material.CRYING_OBSIDIAN;
+            case "playersnetherportalcreativedelay" -> Material.OBSIDIAN;
+
+            // Miscellaneous
+            case "global soundevents", "globalsoundevents" -> Material.NOTE_BLOCK;
+            case "enderpearlsvanishondeath" -> Material.ENDER_PEARL;
+            case "spawnchunkradius" -> Material.GRASS_BLOCK;
+            case "maxblockspeed", "maxblockupdates" -> Material.REDSTONE;
+
+            default -> Material.BOOK;
+        };
     }
 
     @NotNull
