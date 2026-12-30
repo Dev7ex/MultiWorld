@@ -41,3 +41,9 @@
     <img src="https://img.shields.io/discord/834580308543668264?style=flat&logo=discord&logoColor=white&label=Discord&labelColor=21262d&color=405ab2" alt="Discord">
   </a>
 </p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="multiworld-resources/src/main/resources/overview-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="multiworld-resources/src/main/resources/overview-light.png">
+  <img alt="MultiWorld 2.0 – World management, simplified." src="multiworld-resources/src/main/resources/overview-dark.png" width="100%">
+</picture>
