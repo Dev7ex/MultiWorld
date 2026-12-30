@@ -33,6 +33,7 @@ public class DefaultWorldGeneratorRegistry extends DefaultWorldModule implements
 
     @Override
     public void onEnable() {
+        this.registerBuiltinGenerators();
         this.discoverServerGenerators();
 
         super.getMultiWorldApi().getLogger().info(() -> String.format("Registered [%d] World Generator(s): %s",
@@ -41,6 +42,12 @@ public class DefaultWorldGeneratorRegistry extends DefaultWorldModule implements
                         .map(WorldGeneratorKey::toString)
                         .sorted()
                         .collect(Collectors.joining(", "))));
+    }
+
+    private void registerBuiltinGenerators() {
+        for (final BuiltinWorldGenerator generator : BuiltinWorldGenerator.values()) {
+            this.register(generator.createProvider());
+        }
     }
 
     private void discoverServerGenerators() {

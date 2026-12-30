@@ -7,6 +7,8 @@ import com.dev7ex.multiworld.api.world.generator.terrain.defaults.VoidTerrainPro
 import com.dev7ex.multiworld.api.world.generator.terrain.layer.GenerationLayer;
 import lombok.Getter;
 import lombok.experimental.Accessors;
+import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.WorldInfo;
@@ -39,6 +41,7 @@ public final class WorldGenerator extends ChunkGenerator {
     private final BiomeProvider biomeProvider;
 
     private final Long fixedSeed;
+    private final SpawnPosition fixedSpawn;
 
     private final boolean generateDecorations;
     private final boolean generateStructures;
@@ -54,6 +57,7 @@ public final class WorldGenerator extends ChunkGenerator {
 
         this.biomeProvider = builder.biomeProvider;
         this.fixedSeed = builder.fixedSeed;
+        this.fixedSpawn = builder.fixedSpawn;
 
         this.generateDecorations = builder.generateDecorations;
         this.generateStructures = builder.generateStructures;
@@ -87,6 +91,23 @@ public final class WorldGenerator extends ChunkGenerator {
     @Nullable
     public BiomeProvider getDefaultBiomeProvider(@NotNull final WorldInfo worldInfo) {
         return this.biomeProvider;
+    }
+
+    @Override
+    @Nullable
+    public Location getFixedSpawnLocation(@NotNull final World world, @NotNull final Random random) {
+        if (this.fixedSpawn == null) {
+            return super.getFixedSpawnLocation(world, random);
+        }
+
+        return new Location(world, this.fixedSpawn.x() + 0.5,
+                this.fixedSpawn.y(), this.fixedSpawn.z() + 0.5);
+    }
+
+    /**
+     * A fixed spawn position. The y coordinate represents the player's feet.
+     */
+    public record SpawnPosition(int x, int y, int z) {
     }
 
     /**
@@ -149,6 +170,7 @@ public final class WorldGenerator extends ChunkGenerator {
 
         private BiomeProvider biomeProvider;
         private Long fixedSeed;
+        private SpawnPosition fixedSpawn;
 
         private boolean generateDecorations;
         private boolean generateStructures;
@@ -196,6 +218,20 @@ public final class WorldGenerator extends ChunkGenerator {
         @NotNull
         public Builder fixedSeed(@Nullable final Long fixedSeed) {
             this.fixedSeed = fixedSeed;
+            return this;
+        }
+
+        /**
+         * Sets the initial spawn location without accessing generated chunks.
+         *
+         * @param x the spawn block x-coordinate
+         * @param y the spawn feet y-coordinate
+         * @param z the spawn block z-coordinate
+         * @return this builder
+         */
+        @NotNull
+        public Builder fixedSpawn(final int x, final int y, final int z) {
+            this.fixedSpawn = new SpawnPosition(x, y, z);
             return this;
         }
 

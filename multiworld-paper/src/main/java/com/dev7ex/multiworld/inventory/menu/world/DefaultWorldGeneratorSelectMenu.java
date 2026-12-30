@@ -4,6 +4,7 @@ import com.dev7ex.multicommon.api.inventory.itemstack.ItemStackBuilder;
 import com.dev7ex.multicommon.api.inventory.slot.EmptyInventorySlot;
 import com.dev7ex.multicommon.api.inventory.slot.InventorySlot;
 import com.dev7ex.multiworld.MultiWorldPlugin;
+import com.dev7ex.multiworld.world.generator.BuiltinWorldGenerator;
 import com.dev7ex.multiworld.api.inventory.menu.WorldInventoryMenu;
 import com.dev7ex.multiworld.api.inventory.menu.world.WorldGeneratorSelectMenu;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
@@ -144,7 +145,7 @@ public class DefaultWorldGeneratorSelectMenu extends WorldInventoryMenu implemen
         for (int index = start; index < end; index++) {
             final String generator = generators.get(index);
 
-            super.setSlot(index - start, this.createGeneratorSlot(player, generator, Material.BEACON,
+            super.setSlot(index - start, this.createGeneratorSlot(player, generator, this.resolveGeneratorIcon(generator),
                     WorldLocalizationEntry.INVENTORY_WORLD_GENERATOR_SELECT_ITEM_GENERATOR_NAME,
                     WorldLocalizationEntry.INVENTORY_WORLD_GENERATOR_SELECT_ITEM_GENERATOR_LORE));
         }
@@ -190,6 +191,16 @@ public class DefaultWorldGeneratorSelectMenu extends WorldInventoryMenu implemen
                         this.onUpdate();
                     }));
         }
+    }
+
+    @NotNull
+    private Material resolveGeneratorIcon(@NotNull final String generator) {
+        for (final BuiltinWorldGenerator builtin : BuiltinWorldGenerator.values()) {
+            if (builtin.getKey().toString().equals(generator)) {
+                return builtin.getIcon();
+            }
+        }
+        return Material.BEACON;
     }
 
     @NotNull

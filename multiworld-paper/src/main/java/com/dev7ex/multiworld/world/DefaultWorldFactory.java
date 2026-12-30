@@ -6,6 +6,7 @@ import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.world.*;
 import com.dev7ex.multiworld.api.world.WorldType;
 import com.dev7ex.multiworld.api.world.backup.WorldBackupRegistry;
+import com.dev7ex.multiworld.api.world.generator.WorldGeneratorKey;
 import com.dev7ex.multiworld.api.world.result.WorldDeletionResult;
 import com.dev7ex.multiworld.api.world.result.WorldLifecycleResult;
 import net.kyori.adventure.audience.Audience;
@@ -13,6 +14,7 @@ import net.kyori.adventure.identity.Identity;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.apache.commons.io.FileUtils;
 import org.bukkit.*;
+import org.bukkit.generator.ChunkGenerator;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -67,8 +69,28 @@ public class DefaultWorldFactory implements WorldFactory {
                 .type(context.getType())
                 .seed(context.getSeed());
 
-        if (DefaultWorldManager.isKnownGenerator(context.getGeneratorName())) {
-            worldBuilder.generator(context.getGeneratorName());
+        final String generatorName = context.getGeneratorName();
+
+        if (DefaultWorldManager.isKnownGenerator(generatorName)) {
+            final Optional<WorldGeneratorKey> generatorKey = WorldGeneratorKey.tryCreate(generatorName);
+
+            if (generatorKey.isPresent()) {
+                final Optional<ChunkGenerator> generator = this.multiWorldApi.getGeneratorResolver()
+                        .resolve(generatorKey.get(), worldBuilder.name());
+
+                if (generator.isPresent()) {
+                    worldBuilder.generator(generatorName, generator.get());
+                }
+            } else {
+                worldBuilder.generator(generatorName);
+            }
+
+            if (worldBuilder.generator() == null) {
+                audience.sendMessage(this.multiWorldApi.getLocalizationManager()
+                        .resolveComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_CREATE_INVALID_GENERATOR)
+                        .replaceText(builder -> builder.matchLiteral("%generator%").replacement(generatorName)));
+                return null;
+            }
         }
         return this.create(audience, worldBuilder);
     }
