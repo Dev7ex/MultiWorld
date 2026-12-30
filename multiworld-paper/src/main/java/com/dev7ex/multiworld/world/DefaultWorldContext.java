@@ -1,6 +1,7 @@
 package com.dev7ex.multiworld.world;
 
 import com.dev7ex.multiworld.api.world.WorldContext;
+import com.dev7ex.multiworld.api.world.WorldAccessPolicy;
 import com.dev7ex.multiworld.api.world.WorldDirectory;
 import com.dev7ex.multiworld.api.world.WorldEnvironment;
 import com.dev7ex.multiworld.api.world.WorldType;
@@ -28,6 +29,10 @@ public class DefaultWorldContext implements WorldContext {
     private NamespacedKey key;
     private String name;
     private String displayName;
+    @Builder.Default
+    private String description = "";
+    @Builder.Default
+    private volatile WorldAccessPolicy accessPolicy = WorldAccessPolicy.OPEN;
     private TextColor color;
     private Material icon;
     private String creatorName;

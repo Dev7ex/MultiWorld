@@ -1,44 +1,43 @@
 package com.dev7ex.multiworld.inventory.menu.world.user;
 
+import com.destroystokyo.paper.profile.PlayerProfile;
+import com.destroystokyo.paper.profile.ProfileProperty;
 import com.dev7ex.multicommon.api.inventory.itemstack.ItemStackBuilder;
 import com.dev7ex.multicommon.api.inventory.slot.EmptyInventorySlot;
 import com.dev7ex.multicommon.api.inventory.slot.InventorySlot;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.inventory.menu.WorldInventoryMenu;
+import com.dev7ex.multiworld.api.inventory.menu.world.user.WorldUserSelectMenu;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
+import com.dev7ex.multiworld.api.permission.MultiWorldPermission;
 import com.dev7ex.multiworld.api.user.WorldUser;
+import com.dev7ex.multiworld.api.user.WorldUserSkin;
+import com.dev7ex.multiworld.api.world.WorldContext;
 import io.papermc.paper.registry.keys.SoundEventKeys;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.SkullMeta;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import com.dev7ex.multiworld.api.inventory.menu.world.user.WorldUserSelectMenu;
-import com.destroystokyo.paper.profile.PlayerProfile;
-import com.destroystokyo.paper.profile.ProfileProperty;
-import com.dev7ex.multiworld.api.permission.MultiWorldPermission;
-import com.dev7ex.multiworld.api.user.WorldUserSkin;
-import com.dev7ex.multiworld.api.world.WorldContext;
-import org.bukkit.Bukkit;
-import org.bukkit.Location;
-import org.bukkit.World;
-import org.bukkit.event.player.PlayerTeleportEvent;
-import org.bukkit.inventory.meta.SkullMeta;
-
-import java.util.Comparator;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -196,8 +195,10 @@ public class DefaultWorldUserSelectMenu extends WorldInventoryMenu implements Wo
         for (int index = start; index < end; index++) {
             final UserEntry entry = this.entries.get(index);
             super.setSlot(index - start, new InventorySlot(this.createUserHead(entry), event -> {
-                if (event.isLeftClick()) {
+                if (event.getClick() == org.bukkit.event.inventory.ClickType.LEFT) {
                     this.teleport(entry.user());
+                } else if (event.getClick() == org.bukkit.event.inventory.ClickType.RIGHT) {
+                    this.pull(entry.user());
                 }
             }));
         }
@@ -242,10 +243,32 @@ public class DefaultWorldUserSelectMenu extends WorldInventoryMenu implements Wo
         return item;
     }
 
+    private void pull(@NotNull final WorldUser target) {
+        final Player player = super.getPlayer();
+        final WorldContext destinationContext = this.plugin.getWorldRegistry().find(player.getWorld()).orElse(null);
+        if (destinationContext == null || target.getUniqueId().equals(this.viewer.getUniqueId())
+                || MultiWorldPermission.GUI_WORLD_USER_MOVE.isDeniedTo(player)
+                || !player.hasPermission("multiworld.command.world.teleport.admin")
+                || MultiWorldPermission.COMMAND_WORLD_TELEPORT.isDeniedTo(player)
+                || !player.hasPermission("multiworld.command.world.teleport." + destinationContext.getName())) {
+            return;
+        }
+        final Location destination = player.getLocation();
+        final Player entity = target.getEntity();
+        if (entity == null) return;
+        entity.getScheduler().run(this.plugin, task -> {
+            if (entity.isOnline() && entity.getWorld() == this.worldContext.getWorld()
+                    && this.plugin.getWorldRegistry().find(destinationContext.getKey()).orElse(null) == destinationContext
+                    && destination.getWorld() == destinationContext.getWorld()) {
+                entity.teleportAsync(destination, PlayerTeleportEvent.TeleportCause.PLUGIN);
+            }
+        }, null);
+    }
+
     private void teleport(@NotNull final WorldUser target) {
         final Player player = super.getPlayer();
         if (target.getUniqueId().equals(this.viewer.getUniqueId())
-                || MultiWorldPermission.COMMAND_WORLD_TELEPORT.isDeniedTo(player)) {
+                || (MultiWorldPermission.COMMAND_WORLD_TELEPORT.isDeniedTo(player) || !player.hasPermission("multiworld.command.world.teleport." + this.worldContext.getName()))) {
             return;
         }
         final Player entity = target.getEntity();
@@ -260,7 +283,7 @@ public class DefaultWorldUserSelectMenu extends WorldInventoryMenu implements Wo
             }
             final Location destination = entity.getLocation();
             this.runOnViewer(() -> {
-                if (MultiWorldPermission.COMMAND_WORLD_TELEPORT.isDeniedTo(player)) {
+                if ((MultiWorldPermission.COMMAND_WORLD_TELEPORT.isDeniedTo(player) || !player.hasPermission("multiworld.command.world.teleport." + this.worldContext.getName()))) {
                     return;
                 }
                 player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);

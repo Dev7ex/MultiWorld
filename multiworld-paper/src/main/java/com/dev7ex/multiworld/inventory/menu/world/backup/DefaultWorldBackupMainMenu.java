@@ -5,9 +5,14 @@ import com.dev7ex.multicommon.api.inventory.slot.EmptyInventorySlot;
 import com.dev7ex.multicommon.api.inventory.slot.InventorySlot;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.inventory.menu.WorldInventoryMenu;
+import com.dev7ex.multiworld.api.inventory.menu.world.backup.WorldBackupMainMenu;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
+import com.dev7ex.multiworld.api.permission.MultiWorldPermission;
 import com.dev7ex.multiworld.api.user.WorldUser;
+import com.dev7ex.multiworld.api.world.WorldContext;
+import com.dev7ex.multiworld.api.world.backup.WorldBackup;
+import com.dev7ex.multiworld.api.world.backup.WorldBackupRegistry;
 import io.papermc.paper.registry.keys.SoundEventKeys;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
@@ -26,12 +31,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import com.dev7ex.multiworld.api.inventory.menu.world.backup.WorldBackupMainMenu;
-import com.dev7ex.multiworld.api.permission.MultiWorldPermission;
-import com.dev7ex.multiworld.api.world.WorldContext;
-import com.dev7ex.multiworld.api.world.backup.WorldBackup;
-import com.dev7ex.multiworld.api.world.backup.WorldBackupRegistry;
-
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import java.util.logging.Level;
@@ -55,6 +54,8 @@ public class DefaultWorldBackupMainMenu extends WorldInventoryMenu implements Wo
     private int page;
     private WorldBackup selectedBackup;
     private boolean running;
+    private long sizeRequest;
+    private Map<WorldBackup, String> sizes = Map.of();
 
     public DefaultWorldBackupMainMenu(@NotNull final WorldUser viewer, @NotNull final Component title,
                                       @NotNull final WorldInventoryMenu parent,
@@ -116,6 +117,25 @@ public class DefaultWorldBackupMainMenu extends WorldInventoryMenu implements Wo
     @Override
     public void onUpdate() {
         this.render();
+        final long request = ++this.sizeRequest;
+        final List<WorldBackup> backups = this.getBackups();
+        this.plugin.getScheduler().runTaskAsynchronously(() -> {
+            final Map<WorldBackup, String> result = new java.util.HashMap<>();
+            for (final WorldBackup backup : backups) {
+                try {
+                    final long bytes = java.nio.file.Files.size(backup.getPath());
+                    result.put(backup, String.format(java.util.Locale.ROOT, "%.2f MiB", bytes / 1048576.0));
+                } catch (final java.io.IOException | RuntimeException exception) {
+                    result.put(backup, "-");
+                }
+            }
+            this.runOnViewer(() -> {
+                if (request == this.sizeRequest) {
+                    this.sizes = Map.copyOf(result);
+                    this.render();
+                }
+            });
+        });
     }
 
     private void render() {
@@ -151,6 +171,19 @@ public class DefaultWorldBackupMainMenu extends WorldInventoryMenu implements Wo
         }
 
         this.populateNavigation(maximumPages);
+        super.setSlot(52, new EmptyInventorySlot());
+        if (!backups.isEmpty() && MultiWorldPermission.COMMAND_WORLD_BACKUP_CLEAR.isGrantedTo(super.getPlayer())) {
+            super.setSlot(52, new InventorySlot(this.createItem(Material.TNT, WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_BACKUP_CLEAR_NAME,
+                    WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_BACKUP_CLEAR_LORE, Map.of("%value%", Component.text(backups.size()))), event -> {
+                if (event.getClick() != org.bukkit.event.inventory.ClickType.LEFT || this.running) return;
+                this.runOnViewer(() -> {
+                    if (MultiWorldPermission.COMMAND_WORLD_BACKUP_CLEAR.isDeniedTo(super.getPlayer())
+                            || this.plugin.getWorldRegistry().find(this.worldContext.getKey()).orElse(null) != this.worldContext) return;
+                    final Component title = this.localizationManager.resolveComponent(super.getPlayer(), WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_BACKUP_CLEAR_TITLE);
+                    super.getPlayer().openInventory(new DefaultWorldBackupClearMenu(this.viewer, title, this, this.worldContext).getInventory());
+                });
+            }));
+        }
         super.setSlot(47, new EmptyInventorySlot());
         if (MultiWorldPermission.COMMAND_WORLD_BACKUP_CREATE.isGrantedTo(super.getPlayer())) {
             super.setSlot(47, new InventorySlot(this.createItem(Material.CHEST,
@@ -176,7 +209,7 @@ public class DefaultWorldBackupMainMenu extends WorldInventoryMenu implements Wo
         }
         super.setSlot(53, new InventorySlot(this.createItem(Material.SPYGLASS,
                 WorldLocalizationEntry.INVENTORY_WORLD_BACKUP_MAIN_ITEM_REFRESH_NAME,
-                WorldLocalizationEntry.INVENTORY_WORLD_BACKUP_MAIN_ITEM_REFRESH_LORE, Map.of()), event -> this.render()));
+                WorldLocalizationEntry.INVENTORY_WORLD_BACKUP_MAIN_ITEM_REFRESH_LORE, Map.of()), event -> this.onUpdate()));
 
         if (backups.isEmpty()) {
             super.setSlot(13, this.createItem(Material.PAPER,
@@ -189,6 +222,7 @@ public class DefaultWorldBackupMainMenu extends WorldInventoryMenu implements Wo
     private Map<String, Component> getPlaceholders(@NotNull final WorldBackup backup) {
         return Map.of(
                 "%backup_name%", Component.text(backup.getName()),
+                "%backup_size%", Component.text(this.sizes.getOrDefault(backup, "-")),
                 "%backup_date%", Component.text(backup.getFormattedName(this.localizationManager.resolveDateTimeFormatter(super.getPlayer()))),
                 "%world_name%", Component.text(this.worldContext.getName())
         );

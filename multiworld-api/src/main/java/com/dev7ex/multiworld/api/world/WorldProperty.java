@@ -17,11 +17,13 @@ public enum WorldProperty {
     KEY("key", String.class),
     NAME("name", String.class),
     DISPLAY_NAME("display-name", String.class),
+    DESCRIPTION("description", String.class),
     COLOR("color", TextColor.class),
     ICON("icon", Material.class),
     CREATOR_NAME("creator-name", String.class),
     REGISTRATION_TIMESTAMP("registration-timestamp", Long.class),
     GROUP_ID("group-id", Integer.class),
+    ACCESS_POLICY("meta.access-policy", WorldAccessPolicy.class),
 
     ENVIRONMENT("meta.generation.environment", WorldEnvironment.class),
     SEED("meta.generation.seed", Long.class),

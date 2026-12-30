@@ -1,6 +1,6 @@
 package com.dev7ex.multiworld.inventory.menu.world;
 
-import com.dev7ex.multicommon.api.inventory.anvil.AnvilGUI;
+import com.dev7ex.multiworld.api.user.WorldUser;
 import com.dev7ex.multicommon.api.inventory.itemstack.ItemStackBuilder;
 import com.dev7ex.multicommon.api.inventory.slot.InventorySlot;
 import com.dev7ex.multiworld.MultiWorldPlugin;
@@ -351,30 +351,21 @@ public class DefaultWorldCreateMenu extends WorldInventoryMenu implements WorldC
                            @NotNull final WorldLocalizationEntry titleEntry,
                            @NotNull final String initialValue,
                            @NotNull final Function<String, WorldLocalizationEntry> inputHandler) {
-        this.schedule(player, () -> new AnvilGUI.Builder()
-                .plugin(this.plugin)
-                .title(PlainTextComponentSerializer.plainText().serialize(this.text(player, titleEntry)))
-                .text(initialValue)
-                .onClick((slot, stateSnapshot) -> {
-                    if (slot != AnvilGUI.Slot.OUTPUT) {
-                        return List.of();
-                    }
-
-                    final WorldLocalizationEntry failure = inputHandler.apply(stateSnapshot.getText());
-                    if (failure != null) {
-                        stateSnapshot.getPlayer().playSound(Sound.sound().type(SoundEventKeys.BLOCK_NOTE_BLOCK_BASS).build());
-                        return List.of(AnvilGUI.ResponseAction.replaceInputText(
-                                PlainTextComponentSerializer.plainText().serialize(this.text(player, failure))));
-                    }
-                    return AnvilGUI.Response.close();
-                })
-                .onClose(stateSnapshot -> player.getScheduler().run(this.plugin, task -> {
-                    final InventoryType type = player.getOpenInventory().getTopInventory().getType();
-                    if (player.isOnline() && (type == InventoryType.CRAFTING || type == InventoryType.CREATIVE)) {
-                        player.openInventory(this.getInventory());
-                    }
-                }, null))
-                .open(player));
+        this.schedule(player, () -> this.plugin.getUserRegistry().find(player.getUniqueId())
+                .filter(WorldUser.class::isInstance)
+                .map(WorldUser.class::cast)
+                .ifPresent(viewer -> WorldTextInputMenu.open(viewer, this, this.text(player, titleEntry), initialValue,
+                        input -> {
+                            if (MultiWorldPermission.COMMAND_WORLD_CREATE.isDeniedTo(player)) {
+                                return false;
+                            }
+                            final WorldLocalizationEntry failure = inputHandler.apply(input);
+                            if (failure != null) {
+                                player.sendMessage(this.text(player, failure));
+                                return false;
+                            }
+                            return true;
+                        }, input -> this.onUpdate())));
     }
 
     private void createWorld(@NotNull final Player player) {

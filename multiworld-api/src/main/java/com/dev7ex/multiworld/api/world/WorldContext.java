@@ -23,6 +23,22 @@ public interface WorldContext extends WorldHolder, Comparable<WorldContext>, Clo
 
     void setDisplayName(@NotNull final String displayName);
 
+    @NotNull
+    default String getDescription() { return ""; }
+
+    default void setDescription(@NotNull final String description) {
+        throw new UnsupportedOperationException("Description is not supported by this world context");
+    }
+
+    @NotNull
+    default WorldAccessPolicy getAccessPolicy() {
+        return WorldAccessPolicy.OPEN;
+    }
+
+    default void setAccessPolicy(@NotNull final WorldAccessPolicy policy) {
+        throw new UnsupportedOperationException("Access policy is not supported by this world context");
+    }
+
     TextColor getColor();
 
     void setColor(@NotNull final TextColor color);

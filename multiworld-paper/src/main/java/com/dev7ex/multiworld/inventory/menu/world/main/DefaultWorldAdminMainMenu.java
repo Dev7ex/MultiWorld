@@ -10,6 +10,7 @@ import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.permission.MultiWorldPermission;
 import com.dev7ex.multiworld.api.world.WorldContext;
+import com.dev7ex.multiworld.api.user.WorldUser;
 import com.dev7ex.multiworld.api.world.WorldEnvironment;
 import com.dev7ex.multiworld.api.world.WorldType;
 import com.dev7ex.multiworld.inventory.menu.world.DefaultWorldCreateMenu;
@@ -424,8 +425,12 @@ public class DefaultWorldAdminMainMenu extends WorldInventoryMenu implements Wor
             final Component title = this.text(player, WorldLocalizationEntry.INVENTORY_WORLD_SETTINGS_TITLE)
                     .replaceText(builder -> builder.matchLiteral(DefaultWorldAdminMainMenu.PLACEHOLDER_WORLD_DISPLAY_NAME)
                             .replacement(world.getColoredDisplayName()));
-            player.openInventory(new DefaultWorldSettingsMenu(player, title, this, world).getInventory());
-            this.playClick(player);
+            this.plugin.getUserRegistry().find(player.getUniqueId())
+                    .filter(WorldUser.class::isInstance).map(WorldUser.class::cast)
+                    .ifPresent(viewer -> {
+                        player.openInventory(new DefaultWorldSettingsMenu(viewer, title, this, world).getInventory());
+                        this.playClick(player);
+                    });
         });
     }
 

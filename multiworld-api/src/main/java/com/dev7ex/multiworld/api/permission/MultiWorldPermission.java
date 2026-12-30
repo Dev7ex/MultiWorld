@@ -27,6 +27,17 @@ import java.util.stream.Collectors;
 @Getter(AccessLevel.PUBLIC)
 public enum MultiWorldPermission {
 
+    // World administration GUI (operations without a command equivalent)
+    GUI_WORLD_APPEARANCE("multiworld.gui.world.appearance", PermissionDefault.OP),
+    GUI_WORLD_RUNTIME("multiworld.gui.world.runtime", PermissionDefault.OP),
+    GUI_WORLD_TIME("multiworld.gui.world.time", PermissionDefault.OP),
+    GUI_WORLD_BORDER("multiworld.gui.world.border", PermissionDefault.OP),
+    GUI_WORLD_GROUP_ASSIGN("multiworld.gui.world.group.assign", PermissionDefault.OP),
+    GUI_WORLD_STATS("multiworld.gui.world.stats", PermissionDefault.OP),
+    GUI_WORLD_INVENTORY_VIEW("multiworld.gui.world.inventory", PermissionDefault.OP),
+    GUI_WORLD_USER_MOVE("multiworld.gui.world.user.move", PermissionDefault.OP),
+    GUI_WORLD_ACCESS_BYPASS("multiworld.world.access.bypass", PermissionDefault.OP),
+
     // Root
     COMMAND_WORLD("multiworld.command.world", PermissionDefault.OP),
 
@@ -55,6 +66,7 @@ public enum MultiWorldPermission {
     COMMAND_WORLD_RENAME("multiworld.command.world.rename", PermissionDefault.OP),
     COMMAND_WORLD_SETSPAWN("multiworld.command.world.setspawn", PermissionDefault.OP),
     COMMAND_WORLD_TELEPORT("multiworld.command.world.teleport", PermissionDefault.OP),
+    COMMAND_WORLD_TELEPORT_ADMIN("multiworld.command.world.teleport.admin", PermissionDefault.OP),
     COMMAND_WORLD_UNLOAD("multiworld.command.world.unload", PermissionDefault.OP),
     COMMAND_WORLD_VERSION("multiworld.command.world.version", PermissionDefault.OP),
     COMMAND_WORLD_WHITELIST("multiworld.command.world.whitelist", PermissionDefault.OP),

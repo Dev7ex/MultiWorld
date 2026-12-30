@@ -71,10 +71,18 @@
                 "text": "/world backup restore "
               }
             },
-            {"text": ""},
-            {"text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"},
-            {"text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"},
-            {"text": ""}
+            {
+              "text": ""
+            },
+            {
+              "text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"
+            },
+            {
+              "text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"
+            },
+            {
+              "text": ""
+            }
           ],
           "usage": "%prefix% §cVerwendung: /world backup help [Seite]"
         },
@@ -159,10 +167,18 @@
                 "text": "/world blacklist "
               }
             },
-            {"text": ""},
-            {"text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"},
-            {"text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"},
-            {"text": ""}
+            {
+              "text": ""
+            },
+            {
+              "text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"
+            },
+            {
+              "text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"
+            },
+            {
+              "text": ""
+            }
           ]
         },
         "list": {
@@ -201,10 +217,18 @@
                 "text": "/world config reload"
               }
             },
-            {"text": ""},
-            {"text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"},
-            {"text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"},
-            {"text": ""}
+            {
+              "text": ""
+            },
+            {
+              "text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"
+            },
+            {
+              "text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"
+            },
+            {
+              "text": ""
+            }
           ],
           "usage": "%prefix% §cVerwendung: /world config help [Seite]"
         },
@@ -288,10 +312,18 @@
                 "text": "/world generator list "
               }
             },
-            {"text": ""},
-            {"text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"},
-            {"text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"},
-            {"text": ""}
+            {
+              "text": ""
+            },
+            {
+              "text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"
+            },
+            {
+              "text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"
+            },
+            {
+              "text": ""
+            }
           ],
           "usage": "%prefix% §cVerwendung: /world generator help [Seite]"
         },
@@ -307,14 +339,30 @@
         "info": {
           "usage": "%prefix% §7Verwendung: §b/world generator info §7<Generator>",
           "message": [
-            {"text": "§7Informationen zum Generator §b%generator_key%"},
-            {"text": ""},
-            {"text": "§7» §7Schlüssel: §b%generator_key%"},
-            {"text": "§7» §7Namespace: §b%generator_namespace%"},
-            {"text": "§7» §7Name: §b%generator_name%"},
-            {"text": "§7» §7Besitzer: §b%generator_owner%"},
-            {"text": "§7» §7Quelle: §b%generator_source%"},
-            {"text": ""}
+            {
+              "text": "§7Informationen zum Generator §b%generator_key%"
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§7» §7Schlüssel: §b%generator_key%"
+            },
+            {
+              "text": "§7» §7Namespace: §b%generator_namespace%"
+            },
+            {
+              "text": "§7» §7Name: §b%generator_name%"
+            },
+            {
+              "text": "§7» §7Besitzer: §b%generator_owner%"
+            },
+            {
+              "text": "§7» §7Quelle: §b%generator_source%"
+            },
+            {
+              "text": ""
+            }
           ]
         }
       },
@@ -389,10 +437,18 @@
                 "text": "/world group list "
               }
             },
-            {"text": ""},
-            {"text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"},
-            {"text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"},
-            {"text": ""}
+            {
+              "text": ""
+            },
+            {
+              "text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"
+            },
+            {
+              "text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"
+            },
+            {
+              "text": ""
+            }
           ],
           "usage": "%prefix% §cVerwendung: /world group help [Seite]"
         },
@@ -402,20 +458,48 @@
           "none": "§8Keine",
           "separator": "§7, ",
           "message": [
-            {"text": "§7Informationen zur Weltgruppe %colored_group_display_name%"},
-            {"text": ""},
-            {"text": "§7» §7ID: §b%group_id%"},
-            {"text": "§7» §7Name: §b%group_name%"},
-            {"text": "§7» §7Anzeigename: %colored_group_display_name%"},
-            {"text": "§7» §7Farbe: §b%group_color%"},
-            {"text": "§7» §7Icon: §b%group_icon%"},
-            {"text": ""},
-            {"text": "§7» §7Ersteller: §b%creator_name%"},
-            {"text": "§7» §7Registriert am: §b%registration_timestamp%"},
-            {"text": ""},
-            {"text": "§7» §7Übergeordnete Gruppe: %parent_group%"},
-            {"text": "§7» §7Untergruppen §8(§b%sub_group_count%§8)§7: %sub_groups%"},
-            {"text": ""}
+            {
+              "text": "§7Informationen zur Weltgruppe %colored_group_display_name%"
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§7» §7ID: §b%group_id%"
+            },
+            {
+              "text": "§7» §7Name: §b%group_name%"
+            },
+            {
+              "text": "§7» §7Anzeigename: %colored_group_display_name%"
+            },
+            {
+              "text": "§7» §7Farbe: §b%group_color%"
+            },
+            {
+              "text": "§7» §7Icon: §b%group_icon%"
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§7» §7Ersteller: §b%creator_name%"
+            },
+            {
+              "text": "§7» §7Registriert am: §b%registration_timestamp%"
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§7» §7Übergeordnete Gruppe: %parent_group%"
+            },
+            {
+              "text": "§7» §7Untergruppen §8(§b%sub_group_count%§8)§7: %sub_groups%"
+            },
+            {
+              "text": ""
+            }
           ]
         },
         "list": {
@@ -499,10 +583,18 @@
               "text": "/world create "
             }
           },
-          {"text": ""},
-          {"text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"},
-          {"text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"},
-          {"text": ""}
+          {
+            "text": ""
+          },
+          {
+            "text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"
+          },
+          {
+            "text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"
+          },
+          {
+            "text": ""
+          }
         ],
         "2": [
           {
@@ -553,10 +645,18 @@
               "text": "/world generator "
             }
           },
-          {"text": ""},
-          {"text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"},
-          {"text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"},
-          {"text": ""}
+          {
+            "text": ""
+          },
+          {
+            "text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"
+          },
+          {
+            "text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"
+          },
+          {
+            "text": ""
+          }
         ],
         "3": [
           {
@@ -607,10 +707,18 @@
               "text": "/world language help "
             }
           },
-          {"text": ""},
-          {"text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"},
-          {"text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"},
-          {"text": ""}
+          {
+            "text": ""
+          },
+          {
+            "text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"
+          },
+          {
+            "text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"
+          },
+          {
+            "text": ""
+          }
         ],
         "4": [
           {
@@ -661,10 +769,18 @@
               "text": "/world teleport "
             }
           },
-          {"text": ""},
-          {"text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"},
-          {"text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"},
-          {"text": ""}
+          {
+            "text": ""
+          },
+          {
+            "text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"
+          },
+          {
+            "text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"
+          },
+          {
+            "text": ""
+          }
         ],
         "5": [
           {
@@ -691,10 +807,18 @@
               "text": "/world whitelist help 1"
             }
           },
-          {"text": ""},
-          {"text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"},
-          {"text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"},
-          {"text": ""}
+          {
+            "text": ""
+          },
+          {
+            "text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"
+          },
+          {
+            "text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"
+          },
+          {
+            "text": ""
+          }
         ]
       },
       "import": {
@@ -852,9 +976,15 @@
                 "text": "/world version report"
               }
             },
-            {"text": ""},
-            {"text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"},
-            {"text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"}
+            {
+              "text": ""
+            },
+            {
+              "text": "§bTipp: §7Verwende §eTab §7für Autovervollständigung!"
+            },
+            {
+              "text": "§bTipp: §7Verwende die §ePfeile §7zum Navigieren"
+            }
           ]
         },
         "info": {
@@ -1646,9 +1776,10 @@
             "name": "%world_colored_display_name%",
             "lore": [
               "",
-              "§7Name: §a%world_name%",
-              "§7Umgebung: §a%world_environment%",
-              "§7Typ: §a%world_type%",
+              "§8▪ §7Name: §b%world_name%",
+              "§8▪ §7Umgebung: §b%world_environment%",
+              "§8▪ §7Typ: §b%world_type%",
+              "§8▪ §7Generator: §b%generator%",
               ""
             ]
           },
@@ -1960,6 +2091,7 @@
               "§8▪ §7Position: §b%user_location%",
               "",
               "§8[§eLinksklick§8] » §7Teleportieren",
+              "§8[§eRechtsklick§8] » §7Herteleportieren (Admin)",
               ""
             ]
           },
@@ -1999,6 +2131,7 @@
                 "",
                 "§8▪ §7Welt: §b%world_name%",
                 "§8▪ §7Erstellt am: §b%backup_date%",
+                "§8▪ §7Größe: §b%backup_size%",
                 "",
                 "§8[§eLinksklick§8] » §7Wiederherstellung auswählen",
                 "§8[§eRechtsklick§8] » §7Löschen vorbereiten",
@@ -2120,6 +2253,864 @@
           "red": "Rot",
           "black": "Schwarz"
         }
+      },
+      "management": {
+        "common": {
+          "unavailable": "§cDiese Aktion ist derzeit nicht verfügbar.",
+          "not-loaded": "§cDie Welt ist nicht geladen.",
+          "failed": "§cDie Änderung konnte nicht ausgeführt werden.",
+          "success": "§aÄnderung übernommen.",
+          "invalid": "§cUngültiger Wert.",
+          "enabled": "§aAktiviert",
+          "disabled": "§cDeaktiviert",
+          "loading": "§7Wird geladen …",
+          "not-available": "§8Nicht verfügbar",
+          "folia": "§7Auf Folia derzeit nicht freigegeben.",
+          "input": "§bWert eingeben",
+          "input-lore": [
+            "",
+            "§8[§eKlick§8] » §7Wert übernehmen",
+            ""
+          ],
+          "confirm": "§cBestätigen",
+          "confirm-lore": [
+            "",
+            "§7Diese Aktion ausdrücklich bestätigen.",
+            ""
+          ],
+          "cancel": "§7Abbrechen",
+          "cancel-lore": [
+            "",
+            "§7Zurück ohne Änderungen.",
+            ""
+          ]
+        },
+        "settings": {
+          "appearance": {
+            "name": "§7Erscheinungsbild",
+            "lore": [
+              "",
+              "§7Anzeigename, Farbe und Icon bearbeiten.",
+              "",
+              "§8[§eKlick§8] » §7Öffnen",
+              ""
+            ]
+          },
+          "runtime": {
+            "name": "§7Welteinstellungen",
+            "lore": [
+              "",
+              "§7Schwierigkeit, PvP, Spawning und Distanzen.",
+              "",
+              "§8[§eKlick§8] » §7Öffnen",
+              ""
+            ]
+          },
+          "gamerules": {
+            "name": "§7Gamerules",
+            "lore": [
+              "",
+              "§7Spielregeln ansehen und ändern.",
+              "",
+              "§8[§eKlick§8] » §7Öffnen",
+              ""
+            ]
+          },
+          "spawn": {
+            "name": "§7Spawn",
+            "lore": [
+              "",
+              "§7Weltspawn verwalten.",
+              "",
+              "§8[§eKlick§8] » §7Öffnen",
+              ""
+            ]
+          },
+          "time": {
+            "name": "§7Zeit und Wetter",
+            "lore": [
+              "",
+              "§7Uhrzeit und Wetter einstellen.",
+              "",
+              "§8[§eKlick§8] » §7Öffnen",
+              ""
+            ]
+          },
+          "border": {
+            "name": "§7Weltgrenze",
+            "lore": [
+              "",
+              "§7Größe, Mittelpunkt und Warnungen.",
+              "",
+              "§8[§eKlick§8] » §7Öffnen",
+              ""
+            ]
+          },
+          "group": {
+            "name": "§7Weltgruppe",
+            "lore": [
+              "",
+              "§7Welt einer anderen Gruppe zuweisen.",
+              "",
+              "§8[§eKlick§8] » §7Öffnen",
+              ""
+            ]
+          },
+          "statistics": {
+            "name": "§7Statistiken",
+            "lore": [
+              "",
+              "§7Metadaten und verfügbare Weltstatistiken.",
+              "",
+              "§8[§eKlick§8] » §7Öffnen",
+              ""
+            ]
+          },
+          "unload": {
+            "name": "§7Welt entladen",
+            "lore": [
+              "",
+              "§7Speichert und entlädt diese Welt.",
+              "",
+              "§8[§eKlick§8] » §7Öffnen",
+              ""
+            ]
+          },
+          "load": {
+            "name": "§7Welt laden",
+            "lore": [
+              "",
+              "§7Lädt die registrierte Welt.",
+              "",
+              "§8[§eKlick§8] » §7Öffnen",
+              ""
+            ]
+          },
+          "inventory": {
+            "name": "§7Spielerinventare",
+            "lore": [
+              "",
+              "§7Status des aktuellen Inventarsystems ansehen.",
+              "",
+              "§8[§eKlick§8] » §7Öffnen",
+              ""
+            ]
+          },
+          "delete": {
+            "name": "§7Welt löschen",
+            "lore": [
+              "",
+              "§7Öffnet eine separate Löschbestätigung.",
+              "",
+              "§8[§eKlick§8] » §7Öffnen",
+              ""
+            ]
+          }
+        },
+        "appearance": {
+          "title": "§bErscheinungsbild §8| §7%world_name%",
+          "display": {
+            "name": "§7Anzeigename",
+            "lore": [
+              "",
+              "§7Ändert nur den sichtbaren Namen.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Bearbeiten",
+              ""
+            ]
+          },
+          "color": {
+            "name": "§7Farbe",
+            "lore": [
+              "",
+              "§7Wähle eine Farbe für die Darstellung.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Auswählen",
+              ""
+            ]
+          },
+          "icon": {
+            "name": "§7Icon",
+            "lore": [
+              "",
+              "§7Wähle ein Item aus der Materialliste.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Auswählen",
+              ""
+            ]
+          },
+          "description": {
+            "name": "§7Beschreibung",
+            "lore": [
+              "",
+              "§7Kurze Beschreibung der Welt.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Bearbeiten",
+              ""
+            ]
+          }
+        },
+        "runtime": {
+          "title": "§bWelteinstellungen §8| §7%world_name%",
+          "difficulty": {
+            "name": "§7Schwierigkeit",
+            "lore": [
+              "",
+              "§7Wechselt zwischen Friedlich, Einfach, Normal und Schwer.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Wechseln",
+              ""
+            ]
+          },
+          "pvp": {
+            "name": "§7PvP",
+            "lore": [
+              "",
+              "§7Spieler können einander Schaden zufügen.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Umschalten",
+              ""
+            ]
+          },
+          "hardcore": {
+            "name": "§7Hardcore",
+            "lore": [
+              "",
+              "§7Ändert den Hardcore-Status der geladenen Welt.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Umschalten",
+              ""
+            ]
+          },
+          "auto-save": {
+            "name": "§7Automatisch speichern",
+            "lore": [
+              "",
+              "§7Aktueller Bukkit-Autosave-Status.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Umschalten",
+              ""
+            ]
+          },
+          "monsters": {
+            "name": "§7Monster",
+            "lore": [
+              "",
+              "§7Natürliches Monster-Spawning.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Umschalten",
+              ""
+            ]
+          },
+          "animals": {
+            "name": "§7Tiere",
+            "lore": [
+              "",
+              "§7Natürliches Tier-Spawning.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Umschalten",
+              ""
+            ]
+          },
+          "view": {
+            "name": "§7Sichtweite",
+            "lore": [
+              "",
+              "§7Sichtweite in Chunks, 2–32.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Bearbeiten",
+              ""
+            ]
+          },
+          "simulation": {
+            "name": "§7Simulationsdistanz",
+            "lore": [
+              "",
+              "§7Simulationsdistanz in Chunks, 2–32.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Bearbeiten",
+              ""
+            ]
+          },
+          "spawn-limits": {
+            "name": "§7Spawn-Limits",
+            "lore": [
+              "",
+              "§7Verwalte Spawn-Limits pro Kategorie.",
+              "",
+              "§8[§eKlick§8] » §7Öffnen",
+              ""
+            ]
+          },
+          "folia": {
+            "name": "§7Serverplattform",
+            "lore": [
+              "",
+              "§7Einige WorldEditor-Operationen erfordern",
+              "§7den klassischen Hauptthread.",
+              "§7Sie sind hier nicht freigegeben.",
+              ""
+            ]
+          }
+        },
+        "gamerules": {
+          "title": "§bGamerules §8| §7%world_name%",
+          "rule": {
+            "name": "§b%rule%",
+            "lore": [
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "§8▪ §7Standard: §b%default%",
+              "",
+              "§8[§eLinksklick§8] » §7Ändern",
+              "§8[§eRechtsklick§8] » §7Zurücksetzen",
+              ""
+            ]
+          },
+          "search": {
+            "name": "§7Spielregel suchen",
+            "lore": [
+              "",
+              "§7Filtert Regeln nach Namen.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Suchen",
+              ""
+            ]
+          }
+        },
+        "spawn": {
+          "title": "§bSpawn §8| §7%world_name%",
+          "current": {
+            "name": "§7Weltspawn",
+            "lore": [
+              "",
+              "§7Aktuelle Koordinaten und Blickrichtung.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Bearbeiten",
+              ""
+            ]
+          },
+          "teleport": {
+            "name": "§7Zum Spawn",
+            "lore": [
+              "",
+              "§7Teleportiert exakt zum Spawn der Welt.",
+              "",
+              "§8[§eKlick§8] » §7Teleportieren",
+              ""
+            ]
+          },
+          "here": {
+            "name": "§7Spawn hier setzen",
+            "lore": [
+              "",
+              "§7Nur verfügbar, wenn du in dieser Welt stehst.",
+              "",
+              "§8[§eKlick§8] » §7Setzen",
+              ""
+            ]
+          }
+        },
+        "time": {
+          "title": "§bZeit und Wetter §8| §7%world_name%",
+          "day": {
+            "name": "§7Tag",
+            "lore": [
+              "",
+              "§7Setzt die Uhrzeit auf 1000 Ticks.",
+              "",
+              "§8[§eKlick§8] » §7Anwenden",
+              ""
+            ]
+          },
+          "noon": {
+            "name": "§7Mittag",
+            "lore": [
+              "",
+              "§7Setzt die Uhrzeit auf 6000 Ticks.",
+              "",
+              "§8[§eKlick§8] » §7Anwenden",
+              ""
+            ]
+          },
+          "sunset": {
+            "name": "§7Sonnenuntergang",
+            "lore": [
+              "",
+              "§7Setzt die Uhrzeit auf 12000 Ticks.",
+              "",
+              "§8[§eKlick§8] » §7Anwenden",
+              ""
+            ]
+          },
+          "night": {
+            "name": "§7Nacht",
+            "lore": [
+              "",
+              "§7Setzt die Uhrzeit auf 18000 Ticks.",
+              "",
+              "§8[§eKlick§8] » §7Anwenden",
+              ""
+            ]
+          },
+          "clear": {
+            "name": "§7Klar",
+            "lore": [
+              "",
+              "§7Beendet Regen und Gewitter.",
+              "",
+              "§8[§eKlick§8] » §7Anwenden",
+              ""
+            ]
+          },
+          "rain": {
+            "name": "§7Regen",
+            "lore": [
+              "",
+              "§7Aktiviert Regen ohne Gewitter.",
+              "",
+              "§8[§eKlick§8] » §7Anwenden",
+              ""
+            ]
+          },
+          "thunder": {
+            "name": "§7Gewitter",
+            "lore": [
+              "",
+              "§7Aktiviert Regen und Gewitter.",
+              "",
+              "§8[§eKlick§8] » §7Anwenden",
+              ""
+            ]
+          },
+          "custom": {
+            "name": "§7Uhrzeit",
+            "lore": [
+              "",
+              "§7Wert von 0 bis 23999 Ticks.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Bearbeiten",
+              ""
+            ]
+          },
+          "daylight": {
+            "name": "§7Tageslichtzyklus",
+            "lore": [
+              "",
+              "§7Tageslichtzyklus umschalten.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Umschalten",
+              ""
+            ]
+          },
+          "weather": {
+            "name": "§7Wetterzyklus",
+            "lore": [
+              "",
+              "§7Wetterwechsel umschalten.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Umschalten",
+              ""
+            ]
+          }
+        },
+        "border": {
+          "title": "§bWeltgrenze §8| §7%world_name%",
+          "reset": {
+            "name": "§cWeltgrenze zurücksetzen",
+            "lore": [
+              "",
+              "§7Stellt die Standardwerte wieder her.",
+              "",
+              "§8[§eKlick§8] » §7Zurücksetzen",
+              ""
+            ]
+          },
+          "size": {
+            "name": "§7Größe",
+            "lore": [
+              "",
+              "§7Größe in Blöcken (1–59999968).",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Bearbeiten",
+              ""
+            ]
+          },
+          "center": {
+            "name": "§7Mittelpunkt",
+            "lore": [
+              "",
+              "§7X und Z durch Leerzeichen getrennt.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Bearbeiten",
+              ""
+            ]
+          },
+          "damage": {
+            "name": "§7Schaden",
+            "lore": [
+              "",
+              "§7Schaden pro Block außerhalb der Grenze.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Bearbeiten",
+              ""
+            ]
+          },
+          "buffer": {
+            "name": "§7Schadenspuffer",
+            "lore": [
+              "",
+              "§7Pufferzone in Blöcken.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Bearbeiten",
+              ""
+            ]
+          },
+          "warning-distance": {
+            "name": "§7Warnungsdistanz",
+            "lore": [
+              "",
+              "§7Warnung in Blöcken.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Bearbeiten",
+              ""
+            ]
+          },
+          "warning-time": {
+            "name": "§7Warnungszeit",
+            "lore": [
+              "",
+              "§7Warnung in Sekunden.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Bearbeiten",
+              ""
+            ]
+          }
+        },
+        "group": {
+          "title": "§bWeltgruppe §8| §7%world_name%",
+          "item": {
+            "name": "%value%",
+            "lore": [
+              "",
+              "§8[§eKlick§8] » §7Welt zuweisen",
+              ""
+            ]
+          }
+        },
+        "statistics": {
+          "title": "§bStatistiken §8| §7%world_name%"
+        },
+        "danger": {
+          "title": "§bBestätigen §8| §7%world_name%",
+          "delete": {
+            "name": "§cWelt endgültig löschen",
+            "lore": [
+              "",
+              "§cDie Welt und ihre gespeicherten Daten werden gelöscht.",
+              ""
+            ]
+          },
+          "unload": {
+            "name": "§cWelt entladen",
+            "lore": [
+              "",
+              "§7Speichert die Welt und entfernt sie aus dem Arbeitsspeicher.",
+              ""
+            ]
+          }
+        },
+        "inventory": {
+          "title": "§bSpielerinventare §8| §7%world_name%",
+          "status": {
+            "name": "§7Inventartrennung",
+            "lore": [
+              "",
+              "§8▪ §7Status: §cNoch nicht aktiv",
+              "§7Das aktuelle Backend trennt keine Inventare.",
+              "§7Keine Spielerinventare werden verändert.",
+              ""
+            ]
+          }
+        },
+        "icon": {
+          "title": "§bIcon auswählen §8| §7%world_name%",
+          "item": {
+            "name": "§b%value%",
+            "lore": [
+              "",
+              "§8[§eKlick§8] » §7Icon übernehmen",
+              ""
+            ]
+          },
+          "search": {
+            "name": "§7Material suchen",
+            "lore": [
+              "",
+              "§7Filtert die Materialliste nach Namen.",
+              "",
+              "§8▪ §7Wert: §b%value%",
+              "",
+              "§8[§eKlick§8] » §7Suchen",
+              ""
+            ]
+          }
+        },
+        "spawn-limits": {
+          "title": "§bSpawn-Limits §8| §7%world_name%",
+          "entry": {
+            "name": "§b%category%",
+            "lore": [
+              "",
+              "§8▪ §7Limit: §b%value%",
+              "§8▪ §7Ticks pro Spawn: §b%ticks%",
+              "",
+              "§8[§eLinksklick§8] » §7Limit ändern",
+              "§8[§eRechtsklick§8] » §7Spawn-Intervall ändern",
+              ""
+            ]
+          }
+        },
+        "stats": {
+          "key": {
+            "name": "§7Schlüssel",
+            "lore": [
+              "",
+              "§8▪ §7Wert: §b%value%",
+              ""
+            ]
+          },
+          "creator": {
+            "name": "§7Ersteller",
+            "lore": [
+              "",
+              "§8▪ §7Wert: §b%value%",
+              ""
+            ]
+          },
+          "registered": {
+            "name": "§7Registriert am",
+            "lore": [
+              "",
+              "§8▪ §7Wert: §b%value%",
+              ""
+            ]
+          },
+          "generator": {
+            "name": "§7Generator",
+            "lore": [
+              "",
+              "§8▪ §7Wert: §b%value%",
+              ""
+            ]
+          },
+          "seed": {
+            "name": "§7Seed",
+            "lore": [
+              "",
+              "§8▪ §7Wert: §b%value%",
+              ""
+            ]
+          },
+          "backups": {
+            "name": "§7Backups",
+            "lore": [
+              "",
+              "§8▪ §7Wert: §b%value%",
+              ""
+            ]
+          },
+          "directory": {
+            "name": "§7Weltordner",
+            "lore": [
+              "",
+              "§8▪ §7Wert: §b%value%",
+              ""
+            ]
+          },
+          "size": {
+            "name": "§7Weltgröße",
+            "lore": [
+              "",
+              "§8▪ §7Wert: §b%value%",
+              ""
+            ]
+          },
+          "live": {
+            "name": "§7Live-Statistiken",
+            "lore": [
+              "",
+              "§8▪ §7Wert: §b%value%",
+              ""
+            ]
+          },
+          "chunks": {
+            "name": "§7Geladene Chunks",
+            "lore": [
+              "",
+              "§8▪ §7Wert: §b%value%",
+              ""
+            ]
+          },
+          "entities": {
+            "name": "§7Entitäten",
+            "lore": [
+              "",
+              "§8▪ §7Wert: §b%value%",
+              ""
+            ]
+          },
+          "players": {
+            "name": "§7Spieler",
+            "lore": [
+              "",
+              "§8▪ §7Wert: §b%value%",
+              ""
+            ]
+          }
+        },
+        "backup": {
+          "clear": {
+            "name": "§cAlle Backups löschen",
+            "title": "§cBackups löschen",
+            "lore": [
+              "",
+              "§8▪ §7Backups: §b%value%",
+              "§cEntfernt alle Backups dieser Welt.",
+              "",
+              "§8[§eKlick§8] » §7Bestätigen",
+              ""
+            ]
+          }
+        },
+        "access": {
+          "denied": "§cDu darfst diese Welt nicht betreten.",
+          "whitelist": {
+            "name": "§7Whitelist",
+            "title": "§bWhitelist §8| §7%world_name%",
+            "lore": [
+              "",
+              "§7Verwalte erlaubte Benutzer.",
+              "",
+              "§8[§eKlick§8] » §7Öffnen",
+              ""
+            ]
+          },
+          "blacklist": {
+            "name": "§7Blacklist",
+            "title": "§bBlacklist §8| §7%world_name%",
+            "lore": [
+              "",
+              "§7Verwalte gesperrte Benutzer.",
+              "",
+              "§8[§eKlick§8] » §7Öffnen",
+              ""
+            ]
+          },
+          "member": {
+            "name": "§b%value%",
+            "add-lore": [
+              "",
+              "§8▪ §7UUID: §b%uuid%",
+              "",
+              "§8[§eKlick§8] » §7Hinzufügen",
+              ""
+            ],
+            "remove-lore": [
+              "",
+              "§8▪ §7UUID: §b%uuid%",
+              "",
+              "§8[§eKlick§8] » §7Entfernen",
+              ""
+            ],
+            "info-lore": [
+              "",
+              "§8▪ §7UUID: §b%uuid%",
+              ""
+            ]
+          },
+          "toggle": {
+            "name": "§7Zutrittsregel",
+            "lore": [
+              "",
+              "§8▪ §7Status: %value%",
+              "",
+              "§8[§eKlick§8] » §7Umschalten",
+              ""
+            ],
+            "status-lore": [
+              "",
+              "§8▪ §7Status: %value%",
+              ""
+            ]
+          },
+          "candidates": {
+            "name": "§7Benutzer auswählen / Liste",
+            "lore": [
+              "",
+              "§7Zwischen registrierten Benutzern und Mitgliedern wechseln.",
+              "",
+              "§8[§eKlick§8] » §7Wechseln",
+              ""
+            ]
+          },
+          "uuid": {
+            "name": "§7UUID eingeben",
+            "lore": [
+              "",
+              "§7Füge einen Offline-Benutzer per UUID hinzu.",
+              "",
+              "§8[§eKlick§8] » §7Eingeben",
+              ""
+            ]
+          }
+        }
       }
     }
   },
@@ -2204,14 +3195,26 @@
     },
     "layout": {
       "header": [
-        {"text": " "},
-        {"text": "§8§m                         §r§r %placeholder% §8§m                         §8"},
-        {"text": " "}
+        {
+          "text": " "
+        },
+        {
+          "text": "§8§m                         §r§r %placeholder% §8§m                         §8"
+        },
+        {
+          "text": " "
+        }
       ],
       "footer": [
-        {"text": " "},
-        {"text": "§8§m                         §r§r %placeholder% §8§m                         §8"},
-        {"text": " "}
+        {
+          "text": " "
+        },
+        {
+          "text": "§8§m                         §r§r %placeholder% §8§m                         §8"
+        },
+        {
+          "text": " "
+        }
       ]
     },
     "pagination": {

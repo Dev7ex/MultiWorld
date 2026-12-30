@@ -8,6 +8,8 @@ import com.dev7ex.multiworld.api.util.ParserUtil;
 import com.dev7ex.multiworld.api.world.*;
 import org.apache.commons.io.FileUtils;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Material;
+import net.kyori.adventure.text.format.TextColor;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
@@ -305,7 +307,14 @@ public final class DefaultWorldRepository extends Configuration implements World
         if (!this.exists(context)) {
             throw new IllegalStateException("World does not exist: " + context.getKey());
         }
-        super.getFileConfiguration().set(this.path(context.getKey()) + "." + property.getKey(), value);
+        if (!property.getType().isInstance(value)) {
+            throw new IllegalArgumentException("Invalid value type for " + property.getKey());
+        }
+        final Object storedValue = value instanceof WorldAccessPolicy policy ? policy.encode()
+                : value instanceof TextColor color ? color.asHexString()
+                : value instanceof Material material ? material.name()
+                : value instanceof Enum<?> enumValue ? enumValue.name() : value;
+        super.getFileConfiguration().set(this.path(context.getKey()) + "." + property.getKey(), storedValue);
         this.saveFile();
     }
 
@@ -326,6 +335,8 @@ public final class DefaultWorldRepository extends Configuration implements World
                     .setKey(worldKey)
                     .setName(configuration.getString(path + WorldProperty.NAME.getKey(), worldKey.getKey()))
                     .setDisplayName(configuration.getString(path + WorldProperty.DISPLAY_NAME.getKey(), worldKey.getKey()))
+                    .setDescription(configuration.getString(path + WorldProperty.DESCRIPTION.getKey(), ""))
+                    .setAccessPolicy(this.readAccessPolicy(configuration.getString(path + WorldProperty.ACCESS_POLICY.getKey(), ""), worldKey))
                     .setColor(ParserUtil.parseTextColor(configuration.getString(path + WorldProperty.COLOR.getKey())))
                     .setIcon(ParserUtil.parseMaterial(configuration.getString(path + WorldProperty.ICON.getKey())))
                     .setCreatorName(configuration.getString(path + WorldProperty.CREATOR_NAME.getKey(), "Unknown"))
@@ -366,12 +377,24 @@ public final class DefaultWorldRepository extends Configuration implements World
         return backupFile;
     }
 
+    private WorldAccessPolicy readAccessPolicy(final String value, final NamespacedKey key) {
+        try {
+            return WorldAccessPolicy.decode(value);
+        } catch (final IllegalArgumentException exception) {
+            // Corrupt policy must never silently open a restricted world.
+            this.multiWorldApi.getLogger().log(Level.SEVERE, "Invalid access policy for " + key + "; restricting entry", exception);
+            return WorldAccessPolicy.OPEN.withEnabled(true, true);
+        }
+    }
+
     private void write(@NotNull final WorldContext context) {
         final String path = this.path(context.getKey()) + ".";
         final FileConfiguration configuration = super.getFileConfiguration();
 
         configuration.set(path + WorldProperty.NAME.getKey(), context.getName());
         configuration.set(path + WorldProperty.DISPLAY_NAME.getKey(), context.getDisplayName());
+        configuration.set(path + WorldProperty.DESCRIPTION.getKey(), context.getDescription());
+        configuration.set(path + WorldProperty.ACCESS_POLICY.getKey(), context.getAccessPolicy().encode());
         configuration.set(path + WorldProperty.COLOR.getKey(), context.getColor().asHexString());
         configuration.set(path + WorldProperty.ICON.getKey(), context.getIcon().toString());
         configuration.set(path + WorldProperty.CREATOR_NAME.getKey(), context.getCreatorName());

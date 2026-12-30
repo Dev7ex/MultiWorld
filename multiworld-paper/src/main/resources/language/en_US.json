@@ -71,10 +71,18 @@
                 "text": "/world backup restore "
               }
             },
-            {"text": ""},
-            {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
-            {"text": "§bTip: §7Use the §earrow buttons §7to navigate"},
-            {"text": ""}
+            {
+              "text": ""
+            },
+            {
+              "text": "§bTip: §7Use §eTab §7for auto-completion!"
+            },
+            {
+              "text": "§bTip: §7Use the §earrow buttons §7to navigate"
+            },
+            {
+              "text": ""
+            }
           ],
           "usage": "%prefix% §cUsage: /world backup help [Page]"
         },
@@ -159,10 +167,18 @@
                 "text": "/world blacklist "
               }
             },
-            {"text": ""},
-            {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
-            {"text": "§bTip: §7Use the §earrow buttons §7to navigate"},
-            {"text": ""}
+            {
+              "text": ""
+            },
+            {
+              "text": "§bTip: §7Use §eTab §7for auto-completion!"
+            },
+            {
+              "text": "§bTip: §7Use the §earrow buttons §7to navigate"
+            },
+            {
+              "text": ""
+            }
           ]
         },
         "list": {
@@ -201,10 +217,18 @@
                 "text": "/world config reload"
               }
             },
-            {"text": ""},
-            {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
-            {"text": "§bTip: §7Use the §earrow buttons §7to navigate"},
-            {"text": ""}
+            {
+              "text": ""
+            },
+            {
+              "text": "§bTip: §7Use §eTab §7for auto-completion!"
+            },
+            {
+              "text": "§bTip: §7Use the §earrow buttons §7to navigate"
+            },
+            {
+              "text": ""
+            }
           ],
           "usage": "%prefix% §cUsage: /world config help [Page]"
         },
@@ -288,10 +312,18 @@
                 "text": "/world generator list "
               }
             },
-            {"text": ""},
-            {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
-            {"text": "§bTip: §7Use the §earrow buttons §7to navigate"},
-            {"text": ""}
+            {
+              "text": ""
+            },
+            {
+              "text": "§bTip: §7Use §eTab §7for auto-completion!"
+            },
+            {
+              "text": "§bTip: §7Use the §earrow buttons §7to navigate"
+            },
+            {
+              "text": ""
+            }
           ],
           "usage": "%prefix% §cUsage: /world generator help [Page]"
         },
@@ -307,14 +339,30 @@
         "info": {
           "usage": "%prefix% §7Usage: §b/world generator info §7<Generator>",
           "message": [
-            {"text": "§7Information about generator §b%generator_key%"},
-            {"text": ""},
-            {"text": "§7» §7Key: §b%generator_key%"},
-            {"text": "§7» §7Namespace: §b%generator_namespace%"},
-            {"text": "§7» §7Name: §b%generator_name%"},
-            {"text": "§7» §7Owner: §b%generator_owner%"},
-            {"text": "§7» §7Source: §b%generator_source%"},
-            {"text": ""}
+            {
+              "text": "§7Information about generator §b%generator_key%"
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§7» §7Key: §b%generator_key%"
+            },
+            {
+              "text": "§7» §7Namespace: §b%generator_namespace%"
+            },
+            {
+              "text": "§7» §7Name: §b%generator_name%"
+            },
+            {
+              "text": "§7» §7Owner: §b%generator_owner%"
+            },
+            {
+              "text": "§7» §7Source: §b%generator_source%"
+            },
+            {
+              "text": ""
+            }
           ]
         }
       },
@@ -397,10 +445,18 @@
                 "text": "/world group list "
               }
             },
-            {"text": ""},
-            {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
-            {"text": "§bTip: §7Use the §earrow buttons §7to navigate"},
-            {"text": ""}
+            {
+              "text": ""
+            },
+            {
+              "text": "§bTip: §7Use §eTab §7for auto-completion!"
+            },
+            {
+              "text": "§bTip: §7Use the §earrow buttons §7to navigate"
+            },
+            {
+              "text": ""
+            }
           ],
           "usage": "%prefix% §cUsage: /world group help [Page]"
         },
@@ -410,20 +466,48 @@
           "none": "§8None",
           "separator": "§7, ",
           "message": [
-            {"text": "§7Information about world group %colored_group_display_name%"},
-            {"text": ""},
-            {"text": "§7» §7ID: §b%group_id%"},
-            {"text": "§7» §7Name: §b%group_name%"},
-            {"text": "§7» §7Display name: %colored_group_display_name%"},
-            {"text": "§7» §7Color: §b%group_color%"},
-            {"text": "§7» §7Icon: §b%group_icon%"},
-            {"text": ""},
-            {"text": "§7» §7Creator: §b%creator_name%"},
-            {"text": "§7» §7Registered on: §b%registration_timestamp%"},
-            {"text": ""},
-            {"text": "§7» §7Parent group: %parent_group%"},
-            {"text": "§7» §7Subgroups §8(§b%sub_group_count%§8)§7: %sub_groups%"},
-            {"text": ""}
+            {
+              "text": "§7Information about world group %colored_group_display_name%"
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§7» §7ID: §b%group_id%"
+            },
+            {
+              "text": "§7» §7Name: §b%group_name%"
+            },
+            {
+              "text": "§7» §7Display name: %colored_group_display_name%"
+            },
+            {
+              "text": "§7» §7Color: §b%group_color%"
+            },
+            {
+              "text": "§7» §7Icon: §b%group_icon%"
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§7» §7Creator: §b%creator_name%"
+            },
+            {
+              "text": "§7» §7Registered on: §b%registration_timestamp%"
+            },
+            {
+              "text": ""
+            },
+            {
+              "text": "§7» §7Parent group: %parent_group%"
+            },
+            {
+              "text": "§7» §7Subgroups §8(§b%sub_group_count%§8)§7: %sub_groups%"
+            },
+            {
+              "text": ""
+            }
           ]
         },
         "list": {
@@ -510,10 +594,18 @@
               "text": "/world create "
             }
           },
-          {"text": ""},
-          {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
-          {"text": "§bTip: §7Use the §earrow buttons §7to navigate"},
-          {"text": ""}
+          {
+            "text": ""
+          },
+          {
+            "text": "§bTip: §7Use §eTab §7for auto-completion!"
+          },
+          {
+            "text": "§bTip: §7Use the §earrow buttons §7to navigate"
+          },
+          {
+            "text": ""
+          }
         ],
         "2": [
           {
@@ -564,10 +656,18 @@
               "text": "/world generator "
             }
           },
-          {"text": ""},
-          {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
-          {"text": "§bTip: §7Use the §earrow buttons §7to navigate"},
-          {"text": ""}
+          {
+            "text": ""
+          },
+          {
+            "text": "§bTip: §7Use §eTab §7for auto-completion!"
+          },
+          {
+            "text": "§bTip: §7Use the §earrow buttons §7to navigate"
+          },
+          {
+            "text": ""
+          }
         ],
         "3": [
           {
@@ -618,10 +718,18 @@
               "text": "/world language help "
             }
           },
-          {"text": ""},
-          {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
-          {"text": "§bTip: §7Use the §earrow buttons §7to navigate"},
-          {"text": ""}
+          {
+            "text": ""
+          },
+          {
+            "text": "§bTip: §7Use §eTab §7for auto-completion!"
+          },
+          {
+            "text": "§bTip: §7Use the §earrow buttons §7to navigate"
+          },
+          {
+            "text": ""
+          }
         ],
         "4": [
           {
@@ -672,10 +780,18 @@
               "text": "/world teleport "
             }
           },
-          {"text": ""},
-          {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
-          {"text": "§bTip: §7Use the §earrow buttons §7to navigate"},
-          {"text": ""}
+          {
+            "text": ""
+          },
+          {
+            "text": "§bTip: §7Use §eTab §7for auto-completion!"
+          },
+          {
+            "text": "§bTip: §7Use the §earrow buttons §7to navigate"
+          },
+          {
+            "text": ""
+          }
         ],
         "5": [
           {
@@ -702,10 +818,18 @@
               "text": "/world whitelist help 1"
             }
           },
-          {"text": ""},
-          {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
-          {"text": "§bTip: §7Use the §earrow buttons §7to navigate"},
-          {"text": ""}
+          {
+            "text": ""
+          },
+          {
+            "text": "§bTip: §7Use §eTab §7for auto-completion!"
+          },
+          {
+            "text": "§bTip: §7Use the §earrow buttons §7to navigate"
+          },
+          {
+            "text": ""
+          }
         ]
       },
       "import": {
@@ -863,9 +987,15 @@
                 "text": "/world version report"
               }
             },
-            {"text": ""},
-            {"text": "§bTip: §7Use §eTab §7for auto-completion!"},
-            {"text": "§bTip: §7Use the §earrow buttons §7to navigate"}
+            {
+              "text": ""
+            },
+            {
+              "text": "§bTip: §7Use §eTab §7for auto-completion!"
+            },
+            {
+              "text": "§bTip: §7Use the §earrow buttons §7to navigate"
+            }
           ]
         },
         "info": {
@@ -1657,9 +1787,10 @@
             "name": "%world_colored_display_name%",
             "lore": [
               "",
-              "§7Name: §a%world_name%",
-              "§7Environment: §a%world_environment%",
-              "§7Type: §a%world_type%",
+              "§8▪ §7Name: §b%world_name%",
+              "§8▪ §7Environment: §b%world_environment%",
+              "§8▪ §7Type: §b%world_type%",
+              "§8▪ §7Generator: §b%generator%",
               ""
             ]
           },
@@ -1971,6 +2102,7 @@
               "§8▪ §7Position: §b%user_location%",
               "",
               "§8[§eLeft-click§8] » §7Teleport",
+              "§8[§eRight-click§8] » §7Bring here (admin)",
               ""
             ]
           },
@@ -2010,6 +2142,7 @@
                 "",
                 "§8▪ §7World: §b%world_name%",
                 "§8▪ §7Created at: §b%backup_date%",
+                "§8▪ §7Size: §b%backup_size%",
                 "",
                 "§8[§eLeft-click§8] » §7Select for restoration",
                 "§8[§eRight-click§8] » §7Prepare deletion",
@@ -2131,6 +2264,864 @@
           "red": "Red",
           "black": "Black"
         }
+      },
+      "management": {
+        "common": {
+          "unavailable": "§cThis action is currently unavailable.",
+          "not-loaded": "§cThe world is not loaded.",
+          "failed": "§cThe change could not be applied.",
+          "success": "§aChange applied.",
+          "invalid": "§cInvalid value.",
+          "enabled": "§aEnabled",
+          "disabled": "§cDisabled",
+          "loading": "§7Loading …",
+          "not-available": "§8Unavailable",
+          "folia": "§7Not enabled on Folia at present.",
+          "input": "§bEnter value",
+          "input-lore": [
+            "",
+            "§8[§eClick§8] » §7Apply value",
+            ""
+          ],
+          "confirm": "§cConfirm",
+          "confirm-lore": [
+            "",
+            "§7Explicitly confirm this action.",
+            ""
+          ],
+          "cancel": "§7Cancel",
+          "cancel-lore": [
+            "",
+            "§7Return without changes.",
+            ""
+          ]
+        },
+        "settings": {
+          "appearance": {
+            "name": "§7Appearance",
+            "lore": [
+              "",
+              "§7Edit display name, color and icon.",
+              "",
+              "§8[§eClick§8] » §7Open",
+              ""
+            ]
+          },
+          "runtime": {
+            "name": "§7World settings",
+            "lore": [
+              "",
+              "§7Difficulty, PvP, spawning and distances.",
+              "",
+              "§8[§eClick§8] » §7Open",
+              ""
+            ]
+          },
+          "gamerules": {
+            "name": "§7Game rules",
+            "lore": [
+              "",
+              "§7View and change game rules.",
+              "",
+              "§8[§eClick§8] » §7Open",
+              ""
+            ]
+          },
+          "spawn": {
+            "name": "§7Spawn",
+            "lore": [
+              "",
+              "§7Manage the world spawn.",
+              "",
+              "§8[§eClick§8] » §7Open",
+              ""
+            ]
+          },
+          "time": {
+            "name": "§7Time and weather",
+            "lore": [
+              "",
+              "§7Adjust time and weather.",
+              "",
+              "§8[§eClick§8] » §7Open",
+              ""
+            ]
+          },
+          "border": {
+            "name": "§7World border",
+            "lore": [
+              "",
+              "§7Size, center and warnings.",
+              "",
+              "§8[§eClick§8] » §7Open",
+              ""
+            ]
+          },
+          "group": {
+            "name": "§7World group",
+            "lore": [
+              "",
+              "§7Assign the world to another group.",
+              "",
+              "§8[§eClick§8] » §7Open",
+              ""
+            ]
+          },
+          "statistics": {
+            "name": "§7Statistics",
+            "lore": [
+              "",
+              "§7Metadata and available world statistics.",
+              "",
+              "§8[§eClick§8] » §7Open",
+              ""
+            ]
+          },
+          "unload": {
+            "name": "§7Unload world",
+            "lore": [
+              "",
+              "§7Saves and unloads this world.",
+              "",
+              "§8[§eClick§8] » §7Open",
+              ""
+            ]
+          },
+          "load": {
+            "name": "§7Load world",
+            "lore": [
+              "",
+              "§7Loads the registered world.",
+              "",
+              "§8[§eClick§8] » §7Open",
+              ""
+            ]
+          },
+          "inventory": {
+            "name": "§7Player inventories",
+            "lore": [
+              "",
+              "§7Inspect the state of the current inventory system.",
+              "",
+              "§8[§eClick§8] » §7Open",
+              ""
+            ]
+          },
+          "delete": {
+            "name": "§7Delete world",
+            "lore": [
+              "",
+              "§7Opens a separate deletion confirmation.",
+              "",
+              "§8[§eClick§8] » §7Open",
+              ""
+            ]
+          }
+        },
+        "appearance": {
+          "title": "§bAppearance §8| §7%world_name%",
+          "display": {
+            "name": "§7Display name",
+            "lore": [
+              "",
+              "§7Changes the visible name only.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Edit",
+              ""
+            ]
+          },
+          "color": {
+            "name": "§7Color",
+            "lore": [
+              "",
+              "§7Choose a display color.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Select",
+              ""
+            ]
+          },
+          "icon": {
+            "name": "§7Icon",
+            "lore": [
+              "",
+              "§7Choose an item from the material list.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Select",
+              ""
+            ]
+          },
+          "description": {
+            "name": "§7Description",
+            "lore": [
+              "",
+              "§7Short description of the world.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Edit",
+              ""
+            ]
+          }
+        },
+        "runtime": {
+          "title": "§bWorld settings §8| §7%world_name%",
+          "difficulty": {
+            "name": "§7Difficulty",
+            "lore": [
+              "",
+              "§7Cycles peaceful, easy, normal and hard.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Cycle",
+              ""
+            ]
+          },
+          "pvp": {
+            "name": "§7PvP",
+            "lore": [
+              "",
+              "§7Players may damage each other.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Toggle",
+              ""
+            ]
+          },
+          "hardcore": {
+            "name": "§7Hardcore",
+            "lore": [
+              "",
+              "§7Changes the loaded world hardcore status.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Toggle",
+              ""
+            ]
+          },
+          "auto-save": {
+            "name": "§7Auto-save",
+            "lore": [
+              "",
+              "§7Current Bukkit auto-save state.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Toggle",
+              ""
+            ]
+          },
+          "monsters": {
+            "name": "§7Monsters",
+            "lore": [
+              "",
+              "§7Natural monster spawning.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Toggle",
+              ""
+            ]
+          },
+          "animals": {
+            "name": "§7Animals",
+            "lore": [
+              "",
+              "§7Natural animal spawning.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Toggle",
+              ""
+            ]
+          },
+          "view": {
+            "name": "§7View distance",
+            "lore": [
+              "",
+              "§7View distance in chunks, 2–32.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Edit",
+              ""
+            ]
+          },
+          "simulation": {
+            "name": "§7Simulation distance",
+            "lore": [
+              "",
+              "§7Simulation distance in chunks, 2–32.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Edit",
+              ""
+            ]
+          },
+          "spawn-limits": {
+            "name": "§7Spawn limits",
+            "lore": [
+              "",
+              "§7Manage spawn limits by category.",
+              "",
+              "§8[§eClick§8] » §7Open",
+              ""
+            ]
+          },
+          "folia": {
+            "name": "§7Server platform",
+            "lore": [
+              "",
+              "§7Some WorldEditor operations require",
+              "§7the classic main thread.",
+              "§7They are not enabled here.",
+              ""
+            ]
+          }
+        },
+        "gamerules": {
+          "title": "§bGame rules §8| §7%world_name%",
+          "rule": {
+            "name": "§b%rule%",
+            "lore": [
+              "",
+              "§8▪ §7Value: §b%value%",
+              "§8▪ §7Default: §b%default%",
+              "",
+              "§8[§eLeft-click§8] » §7Change",
+              "§8[§eRight-click§8] » §7Reset",
+              ""
+            ]
+          },
+          "search": {
+            "name": "§7Find game rule",
+            "lore": [
+              "",
+              "§7Filters rules by name.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Search",
+              ""
+            ]
+          }
+        },
+        "spawn": {
+          "title": "§bSpawn §8| §7%world_name%",
+          "current": {
+            "name": "§7World spawn",
+            "lore": [
+              "",
+              "§7Current coordinates and yaw.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Edit",
+              ""
+            ]
+          },
+          "teleport": {
+            "name": "§7Teleport to spawn",
+            "lore": [
+              "",
+              "§7Teleports to the exact world spawn.",
+              "",
+              "§8[§eClick§8] » §7Teleport",
+              ""
+            ]
+          },
+          "here": {
+            "name": "§7Set spawn here",
+            "lore": [
+              "",
+              "§7Available only while you are in this world.",
+              "",
+              "§8[§eClick§8] » §7Set",
+              ""
+            ]
+          }
+        },
+        "time": {
+          "title": "§bTime and weather §8| §7%world_name%",
+          "day": {
+            "name": "§7Day",
+            "lore": [
+              "",
+              "§7Sets time to 1000 ticks.",
+              "",
+              "§8[§eClick§8] » §7Apply",
+              ""
+            ]
+          },
+          "noon": {
+            "name": "§7Noon",
+            "lore": [
+              "",
+              "§7Sets time to 6000 ticks.",
+              "",
+              "§8[§eClick§8] » §7Apply",
+              ""
+            ]
+          },
+          "sunset": {
+            "name": "§7Sunset",
+            "lore": [
+              "",
+              "§7Sets time to 12000 ticks.",
+              "",
+              "§8[§eClick§8] » §7Apply",
+              ""
+            ]
+          },
+          "night": {
+            "name": "§7Night",
+            "lore": [
+              "",
+              "§7Sets time to 18000 ticks.",
+              "",
+              "§8[§eClick§8] » §7Apply",
+              ""
+            ]
+          },
+          "clear": {
+            "name": "§7Clear",
+            "lore": [
+              "",
+              "§7Stops rain and thunder.",
+              "",
+              "§8[§eClick§8] » §7Apply",
+              ""
+            ]
+          },
+          "rain": {
+            "name": "§7Rain",
+            "lore": [
+              "",
+              "§7Enables rain without thunder.",
+              "",
+              "§8[§eClick§8] » §7Apply",
+              ""
+            ]
+          },
+          "thunder": {
+            "name": "§7Thunder",
+            "lore": [
+              "",
+              "§7Enables rain and thunder.",
+              "",
+              "§8[§eClick§8] » §7Apply",
+              ""
+            ]
+          },
+          "custom": {
+            "name": "§7Time",
+            "lore": [
+              "",
+              "§7Value from 0 to 23999 ticks.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Edit",
+              ""
+            ]
+          },
+          "daylight": {
+            "name": "§7Daylight cycle",
+            "lore": [
+              "",
+              "§7Toggle daylight cycle.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Toggle",
+              ""
+            ]
+          },
+          "weather": {
+            "name": "§7Weather cycle",
+            "lore": [
+              "",
+              "§7Toggle weather changes.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Toggle",
+              ""
+            ]
+          }
+        },
+        "border": {
+          "title": "§bWorld border §8| §7%world_name%",
+          "reset": {
+            "name": "§cReset world border",
+            "lore": [
+              "",
+              "§7Restores the default values.",
+              "",
+              "§8[§eClick§8] » §7Reset",
+              ""
+            ]
+          },
+          "size": {
+            "name": "§7Size",
+            "lore": [
+              "",
+              "§7Size in blocks (1–59999968).",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Edit",
+              ""
+            ]
+          },
+          "center": {
+            "name": "§7Center",
+            "lore": [
+              "",
+              "§7X and Z separated by a space.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Edit",
+              ""
+            ]
+          },
+          "damage": {
+            "name": "§7Damage",
+            "lore": [
+              "",
+              "§7Damage per block beyond the border.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Edit",
+              ""
+            ]
+          },
+          "buffer": {
+            "name": "§7Damage buffer",
+            "lore": [
+              "",
+              "§7Buffer zone in blocks.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Edit",
+              ""
+            ]
+          },
+          "warning-distance": {
+            "name": "§7Warning distance",
+            "lore": [
+              "",
+              "§7Warning in blocks.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Edit",
+              ""
+            ]
+          },
+          "warning-time": {
+            "name": "§7Warning time",
+            "lore": [
+              "",
+              "§7Warning in seconds.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Edit",
+              ""
+            ]
+          }
+        },
+        "group": {
+          "title": "§bWorld group §8| §7%world_name%",
+          "item": {
+            "name": "%value%",
+            "lore": [
+              "",
+              "§8[§eClick§8] » §7Assign world",
+              ""
+            ]
+          }
+        },
+        "statistics": {
+          "title": "§bStatistics §8| §7%world_name%"
+        },
+        "danger": {
+          "title": "§bConfirm §8| §7%world_name%",
+          "delete": {
+            "name": "§cPermanently delete world",
+            "lore": [
+              "",
+              "§cThe world and its stored data will be deleted.",
+              ""
+            ]
+          },
+          "unload": {
+            "name": "§cUnload world",
+            "lore": [
+              "",
+              "§7Saves and removes the world from memory.",
+              ""
+            ]
+          }
+        },
+        "inventory": {
+          "title": "§bPlayer inventories §8| §7%world_name%",
+          "status": {
+            "name": "§7Inventory separation",
+            "lore": [
+              "",
+              "§8▪ §7Status: §cNot active yet",
+              "§7The current backend does not separate inventories.",
+              "§7No player inventories are modified.",
+              ""
+            ]
+          }
+        },
+        "icon": {
+          "title": "§bSelect icon §8| §7%world_name%",
+          "item": {
+            "name": "§b%value%",
+            "lore": [
+              "",
+              "§8[§eClick§8] » §7Use icon",
+              ""
+            ]
+          },
+          "search": {
+            "name": "§7Find material",
+            "lore": [
+              "",
+              "§7Filters the materials by name.",
+              "",
+              "§8▪ §7Value: §b%value%",
+              "",
+              "§8[§eClick§8] » §7Search",
+              ""
+            ]
+          }
+        },
+        "spawn-limits": {
+          "title": "§bSpawn limits §8| §7%world_name%",
+          "entry": {
+            "name": "§b%category%",
+            "lore": [
+              "",
+              "§8▪ §7Limit: §b%value%",
+              "§8▪ §7Ticks per spawn: §b%ticks%",
+              "",
+              "§8[§eLeft-click§8] » §7Change limit",
+              "§8[§eRight-click§8] » §7Change spawn interval",
+              ""
+            ]
+          }
+        },
+        "stats": {
+          "key": {
+            "name": "§7Key",
+            "lore": [
+              "",
+              "§8▪ §7Value: §b%value%",
+              ""
+            ]
+          },
+          "creator": {
+            "name": "§7Creator",
+            "lore": [
+              "",
+              "§8▪ §7Value: §b%value%",
+              ""
+            ]
+          },
+          "registered": {
+            "name": "§7Registered at",
+            "lore": [
+              "",
+              "§8▪ §7Value: §b%value%",
+              ""
+            ]
+          },
+          "generator": {
+            "name": "§7Generator",
+            "lore": [
+              "",
+              "§8▪ §7Value: §b%value%",
+              ""
+            ]
+          },
+          "seed": {
+            "name": "§7Seed",
+            "lore": [
+              "",
+              "§8▪ §7Value: §b%value%",
+              ""
+            ]
+          },
+          "backups": {
+            "name": "§7Backups",
+            "lore": [
+              "",
+              "§8▪ §7Value: §b%value%",
+              ""
+            ]
+          },
+          "directory": {
+            "name": "§7World directory",
+            "lore": [
+              "",
+              "§8▪ §7Value: §b%value%",
+              ""
+            ]
+          },
+          "size": {
+            "name": "§7World size",
+            "lore": [
+              "",
+              "§8▪ §7Value: §b%value%",
+              ""
+            ]
+          },
+          "live": {
+            "name": "§7Live statistics",
+            "lore": [
+              "",
+              "§8▪ §7Value: §b%value%",
+              ""
+            ]
+          },
+          "chunks": {
+            "name": "§7Loaded chunks",
+            "lore": [
+              "",
+              "§8▪ §7Value: §b%value%",
+              ""
+            ]
+          },
+          "entities": {
+            "name": "§7Entities",
+            "lore": [
+              "",
+              "§8▪ §7Value: §b%value%",
+              ""
+            ]
+          },
+          "players": {
+            "name": "§7Players",
+            "lore": [
+              "",
+              "§8▪ §7Value: §b%value%",
+              ""
+            ]
+          }
+        },
+        "backup": {
+          "clear": {
+            "name": "§cDelete all backups",
+            "title": "§cDelete backups",
+            "lore": [
+              "",
+              "§8▪ §7Backups: §b%value%",
+              "§cRemoves all backups of this world.",
+              "",
+              "§8[§eClick§8] » §7Confirm",
+              ""
+            ]
+          }
+        },
+        "access": {
+          "denied": "§cYou may not enter this world.",
+          "whitelist": {
+            "name": "§7Whitelist",
+            "title": "§bWhitelist §8| §7%world_name%",
+            "lore": [
+              "",
+              "§7Manage allowed users.",
+              "",
+              "§8[§eClick§8] » §7Open",
+              ""
+            ]
+          },
+          "blacklist": {
+            "name": "§7Blacklist",
+            "title": "§bBlacklist §8| §7%world_name%",
+            "lore": [
+              "",
+              "§7Manage blocked users.",
+              "",
+              "§8[§eClick§8] » §7Open",
+              ""
+            ]
+          },
+          "member": {
+            "name": "§b%value%",
+            "add-lore": [
+              "",
+              "§8▪ §7UUID: §b%uuid%",
+              "",
+              "§8[§eClick§8] » §7Add",
+              ""
+            ],
+            "remove-lore": [
+              "",
+              "§8▪ §7UUID: §b%uuid%",
+              "",
+              "§8[§eClick§8] » §7Remove",
+              ""
+            ],
+            "info-lore": [
+              "",
+              "§8▪ §7UUID: §b%uuid%",
+              ""
+            ]
+          },
+          "toggle": {
+            "name": "§7Admission rule",
+            "lore": [
+              "",
+              "§8▪ §7Status: %value%",
+              "",
+              "§8[§eClick§8] » §7Toggle",
+              ""
+            ],
+            "status-lore": [
+              "",
+              "§8▪ §7Status: %value%",
+              ""
+            ]
+          },
+          "candidates": {
+            "name": "§7Select users / list",
+            "lore": [
+              "",
+              "§7Switch between registered users and members.",
+              "",
+              "§8[§eClick§8] » §7Switch",
+              ""
+            ]
+          },
+          "uuid": {
+            "name": "§7Enter UUID",
+            "lore": [
+              "",
+              "§7Add an offline user by UUID.",
+              "",
+              "§8[§eClick§8] » §7Enter",
+              ""
+            ]
+          }
+        }
       }
     }
   },
@@ -2215,14 +3206,26 @@
     },
     "layout": {
       "header": [
-        {"text": " "},
-        {"text": "§8§m                         §r§r %placeholder% §8§m                         §8"},
-        {"text": " "}
+        {
+          "text": " "
+        },
+        {
+          "text": "§8§m                         §r§r %placeholder% §8§m                         §8"
+        },
+        {
+          "text": " "
+        }
       ],
       "footer": [
-        {"text": " "},
-        {"text": "§8§m                         §r§r %placeholder% §8§m                         §8"},
-        {"text": " "}
+        {
+          "text": " "
+        },
+        {
+          "text": "§8§m                         §r§r %placeholder% §8§m                         §8"
+        },
+        {
+          "text": " "
+        }
       ]
     },
     "pagination": {

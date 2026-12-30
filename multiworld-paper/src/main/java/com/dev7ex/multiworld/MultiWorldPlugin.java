@@ -274,6 +274,7 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
     public void registerListeners() {
         super.registerListener(new PlayerConnectionListener(this));
         super.registerListener(new PlayerInteractInventoryListener(this));
+        super.registerListener(new com.dev7ex.multiworld.listener.player.WorldAccessListener(this));
     }
 
     @Override
