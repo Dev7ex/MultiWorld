@@ -25,11 +25,13 @@ import java.util.Locale;
 @PaperCommandProperties(name = "whitelist", permission = "multiworld.command.world.whitelist")
 public class WhitelistCommand extends PaperCommand implements ArgumentTabCompleter {
 
+    private final MultiWorldPlugin plugin;
     private final WorldLocalizationManager localizationManager;
     private final HelpCommand helpCommand;
 
     public WhitelistCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
+        this.plugin = plugin;
         this.localizationManager = plugin.getLocalizationManager();
         this.helpCommand = new HelpCommand(plugin);
 
@@ -42,42 +44,42 @@ public class WhitelistCommand extends PaperCommand implements ArgumentTabComplet
     }
 
     @Override
-    public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
-        if (arguments.length < 2) {
-            this.helpCommand.execute(commandSender, arguments);
+    public void execute(@NotNull final CommandSender sender, @NotNull final PaperCommandArgument[] arguments) {
+        final String action = this.resolveAction(arguments);
+        final PaperCommand child = super.findSubCommand(action).orElse(this.helpCommand);
+        if (child.hasPermission() && !sender.hasPermission(child.getPermission())) {
+            sender.sendMessage(this.localizationManager.resolveComponent(sender, WorldLocalizationEntry.MESSAGE_NO_PERMISSION));
             return;
         }
-        final String subCommandName = arguments[1].asString().toLowerCase(Locale.ROOT);
-
-        super.findSubCommand(subCommandName).ifPresentOrElse(subCommand -> {
-            if ((subCommand.hasPermission()) && (!commandSender.hasPermission(subCommand.getPermission()))) {
-                commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_PERMISSION));
-                return;
-            }
-            subCommand.execute(commandSender, arguments);
-
-        }, () -> this.helpCommand.execute(commandSender, arguments));
+        child.execute(sender, arguments);
     }
 
     @Override
-    public @Nullable List<String> onTabComplete(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
-        if (arguments.length < 2) {
-            return Collections.emptyList();
-        }
-        final String subCommandName = arguments[1].asString().toLowerCase(Locale.ROOT);
-
+    public @NotNull List<String> onTabComplete(@NotNull final CommandSender sender, @NotNull final PaperCommandArgument[] arguments) {
         if (arguments.length == 2) {
-            return super.getSubCommands().values().stream()
-                    .filter(subCommand -> !subCommand.hasPermission() || commandSender.hasPermission(subCommand.getPermission()))
-                    .map(subCommand -> subCommand.getName().toLowerCase(Locale.ROOT))
-                    .filter(name -> name.startsWith(subCommandName))
-                    .toList();
+            final java.util.ArrayList<String> candidates = new java.util.ArrayList<>(this.plugin.getWorldRegistry().getWorlds().stream()
+                    .map(com.dev7ex.multiworld.api.world.WorldContext::getName).toList());
+            if (!this.helpCommand.hasPermission() || sender.hasPermission(this.helpCommand.getPermission())) candidates.add("help");
+            return com.dev7ex.multiworld.command.world.support.CommandFeedback.complete(candidates, arguments[1].asString());
         }
-        return super.findSubCommand(subCommandName)
-                .filter(subCommand -> !subCommand.hasPermission() || commandSender.hasPermission(subCommand.getPermission()))
+        if (arguments.length == 3 && !arguments[1].asString().equalsIgnoreCase("help")) {
+            return com.dev7ex.multiworld.command.world.support.CommandFeedback.complete(super.getSubCommands().values().stream()
+                    .filter(child -> !child.getName().equalsIgnoreCase("help"))
+                    .filter(child -> !child.hasPermission() || sender.hasPermission(child.getPermission()))
+                    .map(PaperCommand::getName).toList(), arguments[2].asString());
+        }
+        return super.findSubCommand(this.resolveAction(arguments))
+                .filter(child -> !child.hasPermission() || sender.hasPermission(child.getPermission()))
                 .filter(ArgumentTabCompleter.class::isInstance)
-                .map(subCommand -> ((ArgumentTabCompleter) subCommand).onTabComplete(commandSender, arguments))
-                .orElseGet(Collections::emptyList);
+                .map(child -> ((ArgumentTabCompleter) child).onTabComplete(sender, arguments)).orElseGet(List::of);
     }
 
+    private String resolveAction(final PaperCommandArgument[] arguments) {
+        if (arguments.length < 2) return "help";
+        if (arguments.length >= 3 && !arguments[2].asString().equalsIgnoreCase("help")
+                && super.findSubCommand(arguments[2].asString().toLowerCase(Locale.ROOT)).isPresent()) {
+            return arguments[2].asString().toLowerCase(Locale.ROOT);
+        }
+        return "help";
+    }
 }

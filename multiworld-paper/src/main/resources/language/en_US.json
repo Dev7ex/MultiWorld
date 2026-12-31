@@ -120,66 +120,22 @@
         "help": {
           "1": [
             {
-              "text": "§7» §7/world blacklist §7<World> §badd §7<Player>",
-              "hover": "§7Adds a player to the blacklist. \n \n§9Example: §7/world blacklist world add Dev7ex \n \n§a§n§oClick to insert this command into chat",
-              "click": {
-                "action": "SUGGEST_COMMAND",
-                "text": "/world blacklist "
-              }
+              "text": "§7» §7/world blacklist §b<world> §7add <player>"
             },
             {
-              "text": "§7» §7/world blacklist §7<World> §bdisable",
-              "hover": "§7Disables the blacklist in the specified world. \n \n§9Example: §7/world blacklist world disable \n \n§a§n§oClick to insert this command into chat",
-              "click": {
-                "action": "SUGGEST_COMMAND",
-                "text": "/world blacklist "
-              }
+              "text": "§7» §7/world blacklist §b<world> §7remove <player>"
             },
             {
-              "text": "§7» §7/world blacklist §7<World> §benable",
-              "hover": "§7Enables the blacklist in the specified world. \n \n§9Example: §7/world blacklist world enable\n\n§a§n§oClick to insert this command into chat",
-              "click": {
-                "action": "SUGGEST_COMMAND",
-                "text": "/world blacklist "
-              }
+              "text": "§7» §7/world blacklist §b<world> §7enable"
             },
             {
-              "text": "§7» §7/world blacklist §bhelp",
-              "hover": "§7Displays this help page. \n \n§9Example: §7/world blacklist help 1 \n \n§a§n§oClick to insert this command into chat",
-              "click": {
-                "action": "SUGGEST_COMMAND",
-                "text": "/world blacklist help"
-              }
+              "text": "§7» §7/world blacklist §b<world> §7disable"
             },
             {
-              "text": "§7» §7/world blacklist §7<World> §blist",
-              "hover": "§7Lists all entries on this world's blacklist. \n \n§9Example: §7/world blacklist world list \n \n§a§n§oClick to insert this command into chat",
-              "click": {
-                "action": "SUGGEST_COMMAND",
-                "text": "/world blacklist "
-              }
-            },
-            {
-              "text": "§7» §7/world blacklist §7<World> §bremove §7<Player>",
-              "hover": "§7Removes a player from the blacklist. \n \n§9Example: §7/world blacklist world remove Dev7ex \n \n§a§n§oClick to insert this command into chat",
-              "click": {
-                "action": "SUGGEST_COMMAND",
-                "text": "/world blacklist "
-              }
-            },
-            {
-              "text": ""
-            },
-            {
-              "text": "§bTip: §7Use §eTab §7for auto-completion!"
-            },
-            {
-              "text": "§bTip: §7Use the §earrow buttons §7to navigate"
-            },
-            {
-              "text": ""
+              "text": "§7» §7/world blacklist §b<world> §7list"
             }
-          ]
+          ],
+          "usage": "%prefix% §cUsage: /world blacklist help [page]"
         },
         "list": {
           "usage": "%prefix% §cUsage: /world blacklist <World> list",
@@ -279,7 +235,7 @@
         "successfully-denied": "%prefix% §aThe confirmation request was successfully denied"
       },
       "flag": {
-        "usage": "%prefix% §cUsage: /world flag <World> <Flag> <Value>"
+        "usage": "%prefix% §cUsage: /world flag <world> <flag> [value]"
       },
       "gamerule": {
         "usage": "%prefix% §cUsage: /world gamerule <World> <Game Rule> <Value>",
@@ -833,14 +789,92 @@
         ]
       },
       "import": {
-        "usage": "%prefix% §cUsage: /world import <World> <Environment> [Parameters]"
+        "usage": "%prefix% §cUsage: /world import <world> <environment> [--seed <seed>] [--world-type <type>]"
       },
       "info": {
-        "usage": "%prefix% §cUsage: /world info <World>"
+        "usage": "%prefix% §7Usage: §b/world info §7[World]",
+        "not-found": "%prefix% §cThe world is not registered.",
+        "none": "§8None",
+        "message": [
+          {
+            "text": "§7Information about world %world_colored_display_name%"
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§7» Name: §b%world_name%"
+          },
+          {
+            "text": "§7» Description: §b%description%"
+          },
+          {
+            "text": "§7» Key: §b%world_key%"
+          },
+          {
+            "text": "§7» Status: %world_status%"
+          },
+          {
+            "text": "§7» Players: §b%world_player_count%"
+          },
+          {
+            "text": "§7» Group: %group%"
+          },
+          {
+            "text": "§7» Color: §b%world_color% §8| §7Icon: §b%world_icon%"
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§7» Environment: %world_environment%"
+          },
+          {
+            "text": "§7» World type: §b%world_type%"
+          },
+          {
+            "text": "§7» Generator: §b%generator%"
+          },
+          {
+            "text": "§7» Seed: §b%seed%"
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§7» Creator: §b%creator_name%"
+          },
+          {
+            "text": "§7» Registered: §b%registration_timestamp%"
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "§7» Whitelist: %whitelist% §8| §7Blacklist: %blacklist%"
+          },
+          {
+            "text": "§7» Portal links: §b%links%"
+          },
+          {
+            "text": ""
+          }
+        ]
       },
       "language": {
         "help": {
-          "usage": "%prefix% §cUsage: /world language help <Page>"
+          "usage": "%prefix% §cUsage: /world language help <Page>",
+          "1": [
+            {
+              "text": "§7» §7/world language §binfo §7<locale>"
+            },
+            {
+              "text": "§7» §7/world language §blist"
+            },
+            {
+              "text": "§7» §7/world language §bhelp §7[1]"
+            }
+          ]
         },
         "info": {
           "usage": "%prefix% §cUsage: /world language info <Language>",
@@ -883,7 +917,14 @@
         }
       },
       "link": {
-        "usage": "%prefix% §cUsage: /world link <World> <Environment> <Target World>"
+        "usage": "%prefix% §7Usage: §b/world link §7<World> <Environment> <Target world|--remove>",
+        "not-found": "%prefix% §cSource or target world does not exist.",
+        "invalid-environment": "%prefix% §cInvalid portal environment or mismatched target world.",
+        "unchanged": "%prefix% §7The link is already configured this way.",
+        "success": "%prefix% §7Portal linked: §b%world_name% §8» §b%target_world% §8(§7%environment%§8)",
+        "removed": "%prefix% §7Portal link for §b%world_name% §8(§7%environment%§8) §7removed.",
+        "failed": "%prefix% §cCould not save the world link.",
+        "destination-unavailable": "%prefix% §cThe linked destination world is unavailable."
       },
       "list": {
         "usage": "%prefix% §cUsage: /world list",
@@ -1060,7 +1101,24 @@
           "usage": "%prefix% §cUsage: /world whitelist <World> enable"
         },
         "help": {
-          "usage": "%prefix% §cUsage: /world whitelist help [Page]"
+          "usage": "%prefix% §cUsage: /world whitelist help [page]",
+          "1": [
+            {
+              "text": "§7» §7/world whitelist §b<world> §7add <player>"
+            },
+            {
+              "text": "§7» §7/world whitelist §b<world> §7remove <player>"
+            },
+            {
+              "text": "§7» §7/world whitelist §b<world> §7enable"
+            },
+            {
+              "text": "§7» §7/world whitelist §b<world> §7disable"
+            },
+            {
+              "text": "§7» §7/world whitelist §b<world> §7list"
+            }
+          ]
         },
         "list": {
           "usage": "%prefix% §cUsage: /world whitelist <World> list"
@@ -1292,20 +1350,20 @@
       },
       "group": {
         "main": {
-          "title": "§bWorld groups §7| §fPage %current_page%",
+          "title": "§bWorld groups",
           "item": {
             "group": {
               "name": "%group_colored_display_name%",
               "lore": [
                 "",
-                "§7ID: §a%group_id%",
-                "§7Creator: §a%creator_name%",
-                "§7Registered on: §a%registration_timestamp%",
-                "§7Worlds: §a%group_world_count%",
-                "§7Subgroups: §a%group_sub_group_count%",
+                "§8◆ §7ID: §b%group_id%",
+                "§8◆ §7Worlds: §b%group_world_count%",
+                "§8◆ §7Subgroups: §b%group_sub_group_count%",
+                "§8◆ §7Parent: %parent_group_display_name%",
                 "",
-                "§8[§eLeft-click§8] » §7Open group",
-                "§8[§eRight-click§8] » §7Open settings",
+                "§8[§eLeft click§8] » §7Settings",
+                "§8[§eRight click§8] » §7Subgroups",
+                "§8[§eShift-left click§8] » §7Information",
                 ""
               ]
             },
@@ -1313,10 +1371,9 @@
               "name": "§7Create a new §bworld group",
               "lore": [
                 "",
-                "§7Sends a clickable command",
-                "§7to create a world group",
+                "§7Configure a new group.",
                 "",
-                "§8[§eClick§8] » §7Prepare command",
+                "§8[§eLeft click§8] §8» §7Open menu",
                 ""
               ]
             },
@@ -1331,10 +1388,29 @@
                 ""
               ]
             }
+          },
+          "search": {
+            "name": "§bSearch groups",
+            "lore": [
+              "",
+              "§7Search: §b%query%",
+              "",
+              "§8[§eLeft click§8] » §7Search",
+              "§8[§eRight click§8] » §7Reset",
+              ""
+            ]
+          },
+          "empty": {
+            "name": "§7No groups found",
+            "lore": [
+              "",
+              "§7Create a group or change the search.",
+              ""
+            ]
           }
         },
         "settings": {
-          "title": "§bGroup §7| %group_colored_display_name%",
+          "title": "§bGroup settings §7| %group_colored_display_name%",
           "edit-prompt": "%prefix% §7Click here to edit the property §b%property%",
           "item": {
             "name": {
@@ -1381,9 +1457,10 @@
               "name": "§7Parent group",
               "lore": [
                 "",
-                "§7Group: §a%parent_group_display_name%",
+                "§7Group: %parent_group_display_name%",
+                "§7Enter name, ID, or none.",
                 "",
-                "§8[§eClick§8] » §7Change parent group",
+                "§8[§eLeft click§8] §8» §7Change",
                 ""
               ]
             },
@@ -1401,7 +1478,9 @@
               "name": "§7Assigned worlds",
               "lore": [
                 "",
-                "§7Worlds: §a%group_world_count%",
+                "§7Worlds: §b%group_world_count%",
+                "",
+                "§8[§eLeft click§8] §8» §7Browse worlds",
                 ""
               ]
             },
@@ -1446,10 +1525,9 @@
               "name": "§7Name",
               "lore": [
                 "",
-                "§7Current value: §a%group_name%",
+                "§7Name: §b%group_name%",
                 "",
-                "§8[§eLeft-click§8] » §7Enter a custom name",
-                "§8[§eRight-click§8] » §7Use the creator name or reset it",
+                "§8[§eLeft click§8] §8» §7Edit",
                 ""
               ]
             },
@@ -1457,10 +1535,9 @@
               "name": "§7Group ID",
               "lore": [
                 "",
-                "§7Current value: §a%group_id%",
+                "§7ID: §b%group_id%",
                 "",
-                "§8[§eLeft-click§8] » §7Next available ID",
-                "§8[§eRight-click§8] » §7Previous available ID",
+                "§8[§eLeft click§8] §8» §7Edit",
                 ""
               ]
             },
@@ -1468,9 +1545,9 @@
               "name": "§7Display name",
               "lore": [
                 "",
-                "§7Current value: §a%group_display_name%",
+                "§7Display name: §b%group_display_name%",
                 "",
-                "§8[§eClick§8] » §7Customize display name",
+                "§8[§eLeft click§8] §8» §7Edit",
                 ""
               ]
             },
@@ -1478,10 +1555,10 @@
               "name": "§7Parent group",
               "lore": [
                 "",
-                "§7Group: §a%parent_group_display_name%",
+                "§7Parent: %parent_group_display_name%",
+                "§7Enter name, ID, or none.",
                 "",
-                "§8[§eLeft-click§8] » §7Next group",
-                "§8[§eRight-click§8] » §7Previous group",
+                "§8[§eLeft click§8] » §7Edit",
                 ""
               ]
             },
@@ -1489,10 +1566,9 @@
               "name": "§7Color",
               "lore": [
                 "",
-                "§7Current value: §a%group_color%",
+                "§7Color (HEX or name): §b%group_color%",
                 "",
-                "§8[§eLeft-click§8] » §7Next color",
-                "§8[§eRight-click§8] » §7Previous color",
+                "§8[§eLeft click§8] §8» §7Edit",
                 ""
               ]
             },
@@ -1500,10 +1576,9 @@
               "name": "§7Icon",
               "lore": [
                 "",
-                "§7Current value: §a%group_icon%",
+                "§7Material name: §b%group_icon%",
                 "",
-                "§8[§eLeft-click§8] » §7Next icon",
-                "§8[§eRight-click§8] » §7Previous icon",
+                "§8[§eLeft click§8] §8» §7Edit",
                 ""
               ]
             },
@@ -1535,13 +1610,55 @@
               "name": "§aCreate world group",
               "lore": [
                 "",
-                "§7Creates the world group using",
-                "§7the selected settings",
+                "§7Name: §b%group_name%",
+                "§7ID: §b%group_id%",
+                "§7Display name: %group_display_name%",
+                "§7Color: §b%group_color%",
+                "§7Icon: §b%group_icon%",
+                "§7Parent: %parent_group_display_name%",
                 "",
-                "§8[§eClick§8] » §7Continue",
+                "§8[§eLeft click§8] §8» §7Create group",
                 ""
               ]
             }
+          }
+        },
+        "worlds": {
+          "title": "§bWorlds §7| %group_colored_display_name%",
+          "item": {
+            "name": "%world_colored_display_name%",
+            "lore": [
+              "",
+              "§7Name: §b%world_name%",
+              "§7Status: %world_status%",
+              "",
+              "§8[§eLeft click§8] » §7Settings",
+              "§8[§eRight click§8] » §7Teleport",
+              ""
+            ]
+          }
+        },
+        "delete": {
+          "title": "§cDelete group",
+          "warning": {
+            "name": "§cPermanently delete group",
+            "lore": [
+              "",
+              "§7Group: %group_colored_display_name%",
+              "§7Only empty groups without subgroups",
+              "§7can be deleted.",
+              ""
+            ]
+          },
+          "confirm": {
+            "name": "§cConfirm deletion",
+            "lore": [
+              "",
+              "§7This action cannot be undone.",
+              "",
+              "§8[§eLeft click§8] §8» §7Delete permanently",
+              ""
+            ]
           }
         }
       },
@@ -3301,5 +3418,35 @@
       "max": "§a1.8.2-SNAPSHOT"
     },
     "last-update": 1750275645461
+  },
+  "command-result": {
+    "operation-failed": "%prefix% §cOperation failed. See the console for details.",
+    "world-busy": "%prefix% §cThe world is locked by another operation.",
+    "world-unload-first": "%prefix% §cUnload the world first with /world unload %world_name%.",
+    "world-protected": "%prefix% §cThe default world is protected.",
+    "world-invalid-name": "%prefix% §cInvalid world name: %input%",
+    "world-target-exists": "%prefix% §cThe name or target directory already exists: %input%",
+    "world-transfer-invalid": "%prefix% §cNo safe, compatible world directory found: %input%",
+    "world-transfer-registered": "%prefix% §7World §b%world_name% §7registered. Load it with §e/world load %world_name%§7 or restart the server.",
+    "world-renamed": "%prefix% §7World §b%world_name% §7renamed to §b%input%§7.",
+    "world-rename-legacy": "%prefix% §cLegacy world directories cannot be safely renamed. Use clone and a backup.",
+    "access-header": "%prefix% §7%list% §8| §b%world_name% §8| §7%status% §8(§b%count%§8)",
+    "access-changed": "%prefix% §7%list% §8| §b%world_name% §8» §a%status%",
+    "access-unchanged": "%prefix% §7No change was needed.",
+    "access-user-not-found": "%prefix% §cUser not found: %input%",
+    "access-enabled": "§aEnabled",
+    "access-disabled": "§cDisabled",
+    "access-added": "Added: %input%",
+    "access-removed": "Removed: %input%",
+    "flag-unknown": "%prefix% §cUnknown flag: %input%",
+    "flag-invalid": "%prefix% §cInvalid value for %flag%: %input%",
+    "flag-value": "%prefix% §7%world_name% §8» §b%flag%§7: §a%input%",
+    "language-unknown": "%prefix% §cLanguage not found: %input%",
+    "language-info": "%prefix% §7Language: §b%input% §8(§7%locale%§8)",
+    "report-created": "%prefix% §7Diagnostic report created: §b%input%",
+    "version-update": "%prefix% §7An update is available: §b%input%",
+    "version-current": "%prefix% §aYou are running the latest version.",
+    "version-development": "%prefix% §7You are running a development build.",
+    "version-failed": "%prefix% §cFailed to check for updates."
   }
 }

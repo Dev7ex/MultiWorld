@@ -5,23 +5,58 @@ import com.dev7ex.multicommon.api.command.PaperCommandArgument;
 import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.EmptyTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.command.world.support.CommandFeedback;
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * @author Dev7ex
- * @since 19.06.2025
- */
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
+import java.time.Instant;
+import java.util.Map;
+import java.util.UUID;
+
 @PaperCommandProperties(name = "report", permission = "multiworld.command.world.version.report")
 public class ReportCommand extends PaperCommand implements EmptyTabCompleter {
 
+    private final MultiWorldPlugin plugin;
+    private final CommandFeedback feedback;
+
     public ReportCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
+        this.plugin = plugin;
+        this.feedback = new CommandFeedback(plugin);
     }
 
     @Override
-    public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
-
+    public void execute(@NotNull final CommandSender sender, @NotNull final PaperCommandArgument[] arguments) {
+        if (arguments.length != 2) {
+            this.feedback.send(sender, WorldLocalizationEntry.COMMAND_WORLD_VERSION_REPORT_USAGE);
+            return;
+        }
+        this.plugin.getScheduler().runGlobal(() -> {
+            final String content = String.join("\n",
+                    "MultiWorld diagnostic report", "Created: " + Instant.now(),
+                    "Plugin: " + this.plugin.getPluginMeta().getVersion(),
+                    "Server: " + Bukkit.getName(), "Minecraft: " + Bukkit.getMinecraftVersion(),
+                    "Java: " + System.getProperty("java.version"), "Regionized: " + this.plugin.getScheduler().isRegionized(),
+                    "Registered worlds: " + this.plugin.getWorldRegistry().getWorlds().size(),
+                    "Loaded worlds: " + this.plugin.getWorldRegistry().getLoadedWorlds().size(),
+                    "Registered groups: " + this.plugin.getGroupRegistry().size(), "");
+            final var directory = this.plugin.getDataFolder().toPath().resolve("reports");
+            this.plugin.getScheduler().runTaskAsynchronously(() -> {
+                try {
+                    Files.createDirectories(directory);
+                    final String file = "multiworld-report-" + System.currentTimeMillis() + "-" + UUID.randomUUID() + ".txt";
+                    Files.writeString(directory.resolve(file), content, StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW);
+                    this.feedback.send(sender, WorldLocalizationEntry.COMMAND_RESULT_REPORT_CREATED, Map.of("%input%", "reports/" + file));
+                } catch (final IOException | RuntimeException exception) {
+                    this.feedback.failure(sender, exception);
+                }
+            });
+        });
     }
-
 }

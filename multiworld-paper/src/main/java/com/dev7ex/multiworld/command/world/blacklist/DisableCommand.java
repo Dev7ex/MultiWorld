@@ -1,35 +1,16 @@
 package com.dev7ex.multiworld.command.world.blacklist;
 
-import com.dev7ex.multicommon.api.command.PaperCommand;
-import com.dev7ex.multicommon.api.command.PaperCommandArgument;
 import com.dev7ex.multicommon.api.command.PaperCommandProperties;
-import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
-import org.bukkit.command.CommandSender;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.command.world.access.AbstractWorldAccessCommand;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-
-/**
- * @author Dev7ex
- * @since 05.01.2025
- */
+/** @author Dev7ex */
 @PaperCommandProperties(name = "disable", permission = "multiworld.command.world.blacklist.disable")
-public class DisableCommand extends PaperCommand implements ArgumentTabCompleter {
+public class DisableCommand extends AbstractWorldAccessCommand {
 
     public DisableCommand(@NotNull final MultiWorldPlugin plugin) {
-        super(plugin);
+        super(plugin, false, Action.DISABLE, WorldLocalizationEntry.COMMAND_WORLD_BLACKLIST_DISABLE_USAGE);
     }
-
-    @Override
-    public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
-
-    }
-
-    @Override
-    public @Nullable List<String> onTabComplete(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
-        return List.of();
-    }
-
 }

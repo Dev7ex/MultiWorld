@@ -311,6 +311,8 @@ public final class DefaultWorldRepository extends Configuration implements World
             throw new IllegalArgumentException("Invalid value type for " + property.getKey());
         }
         final Object storedValue = value instanceof WorldAccessPolicy policy ? policy.encode()
+                : value instanceof com.dev7ex.multiworld.api.world.flag.WorldFlags flags ? flags.encode()
+                : value instanceof WorldLinks links ? links.encode()
                 : value instanceof TextColor color ? color.asHexString()
                 : value instanceof Material material ? material.name()
                 : value instanceof Enum<?> enumValue ? enumValue.name() : value;
@@ -334,9 +336,12 @@ public final class DefaultWorldRepository extends Configuration implements World
             return Optional.of(DefaultWorldContext.builder()
                     .setKey(worldKey)
                     .setName(configuration.getString(path + WorldProperty.NAME.getKey(), worldKey.getKey()))
+                    .setDirectoryName(configuration.getString(path + WorldProperty.DIRECTORY_NAME.getKey(), configuration.getString(path + WorldProperty.NAME.getKey(), worldKey.getKey())))
                     .setDisplayName(configuration.getString(path + WorldProperty.DISPLAY_NAME.getKey(), worldKey.getKey()))
                     .setDescription(configuration.getString(path + WorldProperty.DESCRIPTION.getKey(), ""))
                     .setAccessPolicy(this.readAccessPolicy(configuration.getString(path + WorldProperty.ACCESS_POLICY.getKey(), ""), worldKey))
+                    .setFlags(this.readFlags(configuration.getString(path + WorldProperty.FLAGS.getKey(), ""), worldKey))
+                    .setLinks(this.readLinks(configuration.getString(path + WorldProperty.LINKS.getKey(), ""), worldKey))
                     .setColor(ParserUtil.parseTextColor(configuration.getString(path + WorldProperty.COLOR.getKey())))
                     .setIcon(ParserUtil.parseMaterial(configuration.getString(path + WorldProperty.ICON.getKey())))
                     .setCreatorName(configuration.getString(path + WorldProperty.CREATOR_NAME.getKey(), "Unknown"))
@@ -377,6 +382,24 @@ public final class DefaultWorldRepository extends Configuration implements World
         return backupFile;
     }
 
+    private com.dev7ex.multiworld.api.world.flag.WorldFlags readFlags(final String value, final NamespacedKey key) {
+        try {
+            return com.dev7ex.multiworld.api.world.flag.WorldFlags.decode(value);
+        } catch (final RuntimeException exception) {
+            this.multiWorldApi.getLogger().log(Level.WARNING, "Invalid flags for " + key, exception);
+            return com.dev7ex.multiworld.api.world.flag.WorldFlags.EMPTY;
+        }
+    }
+
+    private WorldLinks readLinks(final String value, final NamespacedKey key) {
+        try {
+            return WorldLinks.decode(value);
+        } catch (final RuntimeException exception) {
+            this.multiWorldApi.getLogger().log(Level.WARNING, "Invalid portal links for " + key, exception);
+            return WorldLinks.EMPTY;
+        }
+    }
+
     private WorldAccessPolicy readAccessPolicy(final String value, final NamespacedKey key) {
         try {
             return WorldAccessPolicy.decode(value);
@@ -392,9 +415,12 @@ public final class DefaultWorldRepository extends Configuration implements World
         final FileConfiguration configuration = super.getFileConfiguration();
 
         configuration.set(path + WorldProperty.NAME.getKey(), context.getName());
+        configuration.set(path + WorldProperty.DIRECTORY_NAME.getKey(), context.getDirectoryName());
         configuration.set(path + WorldProperty.DISPLAY_NAME.getKey(), context.getDisplayName());
         configuration.set(path + WorldProperty.DESCRIPTION.getKey(), context.getDescription());
         configuration.set(path + WorldProperty.ACCESS_POLICY.getKey(), context.getAccessPolicy().encode());
+        configuration.set(path + WorldProperty.FLAGS.getKey(), context.getFlags().encode());
+        configuration.set(path + WorldProperty.LINKS.getKey(), context.getLinks().encode());
         configuration.set(path + WorldProperty.COLOR.getKey(), context.getColor().asHexString());
         configuration.set(path + WorldProperty.ICON.getKey(), context.getIcon().toString());
         configuration.set(path + WorldProperty.CREATOR_NAME.getKey(), context.getCreatorName());

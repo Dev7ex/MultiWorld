@@ -1,6 +1,7 @@
 package com.dev7ex.multiworld.api.world;
 
 import com.dev7ex.multiworld.api.world.group.WorldGroup;
+import com.dev7ex.multiworld.api.world.flag.WorldFlags;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
@@ -64,6 +65,30 @@ public interface WorldContext extends WorldHolder, Comparable<WorldContext>, Clo
     WorldGroup getGroup();
 
     void setGroup(@NotNull final WorldGroup group);
+
+    @NotNull
+    default WorldLinks getLinks() {
+        return WorldLinks.EMPTY;
+    }
+
+    default void setLinks(@NotNull final WorldLinks links) {
+        throw new UnsupportedOperationException("World links are not supported by this context");
+    }
+
+    @NotNull
+    default WorldFlags getFlags() { return WorldFlags.EMPTY; }
+
+    default void setFlags(@NotNull final WorldFlags flags) {
+        throw new UnsupportedOperationException("Flags are not supported by this context");
+    }
+
+    /** Stable legacy folder name, independent of the editable registration name. */
+    @NotNull
+    default String getDirectoryName() { return this.getName(); }
+
+    default void setDirectoryName(@NotNull final String directoryName) {
+        throw new UnsupportedOperationException("Directory names are not supported by this context");
+    }
 
     WorldDirectory getDirectory();
 

@@ -275,6 +275,7 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
         super.registerListener(new PlayerConnectionListener(this));
         super.registerListener(new PlayerInteractInventoryListener(this));
         super.registerListener(new com.dev7ex.multiworld.listener.player.WorldAccessListener(this));
+        super.registerListener(new com.dev7ex.multiworld.listener.player.WorldPortalLinkListener(this));
     }
 
     @Override
@@ -299,9 +300,9 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
         this.moduleManager.register(this.userRegistry = new DefaultWorldUserRegistry(this));
         this.moduleManager.register(this.flagRegistry = new DefaultWorldFlagRegistry(this));
         this.moduleManager.register(this.groupRegistry = new DefaultWorldGroupRegistry(this));
+        this.moduleManager.register(this.generatorRegistry = new DefaultWorldGeneratorRegistry(this));
         this.moduleManager.register(this.worldRegistry = new DefaultWorldRegistry(this));
         this.moduleManager.register(this.backupRegistry = new DefaultWorldBackupRegistry(this));
-        this.moduleManager.register(this.generatorRegistry = new DefaultWorldGeneratorRegistry(this));
         this.moduleManager.register(this.generationLayerRegistry = new DefaultGenerationLayerRegistry(this));
         this.moduleManager.register(this.terrainProviderRegistry = new DefaultWorldTerrainProviderRegistry(this));
     }

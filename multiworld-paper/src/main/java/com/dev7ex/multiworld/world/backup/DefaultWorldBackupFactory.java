@@ -139,7 +139,7 @@ public class DefaultWorldBackupFactory implements WorldBackupFactory {
 
             return CompletableFuture.supplyAsync(() -> {
                 try {
-                    final Path worldBackupDirectory = this.backupDirectory.toPath().resolve(context.getName());
+                    final Path worldBackupDirectory = this.backupDirectory.toPath().resolve(context.getDirectoryName());
                     if (!Files.isDirectory(worldFolder.get())) {
                         audience.sendMessage(Component.text("§cDas Weltverzeichnis wurde nicht gefunden: " + worldFolder.get()));
                         return null;
@@ -345,7 +345,7 @@ public class DefaultWorldBackupFactory implements WorldBackupFactory {
             }
 
             return CompletableFuture.supplyAsync(() -> {
-                final File worldBackupDirectory = new File(this.backupDirectory, context.getName());
+                final File worldBackupDirectory = new File(this.backupDirectory, context.getDirectoryName());
                 final File[] files = worldBackupDirectory.listFiles();
 
                 if (files == null) {

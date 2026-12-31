@@ -44,13 +44,12 @@ public class ListCommand extends PaperCommand implements EmptyTabCompleter {
         final Collection<Locale> locales = this.localizationRegistry.getTranslationConfigurations().keySet();
         final TextComponent.Builder componentBuilder = Component.text();
 
-        for (final Locale locale : locales) {
+        for (final Locale locale : locales.stream().sorted(java.util.Comparator.comparing(Locale::toString)).toList()) {
             if (!componentBuilder.children().isEmpty()) {
                 componentBuilder.append(Component.text(", ", NamedTextColor.GRAY));
             }
             final TextComponent.Builder hoverBuilder = Component.text()
-                    .append(Component.text("Test")).append(Component.newline())
-                    .append(Component.text("")).append(Component.newline());
+                    .append(Component.text(locale.toLanguageTag(), NamedTextColor.GRAY));
             final boolean underline = (this.localizationRegistry.resolveLocale(commandSender).equals(locale));
 
             final TextComponent.Builder localeComponent = Component.text()

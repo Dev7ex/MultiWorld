@@ -627,7 +627,15 @@
       },
       "language": {
         "help": {
-          "usage": "%prefix% §c사용법: /world language help <페이지>"
+          "usage": "%prefix% §c사용법: /world language help <페이지>",
+          "1": [
+            {
+              "text": "§7» §7/world language §binfo §7<locale>"
+            },
+            {
+              "text": "§7» §7/world language §blist"
+            }
+          ]
         },
         "info": {
           "usage": "%prefix% §c사용법: /world language info <언어>",
@@ -841,7 +849,24 @@
           "usage": "%prefix% §c사용법: "
         },
         "help": {
-          "usage": "%prefix% §c사용법: "
+          "usage": "%prefix% §c사용법: ",
+          "1": [
+            {
+              "text": "§7» §7/world whitelist §b<world> §7add <player>"
+            },
+            {
+              "text": "§7» §7/world whitelist §b<world> §7remove <player>"
+            },
+            {
+              "text": "§7» §7/world whitelist §b<world> §7enable"
+            },
+            {
+              "text": "§7» §7/world whitelist §b<world> §7disable"
+            },
+            {
+              "text": "§7» §7/world whitelist §b<world> §7list"
+            }
+          ]
         },
         "list": {
           "usage": "%prefix% §c사용법: "
@@ -2183,5 +2208,35 @@
         }
       }
     }
+  },
+  "command-result": {
+    "operation-failed": "%prefix% §cOperation failed. See the console for details.",
+    "world-busy": "%prefix% §cThe world is locked by another operation.",
+    "world-unload-first": "%prefix% §cUnload the world first with /world unload %world_name%.",
+    "world-protected": "%prefix% §cThe default world is protected.",
+    "world-invalid-name": "%prefix% §cInvalid world name: %input%",
+    "world-target-exists": "%prefix% §cThe name or target directory already exists: %input%",
+    "world-transfer-invalid": "%prefix% §cNo safe, compatible world directory found: %input%",
+    "world-transfer-registered": "%prefix% §7World §b%world_name% §7registered. Load it with §e/world load %world_name%§7 or restart the server.",
+    "world-renamed": "%prefix% §7World §b%world_name% §7renamed to §b%input%§7.",
+    "world-rename-legacy": "%prefix% §cLegacy world directories cannot be safely renamed. Use clone and a backup.",
+    "access-header": "%prefix% §7%list% §8| §b%world_name% §8| §7%status% §8(§b%count%§8)",
+    "access-changed": "%prefix% §7%list% §8| §b%world_name% §8» §a%status%",
+    "access-unchanged": "%prefix% §7No change was needed.",
+    "access-user-not-found": "%prefix% §cUser not found: %input%",
+    "access-enabled": "§aEnabled",
+    "access-disabled": "§cDisabled",
+    "access-added": "Added: %input%",
+    "access-removed": "Removed: %input%",
+    "flag-unknown": "%prefix% §cUnknown flag: %input%",
+    "flag-invalid": "%prefix% §cInvalid value for %flag%: %input%",
+    "flag-value": "%prefix% §7%world_name% §8» §b%flag%§7: §a%input%",
+    "language-unknown": "%prefix% §cLanguage not found: %input%",
+    "language-info": "%prefix% §7Language: §b%input% §8(§7%locale%§8)",
+    "report-created": "%prefix% §7Diagnostic report created: §b%input%",
+    "version-update": "%prefix% §7An update is available: §b%input%",
+    "version-current": "%prefix% §aYou are running the latest version.",
+    "version-development": "%prefix% §7You are running a development build.",
+    "version-failed": "%prefix% §cFailed to check for updates."
   }
 }

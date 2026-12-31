@@ -21,10 +21,12 @@ public class CheckCommand extends PaperCommand implements EmptyTabCompleter {
 
     private final WorldLocalizationManager localizationManager;
     private final UpdateChecker updateChecker;
+    private final com.dev7ex.multiworld.command.world.support.CommandFeedback feedback;
 
     public CheckCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
         this.localizationManager = plugin.getLocalizationManager();
+        this.feedback = new com.dev7ex.multiworld.command.world.support.CommandFeedback(plugin);
         this.updateChecker = new UpdateChecker("Dev7ex/MultiWorld", plugin.getDescription().getVersion());
     }
 
@@ -38,13 +40,13 @@ public class CheckCommand extends PaperCommand implements EmptyTabCompleter {
         this.updateChecker.check().thenAccept(result -> {
             switch (result.status()) {
                 case UPDATE_AVAILABLE ->
-                        commandSender.sendMessage("A new version is available: " + result.latestVersion());
-                case UP_TO_DATE -> commandSender.sendMessage("You are running the latest version");
-                case DEVELOPMENT_BUILD -> commandSender.sendMessage("You are running a development build");
+                        this.feedback.send(commandSender, WorldLocalizationEntry.COMMAND_RESULT_VERSION_UPDATE, java.util.Map.of("%input%", result.latestVersion()));
+                case UP_TO_DATE -> this.feedback.send(commandSender, WorldLocalizationEntry.COMMAND_RESULT_VERSION_CURRENT);
+                case DEVELOPMENT_BUILD -> this.feedback.send(commandSender, WorldLocalizationEntry.COMMAND_RESULT_VERSION_DEVELOPMENT);
             }
 
         }).exceptionally(exception -> {
-            commandSender.sendMessage("Failed to check for updates");
+            this.feedback.send(commandSender, WorldLocalizationEntry.COMMAND_RESULT_VERSION_FAILED);
             return null;
         });
     }

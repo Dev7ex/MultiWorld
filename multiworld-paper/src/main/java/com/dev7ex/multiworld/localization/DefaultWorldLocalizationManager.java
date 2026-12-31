@@ -63,7 +63,8 @@ public class DefaultWorldLocalizationManager implements WorldLocalizationManager
     @NotNull
     public Component resolveComponent(@NotNull final Audience audience, @NotNull final WorldLocalizationEntry entry, @NotNull final Map<String, String> replacements) {
         final FileConfiguration configuration = this.multiWorldApi.getLocalizationRegistry().resolveConfiguration(audience);
-        final Object value = configuration.get(entry.getKey());
+        final Object value = configuration.contains(entry.getKey()) ? configuration.get(entry.getKey())
+                : this.multiWorldApi.getLocalizationRegistry().getDefaultConfiguration().get(entry.getKey());
 
         if (value == null) {
             return this.createMissingComponent(entry.getKey());
@@ -91,7 +92,8 @@ public class DefaultWorldLocalizationManager implements WorldLocalizationManager
     @NotNull
     public List<Component> resolveComponents(@NotNull final Audience audience, @NotNull final String path, @NotNull final Map<String, String> replacements) {
         final FileConfiguration configuration = this.multiWorldApi.getLocalizationRegistry().resolveConfiguration(audience);
-        final Object value = configuration.get(path);
+        final Object value = configuration.contains(path) ? configuration.get(path)
+                : this.multiWorldApi.getLocalizationRegistry().getDefaultConfiguration().get(path);
 
         if (value == null) {
             return List.of(this.createMissingComponent(path));
@@ -188,7 +190,8 @@ public class DefaultWorldLocalizationManager implements WorldLocalizationManager
     @NotNull
     public List<Component> resolveItemLore(@NotNull final CommandSender commandSender, @NotNull final WorldLocalizationEntry entry, @NotNull final Map<String, String> placeholders) {
         final FileConfiguration configuration = this.multiWorldApi.getLocalizationRegistry().resolveConfiguration(commandSender);
-        final Object value = configuration.get(entry.getKey());
+        final Object value = configuration.contains(entry.getKey()) ? configuration.get(entry.getKey())
+                : this.multiWorldApi.getLocalizationRegistry().getDefaultConfiguration().get(entry.getKey());
 
         if (value instanceof final String text) {
             return List.of(this.parseComponent(text, placeholders));

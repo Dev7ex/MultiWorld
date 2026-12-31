@@ -16,6 +16,7 @@ public enum WorldProperty {
 
     KEY("key", String.class),
     NAME("name", String.class),
+    DIRECTORY_NAME("meta.directory-name", String.class),
     DISPLAY_NAME("display-name", String.class),
     DESCRIPTION("description", String.class),
     COLOR("color", TextColor.class),
@@ -23,6 +24,8 @@ public enum WorldProperty {
     CREATOR_NAME("creator-name", String.class),
     REGISTRATION_TIMESTAMP("registration-timestamp", Long.class),
     GROUP_ID("group-id", Integer.class),
+    LINKS("meta.portal-links", WorldLinks.class),
+    FLAGS("meta.flags", com.dev7ex.multiworld.api.world.flag.WorldFlags.class),
     ACCESS_POLICY("meta.access-policy", WorldAccessPolicy.class),
 
     ENVIRONMENT("meta.generation.environment", WorldEnvironment.class),

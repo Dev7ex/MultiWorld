@@ -172,11 +172,15 @@ public class GameRuleCommand extends PaperCommand implements ArgumentTabComplete
     }
 
     private <T> boolean setGameRule(@NotNull final World world, @NotNull final GameRule<T> gameRule, @NotNull final Object parsedValue) {
-        return world.setGameRule(gameRule, gameRule.getType().cast(parsedValue));
+        try {
+            return world.setGameRule(gameRule, gameRule.getType().cast(parsedValue));
+        } catch (final IllegalArgumentException exception) {
+            return false;
+        }
     }
 
     private void reply(@NotNull final CommandSender commandSender, @NotNull final Component message) {
-        if (commandSender instanceof Player player && !this.scheduler.isGlobalThread()) {
+        if (commandSender instanceof Player player && !this.scheduler.isEntityThread(player)) {
             this.scheduler.runOnEntity(player, () -> player.sendMessage(message));
             return;
         }
@@ -212,9 +216,8 @@ public class GameRuleCommand extends PaperCommand implements ArgumentTabComplete
             return List.of("true", "false");
         }
 
-        final Object value = world.getGameRuleValue(gameRule);
-
-        return value != null ? List.of(String.valueOf(value)) : List.of();
+        // Do not access world-specific rules from a tab-completion thread.
+        return List.of("0", "1");
     }
 
 }

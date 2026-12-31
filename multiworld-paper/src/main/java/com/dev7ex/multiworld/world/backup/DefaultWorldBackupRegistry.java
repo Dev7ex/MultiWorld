@@ -48,7 +48,7 @@ public class DefaultWorldBackupRegistry extends DefaultWorldModule implements Wo
     public void onEnable() {
         // Initialize backup directories and tracking structures for all existing worlds.
         for (final WorldContext worldContext : this.worldRegistry.getWorlds()) {
-            final File worldBackupDirectory = new File(this.backupDirectory, worldContext.getName());
+            final File worldBackupDirectory = new File(this.backupDirectory, worldContext.getDirectoryName());
 
             if (!worldBackupDirectory.exists()) {
                 worldBackupDirectory.mkdirs();
@@ -66,7 +66,8 @@ public class DefaultWorldBackupRegistry extends DefaultWorldModule implements Wo
 
         for (final File worldFolder : worldFolders) {
             final String worldName = worldFolder.getName();
-            final Optional<WorldContext> optionalContext = this.worldRegistry.find(worldName);
+            final Optional<WorldContext> optionalContext = this.worldRegistry.getWorlds().stream()
+                    .filter(context -> context.getDirectoryName().equalsIgnoreCase(worldName)).findFirst();
 
             if (optionalContext.isEmpty()) {
                 continue;

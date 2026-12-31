@@ -274,7 +274,7 @@ public class DefaultWorldManager implements WorldManager {
         }
 
         try {
-            final WorldBuilder worldBuilder = (this.multiWorldApi.getWorldResolver().isDimensionLayout() ? new WorldBuilder(key) : new WorldBuilder(context.getName(), key))
+            final WorldBuilder worldBuilder = (this.multiWorldApi.getWorldResolver().isDimensionLayout() ? new WorldBuilder(key) : new WorldBuilder(context.getDirectoryName(), key))
                     .environment(context.getEnvironment())
                     .type(context.getType())
                     .seed(context.getSeed());
@@ -289,6 +289,13 @@ public class DefaultWorldManager implements WorldManager {
                 return WorldLifecycleResult.FAILED;
             }
             context.setDirectory(new WorldDirectory(world.getWorldFolder()));
+            if (!this.multiWorldApi.getScheduler().isRegionized()) {
+                try {
+                    context.getFlags().apply(world);
+                } catch (final RuntimeException exception) {
+                    this.multiWorldApi.getLogger().log(Level.WARNING, "Cannot apply flags for " + key, exception);
+                }
+            }
             return WorldLifecycleResult.SUCCESS;
 
         } catch (final RuntimeException | LinkageError exception) {
@@ -409,7 +416,7 @@ public class DefaultWorldManager implements WorldManager {
                     directories.add(worldDirectory.getParent());
                 }
 
-                final Path legacy = container.resolve(context.getName()).normalize();
+                final Path legacy = container.resolve(context.getDirectoryName()).normalize();
 
                 if (!backupRegistry.lock(context)) {
                     busy.add(worldDirectory);

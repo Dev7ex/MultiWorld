@@ -36,7 +36,7 @@ public class DefaultWorldBackup implements WorldBackup {
     public @NotNull Path getPath() {
         return Objects.requireNonNull(MultiWorldPlugin.getInstance().getBackupDirectory())
                 .toPath()
-                .resolve(this.context.getName())
+                .resolve(this.context.getDirectoryName())
                 .resolve(this.getName() + ".zip");
     }
 

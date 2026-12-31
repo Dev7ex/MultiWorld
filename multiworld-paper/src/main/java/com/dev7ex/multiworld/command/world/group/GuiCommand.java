@@ -8,6 +8,7 @@ import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.inventory.menu.world.group.main.DefaultWorldGroupMainMenu;
+import com.dev7ex.multiworld.api.user.WorldUser;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -45,14 +46,17 @@ public class GuiCommand extends PaperCommand implements EmptyTabCompleter {
         }
 
         player.getScheduler().run(this.plugin, task -> {
+            final WorldUser user = this.plugin.getUserRegistry().find(player.getUniqueId())
+                    .filter(WorldUser.class::isInstance).map(WorldUser.class::cast).orElse(null);
+            if (user == null) return;
             final DefaultWorldGroupMainMenu menu = new DefaultWorldGroupMainMenu(
-                    player,
+                    user,
                     this.localizationManager.resolveComponent(player,
                             WorldLocalizationEntry.INVENTORY_WORLD_GROUP_MAIN_TITLE),
-                    1
+                    1, null, null
             );
 
-            player.openInventory(menu.getInventory());
+            user.openInventory(menu);
         }, null);
     }
 

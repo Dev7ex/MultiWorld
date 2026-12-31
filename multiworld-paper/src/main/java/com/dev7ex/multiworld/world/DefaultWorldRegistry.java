@@ -62,6 +62,13 @@ public class DefaultWorldRegistry extends DefaultWorldModule implements WorldReg
             final NamespacedKey worldKey = world.getKey();
 
             if (this.find(worldKey).isPresent()) {
+                try {
+                    if (!this.multiWorldApi.getScheduler().isRegionized()) {
+                        this.find(worldKey).orElseThrow().getFlags().apply(world);
+                    }
+                } catch (final RuntimeException exception) {
+                    this.multiWorldApi.getLogger().log(java.util.logging.Level.WARNING, "Cannot apply flags for " + worldKey, exception);
+                }
                 continue;
             }
 
@@ -214,7 +221,8 @@ public class DefaultWorldRegistry extends DefaultWorldModule implements WorldReg
 
     @Override
     public @NotNull Optional<WorldContext> findDefaultWorld() {
-        return Optional.empty();
+        final List<World> worlds = Bukkit.getWorlds();
+        return worlds.isEmpty() ? Optional.empty() : this.find(worlds.get(0));
     }
 
     @Override

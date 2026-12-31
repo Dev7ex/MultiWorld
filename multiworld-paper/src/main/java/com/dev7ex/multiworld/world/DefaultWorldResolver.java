@@ -48,22 +48,22 @@ public class DefaultWorldResolver implements WorldResolver {
         if (world != null) {
             return world.getWorldFolder();
         }
-        final File legacyDirectory = new File(Bukkit.getWorldContainer(), context.getName());
+        final File legacyDirectory = new File(Bukkit.getWorldContainer(), context.getDirectoryName());
         final Path levelDirectory = this.getLevelDirectory();
 
         if (levelDirectory == null) {
             return legacyDirectory;
         }
 
-        if ((new File(legacyDirectory, DefaultWorldResolver.LEVEL_FILE).isFile()) && (!this.isSamePath(legacyDirectory.toPath(), levelDirectory))) {
+        final NamespacedKey key = context.getKey();
+        final File nativeDirectory = levelDirectory.resolve(DefaultWorldResolver.DIMENSIONS_DIRECTORY)
+                .resolve(key.getNamespace()).resolve(key.getKey()).toFile();
+
+        if (!nativeDirectory.exists() && new File(legacyDirectory, DefaultWorldResolver.LEVEL_FILE).isFile()
+                && !this.isSamePath(legacyDirectory.toPath(), levelDirectory)) {
             return legacyDirectory;
         }
-        final NamespacedKey key = context.getKey();
-
-        return levelDirectory.resolve(DefaultWorldResolver.DIMENSIONS_DIRECTORY)
-                .resolve(key.getNamespace())
-                .resolve(key.getKey())
-                .toFile();
+        return nativeDirectory;
     }
 
     @Override

@@ -20,10 +20,10 @@ import java.util.stream.IntStream;
  * @author Dev7ex
  * @since 06.06.2025
  */
-@PaperCommandProperties(name = "help", permission = "multiworld.command.world.language")
+@PaperCommandProperties(name = "help", permission = "multiworld.command.world.language.help")
 public class HelpCommand extends PaperCommand implements ArgumentTabCompleter {
 
-    private final String command = "/mw language help ";
+    private final String command = "/world language help ";
     private final String helpPath = WorldLocalizationEntry.COMMAND_WORLD_LANGUAGE_HELP.getKey();
 
     private final MultiWorldConfiguration configuration;
@@ -69,7 +69,7 @@ public class HelpCommand extends PaperCommand implements ArgumentTabCompleter {
 
     @Override
     public List<String> onTabComplete(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
-        if (arguments.length != 2) {
+        if (arguments.length != 3) {
             return Collections.emptyList();
         }
         final int maxPages = this.localizationManager.resolveMaxPages(commandSender, WorldLocalizationEntry.COMMAND_WORLD_LANGUAGE_HELP);

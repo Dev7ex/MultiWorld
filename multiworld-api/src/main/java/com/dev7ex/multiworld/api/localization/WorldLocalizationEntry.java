@@ -231,6 +231,9 @@ public enum WorldLocalizationEntry {
 
     // /world info
     COMMAND_WORLD_INFO_USAGE("command.world.info.usage"),
+    COMMAND_WORLD_INFO_MESSAGE("command.world.info.message"),
+    COMMAND_WORLD_INFO_NONE("command.world.info.none"),
+    COMMAND_WORLD_INFO_NOT_FOUND("command.world.info.not-found"),
 
     // /world language help
     COMMAND_WORLD_LANGUAGE_HELP_USAGE("command.world.language.help.usage"),
@@ -246,6 +249,13 @@ public enum WorldLocalizationEntry {
 
     // /world link
     COMMAND_WORLD_LINK_USAGE("command.world.link.usage"),
+    COMMAND_WORLD_LINK_DESTINATION_UNAVAILABLE("command.world.link.destination-unavailable"),
+    COMMAND_WORLD_LINK_FAILED("command.world.link.failed"),
+    COMMAND_WORLD_LINK_INVALID_ENVIRONMENT("command.world.link.invalid-environment"),
+    COMMAND_WORLD_LINK_NOT_FOUND("command.world.link.not-found"),
+    COMMAND_WORLD_LINK_REMOVED("command.world.link.removed"),
+    COMMAND_WORLD_LINK_SUCCESS("command.world.link.success"),
+    COMMAND_WORLD_LINK_UNCHANGED("command.world.link.unchanged"),
 
     // /world list
     COMMAND_WORLD_LIST_USAGE("command.world.list.usage"),
@@ -860,6 +870,10 @@ public enum WorldLocalizationEntry {
     // ========================================================================
 
     // World group main menu
+    INVENTORY_WORLD_GROUP_MAIN_SEARCH_NAME("inventory.world.group.main.search.name"),
+    INVENTORY_WORLD_GROUP_MAIN_SEARCH_LORE("inventory.world.group.main.search.lore"),
+    INVENTORY_WORLD_GROUP_MAIN_EMPTY_NAME("inventory.world.group.main.empty.name"),
+    INVENTORY_WORLD_GROUP_MAIN_EMPTY_LORE("inventory.world.group.main.empty.lore"),
     INVENTORY_WORLD_GROUP_MAIN_TITLE("inventory.world.group.main.title"),
     INVENTORY_WORLD_GROUP_MAIN_ITEM_CREATE_GROUP_NAME("inventory.world.group.main.item.create-group.name"),
     INVENTORY_WORLD_GROUP_MAIN_ITEM_CREATE_GROUP_LORE("inventory.world.group.main.item.create-group.lore"),
@@ -914,6 +928,18 @@ public enum WorldLocalizationEntry {
     INVENTORY_WORLD_GROUP_SETTINGS_ITEM_WORLDS_NAME("inventory.world.group.settings.item.worlds.name"),
     INVENTORY_WORLD_GROUP_SETTINGS_ITEM_WORLDS_LORE("inventory.world.group.settings.item.worlds.lore"),
 
+    // World group worlds menu
+    INVENTORY_WORLD_GROUP_WORLDS_TITLE("inventory.world.group.worlds.title"),
+    INVENTORY_WORLD_GROUP_WORLDS_ITEM_NAME("inventory.world.group.worlds.item.name"),
+    INVENTORY_WORLD_GROUP_WORLDS_ITEM_LORE("inventory.world.group.worlds.item.lore"),
+
+    // World group deletion menu
+    INVENTORY_WORLD_GROUP_DELETE_TITLE("inventory.world.group.delete.title"),
+    INVENTORY_WORLD_GROUP_DELETE_WARNING_NAME("inventory.world.group.delete.warning.name"),
+    INVENTORY_WORLD_GROUP_DELETE_WARNING_LORE("inventory.world.group.delete.warning.lore"),
+    INVENTORY_WORLD_GROUP_DELETE_CONFIRM_NAME("inventory.world.group.delete.confirm.name"),
+    INVENTORY_WORLD_GROUP_DELETE_CONFIRM_LORE("inventory.world.group.delete.confirm.lore"),
+
     // ========================================================================
     // SHARED INVENTORY ITEMS
     // ========================================================================
@@ -967,7 +993,37 @@ public enum WorldLocalizationEntry {
     FOOTER(MESSAGE_LAYOUT_FOOTER.key),
     /** @deprecated Use {@link #FORMAT_TIME} instead. */
     @Deprecated
-    TIME_FORMAT(FORMAT_TIME.key);
+    TIME_FORMAT(FORMAT_TIME.key),
+
+    // Command operation feedback
+    COMMAND_RESULT_OPERATION_FAILED("command-result.operation-failed"),
+    COMMAND_RESULT_WORLD_BUSY("command-result.world-busy"),
+    COMMAND_RESULT_WORLD_UNLOAD_FIRST("command-result.world-unload-first"),
+    COMMAND_RESULT_WORLD_PROTECTED("command-result.world-protected"),
+    COMMAND_RESULT_WORLD_INVALID_NAME("command-result.world-invalid-name"),
+    COMMAND_RESULT_WORLD_TARGET_EXISTS("command-result.world-target-exists"),
+    COMMAND_RESULT_WORLD_TRANSFER_INVALID("command-result.world-transfer-invalid"),
+    COMMAND_RESULT_WORLD_TRANSFER_REGISTERED("command-result.world-transfer-registered"),
+    COMMAND_RESULT_WORLD_RENAMED("command-result.world-renamed"),
+    COMMAND_RESULT_WORLD_RENAME_LEGACY("command-result.world-rename-legacy"),
+    COMMAND_RESULT_ACCESS_HEADER("command-result.access-header"),
+    COMMAND_RESULT_ACCESS_CHANGED("command-result.access-changed"),
+    COMMAND_RESULT_ACCESS_UNCHANGED("command-result.access-unchanged"),
+    COMMAND_RESULT_ACCESS_USER_NOT_FOUND("command-result.access-user-not-found"),
+    COMMAND_RESULT_ACCESS_ENABLED("command-result.access-enabled"),
+    COMMAND_RESULT_ACCESS_DISABLED("command-result.access-disabled"),
+    COMMAND_RESULT_ACCESS_ADDED("command-result.access-added"),
+    COMMAND_RESULT_ACCESS_REMOVED("command-result.access-removed"),
+    COMMAND_RESULT_FLAG_UNKNOWN("command-result.flag-unknown"),
+    COMMAND_RESULT_FLAG_INVALID("command-result.flag-invalid"),
+    COMMAND_RESULT_FLAG_VALUE("command-result.flag-value"),
+    COMMAND_RESULT_LANGUAGE_UNKNOWN("command-result.language-unknown"),
+    COMMAND_RESULT_LANGUAGE_INFO("command-result.language-info"),
+    COMMAND_RESULT_REPORT_CREATED("command-result.report-created"),
+    COMMAND_RESULT_VERSION_UPDATE("command-result.version-update"),
+    COMMAND_RESULT_VERSION_CURRENT("command-result.version-current"),
+    COMMAND_RESULT_VERSION_DEVELOPMENT("command-result.version-development"),
+    COMMAND_RESULT_VERSION_FAILED("command-result.version-failed");
 
     private final String key;
 

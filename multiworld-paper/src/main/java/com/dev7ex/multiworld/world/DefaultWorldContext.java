@@ -4,6 +4,7 @@ import com.dev7ex.multiworld.api.world.WorldContext;
 import com.dev7ex.multiworld.api.world.WorldAccessPolicy;
 import com.dev7ex.multiworld.api.world.WorldDirectory;
 import com.dev7ex.multiworld.api.world.WorldEnvironment;
+import com.dev7ex.multiworld.api.world.WorldLinks;
 import com.dev7ex.multiworld.api.world.WorldType;
 import com.dev7ex.multiworld.api.world.group.WorldGroup;
 import lombok.AccessLevel;
@@ -33,12 +34,17 @@ public class DefaultWorldContext implements WorldContext {
     private String description = "";
     @Builder.Default
     private volatile WorldAccessPolicy accessPolicy = WorldAccessPolicy.OPEN;
+    @Builder.Default
+    private volatile WorldLinks links = WorldLinks.EMPTY;
+    @Builder.Default
+    private volatile com.dev7ex.multiworld.api.world.flag.WorldFlags flags = com.dev7ex.multiworld.api.world.flag.WorldFlags.EMPTY;
     private TextColor color;
     private Material icon;
     private String creatorName;
     private long registrationTimestamp;
     private int groupId;
     private WorldGroup group;
+    private String directoryName;
     private WorldDirectory directory;
 
     private WorldEnvironment environment;
@@ -52,10 +58,15 @@ public class DefaultWorldContext implements WorldContext {
     }
 
     @Override
+    public String getDirectoryName() {
+        return this.directoryName == null ? this.name : this.directoryName;
+    }
+
+    @Override
     public World getWorld() {
         final World world = (this.key != null) ? Bukkit.getWorld(this.key) : null;
 
-        return (world != null) ? world : Bukkit.getWorld(this.name);
+        return (world != null) ? world : Bukkit.getWorld(this.getDirectoryName());
     }
 
     @Override
