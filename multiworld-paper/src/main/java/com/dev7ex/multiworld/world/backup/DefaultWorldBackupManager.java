@@ -60,7 +60,7 @@ public class DefaultWorldBackupManager implements WorldBackupManager {
     public @NotNull CompletableFuture<Void> restore(@NotNull final Audience audience, @NotNull final WorldContext worldContext, @NotNull final WorldBackup backup) {
         final CompletableFuture<Void> future = new CompletableFuture<>();
 
-        this.multiWorldApi.getScheduler().runTask(() -> {
+        this.multiWorldApi.getScheduler().scheduleGlobal(() -> {
             try {
                 final NamespacedKey key = worldContext.getKey();
 
@@ -195,13 +195,13 @@ public class DefaultWorldBackupManager implements WorldBackupManager {
             }
 
             final BooleanSupplier safe = this.prepareDeletion(worldDirectory);
-            this.multiWorldApi.getScheduler().runTaskAsynchronously(() -> {
+            this.multiWorldApi.getScheduler().runAsync(() -> {
                 try {
                     if ((!safe.getAsBoolean()) || (Files.isSymbolicLink(worldDirectory.toPath()))) {
                         throw new IOException("Unsafe World directory " + worldDirectory);
                     }
                     final File previous = this.replaceDirectory(backupFile, worldDirectory, session);
-                    this.multiWorldApi.getScheduler().runTask(() -> {
+                    this.multiWorldApi.getScheduler().scheduleGlobal(() -> {
                         if (!session.isCurrent()) {
                             this.finishRestore(audience, worldContext, backup, session.changed(), true, session);
                             return;
@@ -216,7 +216,7 @@ public class DefaultWorldBackupManager implements WorldBackupManager {
 
                 } catch (final IOException | RuntimeException exception) {
                     try {
-                        this.multiWorldApi.getScheduler().runTask(() -> this.completeRestore(audience, worldContext, backup, loaded, exception, true, session));
+                        this.multiWorldApi.getScheduler().scheduleGlobal(() -> this.completeRestore(audience, worldContext, backup, loaded, exception, true, session));
                     } catch (final IllegalPluginAccessException disabled) {
                         session.release();
                         session.future.completeExceptionally(disabled);
@@ -303,7 +303,7 @@ public class DefaultWorldBackupManager implements WorldBackupManager {
 
             try {
                 final BooleanSupplier safe = this.prepareDeletion(directory);
-                this.multiWorldApi.getScheduler().runTaskAsynchronously(() -> {
+                this.multiWorldApi.getScheduler().runAsync(() -> {
                     final File failed = new File(directory.getParentFile(), directory.getName() + ".restoring-" + System.currentTimeMillis());
                     boolean reverted = false;
 
@@ -325,7 +325,7 @@ public class DefaultWorldBackupManager implements WorldBackupManager {
                     final boolean reload = reverted;
 
                     try {
-                        this.multiWorldApi.getScheduler().runTask(() -> this.completeRestore(audience, context, backup, reload, failure, true, session));
+                        this.multiWorldApi.getScheduler().scheduleGlobal(() -> this.completeRestore(audience, context, backup, reload, failure, true, session));
 
                     } catch (final IllegalPluginAccessException exception) {
                         session.release();
@@ -346,7 +346,7 @@ public class DefaultWorldBackupManager implements WorldBackupManager {
         }
 
         try {
-            this.multiWorldApi.getScheduler().runTaskAsynchronously(() -> {
+            this.multiWorldApi.getScheduler().runAsync(() -> {
                 if ((!session.isCurrent()) || (!FileUtils.deleteQuietly(previous))) {
                     this.multiWorldApi.getLogger().warning(String.format("Cannot remove previous World directory %s", previous));
                 }

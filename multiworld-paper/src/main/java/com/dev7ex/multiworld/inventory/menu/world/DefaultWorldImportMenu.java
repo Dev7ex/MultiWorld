@@ -31,7 +31,6 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
@@ -139,8 +138,8 @@ public final class DefaultWorldImportMenu extends WorldInventoryMenu implements 
                 .map(world -> world.getName().toLowerCase(Locale.ROOT))
                 .collect(Collectors.toUnmodifiableSet());
 
-        CompletableFuture.supplyAsync(() -> DefaultWorldImportMenu.scan(container, registered))
-                .whenComplete((result, error) -> player.getScheduler().run(this.plugin, task -> {
+        this.plugin.getScheduler().supplyAsync(() -> DefaultWorldImportMenu.scan(container, registered))
+                .whenComplete((result, error) -> this.plugin.getScheduler().runOnEntity(player, () -> {
                     this.loading = false;
                     this.scanned = true;
                     if (error != null) {
@@ -161,7 +160,7 @@ public final class DefaultWorldImportMenu extends WorldInventoryMenu implements 
                         return;
                     }
                     this.render(player);
-                }, null));
+                }));
     }
 
     @NotNull
@@ -312,7 +311,7 @@ public final class DefaultWorldImportMenu extends WorldInventoryMenu implements 
 
     private void openParent() {
         final Player player = super.getPlayer();
-        player.getScheduler().run(this.plugin, task -> {
+        this.plugin.getScheduler().runOnEntity(player, () -> {
             if (!player.isOnline() || !DefaultWorldImportMenu.canReturn(player, this)) {
                 return;
             }
@@ -321,7 +320,7 @@ public final class DefaultWorldImportMenu extends WorldInventoryMenu implements 
             } else {
                 player.openInventory(this.parent.getInventory());
             }
-        }, null);
+        });
     }
 
     private static boolean canReturn(@NotNull final Player player, @NotNull final WorldInventoryMenu menu) {
@@ -372,11 +371,11 @@ public final class DefaultWorldImportMenu extends WorldInventoryMenu implements 
     }
 
     private void schedule(@NotNull final Player player, @NotNull final Runnable action) {
-        player.getScheduler().run(this.plugin, task -> {
+        this.plugin.getScheduler().runOnEntity(player, () -> {
             if (player.isOnline() && player.getOpenInventory().getTopInventory() == this.getInventory()) {
                 action.run();
             }
-        }, null);
+        });
     }
 
     @NotNull
@@ -493,21 +492,21 @@ public final class DefaultWorldImportMenu extends WorldInventoryMenu implements 
                 }
                 final boolean suggest = event.isRightClick();
                 final Player player = super.getPlayer();
-                player.getScheduler().run(this.parent.plugin, task -> {
+                this.parent.plugin.getScheduler().runOnEntity(player, () -> {
                     if (player.isOnline() && player.getOpenInventory().getTopInventory() == this.getInventory()) {
                         this.parent.importDirectory(player, this.directory, environment, suggest);
                     }
-                }, null);
+                });
             }));
         }
 
         private void back() {
             final Player player = super.getPlayer();
-            player.getScheduler().run(this.parent.plugin, task -> {
+            this.parent.plugin.getScheduler().runOnEntity(player, () -> {
                 if (player.isOnline() && DefaultWorldImportMenu.canReturn(player, this)) {
                     player.openInventory(this.parent.getInventory());
                 }
-            }, null);
+            });
         }
     }
 }

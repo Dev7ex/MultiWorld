@@ -7,7 +7,7 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Switches the inventory of players depending on the inventory flag of the world they are in.
  *
- * <p>A world has its own inventory if its own flag or the flag of its group is set.</p>
+ * <p>Global, world and group scopes are selected by the inventory flag.</p>
  *
  * @author Dev7ex
  * @since 26.12.2026
@@ -26,7 +26,12 @@ public interface WorldUserInventoryManager {
      *
      * @param player the player to synchronize
      */
-    void synchronize(@NotNull final Player player);
+    default void synchronize(@NotNull final Player player) {
+        this.synchronize(player, false);
+    }
+
+    /** Synchronizes state, then applies the explicit game-mode entry policy. */
+    void synchronize(@NotNull final Player player, final boolean restoreDefaultGameMode);
 
     /**
      * Synchronizes all online players on their own threads, for example after a flag changed.

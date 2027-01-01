@@ -45,7 +45,7 @@ public class GuiCommand extends PaperCommand implements EmptyTabCompleter {
             return;
         }
 
-        player.getScheduler().run(this.plugin, task -> {
+        this.plugin.getScheduler().runOnEntity(player, () -> {
             final WorldUser user = this.plugin.getUserRegistry().find(player.getUniqueId())
                     .filter(WorldUser.class::isInstance).map(WorldUser.class::cast).orElse(null);
             if (user == null) return;
@@ -57,7 +57,7 @@ public class GuiCommand extends PaperCommand implements EmptyTabCompleter {
             );
 
             user.openInventory(menu);
-        }, null);
+        });
     }
 
 }

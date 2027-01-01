@@ -391,6 +391,8 @@ public enum WorldLocalizationEntry {
     MESSAGE_PAGINATION_OUT_OF_RANGE("message.pagination.out-of-range"),
 
     // Input validation
+    MESSAGE_USER_INVENTORY_SYNC_FAILED("message.user.inventory-sync-failed"),
+
     MESSAGE_VALIDATION_INVALID_BOOLEAN("message.validation.invalid-boolean"),
     MESSAGE_VALIDATION_INVALID_NUMBER("message.validation.invalid-number"),
     MESSAGE_VALIDATION_INVALID_SELECTOR("message.validation.invalid-selector"),

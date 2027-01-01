@@ -2720,9 +2720,9 @@
             "name": "§7Spielerinventare",
             "lore": [
               "",
-              "§7Status des aktuellen Inventarsystems ansehen.",
+              "§7Zeigt Inventarmodus und Vererbung.",
               "",
-              "§8[§eKlick§8] » §7Öffnen",
+              "§8[§eLinksklick§8] » §7Öffnen",
               ""
             ]
           },
@@ -3202,9 +3202,11 @@
             "name": "§7Inventartrennung",
             "lore": [
               "",
-              "§8▪ §7Status: §cNoch nicht aktiv",
-              "§7Das aktuelle Backend trennt keine Inventare.",
-              "§7Keine Spielerinventare werden verändert.",
+              "§8▪ §7Modus: §b%value%",
+              "§8▪ §7Quelle: %source%",
+              "",
+              "§7Inventar, Endertruhe und Spielerzustand",
+              "§7werden je nach Modus geteilt.",
               ""
             ]
           }
@@ -3756,6 +3758,9 @@
       "invalid-number": "%prefix% §cDie Eingabe §6%input%§c ist keine gültige Zahl",
       "invalid-boolean": "%prefix% §cDie Eingabe §6%input%§c ist kein gültiger Wahrheitswert",
       "invalid-selector": "%prefix% §cDie Eingabe §6%input%§c ist kein gültiger Selektor"
+    },
+    "user": {
+      "inventory-sync-failed": "§cDeine Inventardaten konnten nicht sicher geladen oder gewechselt werden. Bitte kontaktiere einen Administrator."
     }
   },
   "meta": {
@@ -3884,6 +3889,10 @@
       "view-distance": {
         "name": "Sichtweite",
         "description": "Steuert die serverseitige Sichtweite (2–32 Chunks)."
+      },
+      "inventory": {
+        "name": "Inventare",
+        "description": "Teilt Spielerdaten global, pro Welt oder pro Weltgruppe."
       }
     },
     "category": {

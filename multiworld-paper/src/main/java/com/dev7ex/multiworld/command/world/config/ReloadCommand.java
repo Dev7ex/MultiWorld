@@ -44,7 +44,7 @@ public class ReloadCommand extends PaperCommand implements EmptyTabCompleter {
         final MultiWorldPlugin multiWorldPlugin = (MultiWorldPlugin) this.plugin;
         final WorldScheduler scheduler = multiWorldPlugin.getScheduler();
 
-        scheduler.runGlobalLater(10L, () -> scheduler.runTaskAsynchronously(() -> {
+        scheduler.runGlobalLater(10L, () -> scheduler.runAsync(() -> {
             try {
                 this.configuration.loadFile();
                 multiWorldPlugin.getFlagManager().reloadProfiles();
@@ -62,7 +62,7 @@ public class ReloadCommand extends PaperCommand implements EmptyTabCompleter {
                 scheduler.runOnEntity(entity, finishing);
                 return;
             }
-            scheduler.runTask(finishing);
+            scheduler.scheduleGlobal(finishing);
         }));
     }
 

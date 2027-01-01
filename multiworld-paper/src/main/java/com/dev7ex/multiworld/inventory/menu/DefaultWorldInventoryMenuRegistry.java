@@ -79,7 +79,7 @@ public class DefaultWorldInventoryMenuRegistry extends DefaultWorldModule implem
                 if (player == null) {
                     continue;
                 }
-                if ((!scheduler.isRegionized()) || (Bukkit.isOwnedByCurrentRegion(player))) {
+                if (scheduler.isEntityThread(player)) {
                     holder.onUpdate();
                     continue;
                 }

@@ -61,7 +61,7 @@ public abstract class AbstractWorldGroupMenu extends WorldInventoryMenu {
     }
 
     protected final void later(final Runnable action) {
-        super.getPlayer().getScheduler().run(this.plugin, task -> action.run(), null);
+        this.plugin.getScheduler().runOnEntity(super.getPlayer(), action);
     }
 
     protected final void open(final Supplier<? extends WorldInventoryMenu> supplier) {

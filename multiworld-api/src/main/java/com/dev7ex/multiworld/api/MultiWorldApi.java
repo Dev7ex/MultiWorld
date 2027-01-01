@@ -16,6 +16,7 @@ import com.dev7ex.multiworld.api.user.WorldUserRegistry;
 import com.dev7ex.multiworld.api.user.WorldUserRepository;
 import com.dev7ex.multiworld.api.user.inventory.WorldUserInventoryFactory;
 import com.dev7ex.multiworld.api.user.inventory.WorldUserInventoryRegistry;
+import com.dev7ex.multiworld.api.user.inventory.WorldUserInventoryManager;
 import com.dev7ex.multiworld.api.world.*;
 import com.dev7ex.multiworld.api.world.backup.WorldBackupFactory;
 import com.dev7ex.multiworld.api.world.backup.WorldBackupManager;
@@ -240,6 +241,10 @@ public interface MultiWorldApi extends Plugin, ConfigurationHolder {
      */
     @NotNull
     WorldUserInventoryRegistry getUserInventoryRegistry();
+
+    /** Returns the player-state and inventory scope manager. */
+    @NotNull
+    WorldUserInventoryManager getUserInventoryManager();
 
     // World backups
 

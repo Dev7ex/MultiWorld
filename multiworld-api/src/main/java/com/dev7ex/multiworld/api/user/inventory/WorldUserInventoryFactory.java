@@ -16,6 +16,11 @@ public interface WorldUserInventoryFactory {
     WorldUserInventory create(@NotNull final UUID uniqueId, @NotNull final WorldUserInventoryScope scope,
                               @NotNull final ItemStack[] contents, @NotNull final ItemStack[] enderChestContents);
 
+    @NotNull
+    WorldUserInventory create(@NotNull final UUID uniqueId, @NotNull final WorldUserInventoryScope scope,
+                              @NotNull final ItemStack[] contents, @NotNull final ItemStack[] enderChestContents,
+                              @NotNull final WorldUserInventoryState state);
+
     /**
      * Creates a snapshot of the current inventory and ender chest of the given player.
      *

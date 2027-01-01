@@ -95,7 +95,7 @@ public class DefaultWorldRegistry extends DefaultWorldModule implements WorldReg
 
         new DefaultWorldDimensionPack(super.getMultiWorldApi()).synchronize();
 
-        super.getMultiWorldApi().getScheduler().runTask(() -> {
+        super.getMultiWorldApi().getScheduler().scheduleGlobal(() -> {
             if (this.multiWorldApi.getWorldManager() instanceof final DefaultWorldManager defaultWorldManager) {
                 defaultWorldManager.cleanup(this::loadWorlds);
                 return;

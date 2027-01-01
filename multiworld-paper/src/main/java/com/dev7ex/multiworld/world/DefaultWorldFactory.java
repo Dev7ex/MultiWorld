@@ -112,7 +112,7 @@ public class DefaultWorldFactory implements WorldFactory {
     @Override
     public void delete(@NotNull final Audience audience, @NotNull final WorldContext context, @NotNull final Consumer<WorldDeletionResult> callback) {
         if ((CanvasWorldUnloader.isCanvas(this.multiWorldApi.getScheduler())) && (!this.multiWorldApi.getScheduler().isGlobalThread())) {
-            this.multiWorldApi.getScheduler().runTask(() -> this.delete(audience, context, callback));
+            this.multiWorldApi.getScheduler().scheduleGlobal(() -> this.delete(audience, context, callback));
             return;
         }
         audience.sendMessage(this.multiWorldApi.getLocalizationManager().resolveComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_DELETE_STARTING)
@@ -245,7 +245,7 @@ public class DefaultWorldFactory implements WorldFactory {
                 }
 
                 try {
-                    this.multiWorldApi.getScheduler().runTask(completion);
+                    this.multiWorldApi.getScheduler().scheduleGlobal(completion);
 
                 } catch (final RuntimeException exception) {
                     try {
@@ -309,7 +309,7 @@ public class DefaultWorldFactory implements WorldFactory {
         this.repository.delete(context);
         this.multiWorldApi.getWorldRegistry().unregister(context);
         this.finishDelete(audience, context);
-        this.multiWorldApi.getScheduler().runTaskAsynchronously(() -> {
+        this.multiWorldApi.getScheduler().runAsync(() -> {
             try {
                 FileUtils.deleteDirectory(trashDirectory);
 
@@ -321,7 +321,7 @@ public class DefaultWorldFactory implements WorldFactory {
     }
 
     private void finishDelete(@NotNull final Audience audience, @NotNull final WorldContext context) {
-        this.multiWorldApi.getScheduler().runTaskAsynchronously(() -> new DefaultWorldDimensionPack(this.multiWorldApi).synchronize());
+        this.multiWorldApi.getScheduler().runAsync(() -> new DefaultWorldDimensionPack(this.multiWorldApi).synchronize());
 
         audience.sendMessage(this.multiWorldApi.getLocalizationManager().resolveComponent(audience, WorldLocalizationEntry.COMMAND_WORLD_DELETE_FINISHING)
                 .replaceText(builder -> builder.matchLiteral("%world_name%").replacement(context.getName())));

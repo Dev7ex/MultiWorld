@@ -7,7 +7,6 @@ import com.dev7ex.multiworld.api.inventory.menu.WorldInventoryMenu;
 import com.dev7ex.multiworld.api.inventory.menu.world.WorldTypeSelectMenu;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
-import com.dev7ex.multiworld.api.util.BukkitUtil;
 import com.dev7ex.multiworld.api.world.WorldType;
 import io.papermc.paper.registry.keys.SoundEventKeys;
 import lombok.AccessLevel;
@@ -15,7 +14,6 @@ import lombok.Getter;
 import lombok.Setter;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.*;
@@ -162,12 +160,7 @@ public class DefaultWorldTypeSelectMenu extends WorldInventoryMenu implements Wo
             player.openInventory(this.parent.getInventory());
         };
 
-        if (BukkitUtil.isFoliaPresent()) {
-            player.getScheduler().run(this.plugin, task -> action.run(), null);
-            return;
-        }
-
-        Bukkit.getScheduler().runTask(this.plugin, action);
+        this.plugin.getScheduler().runOnEntity(player, action);
     }
 
 }

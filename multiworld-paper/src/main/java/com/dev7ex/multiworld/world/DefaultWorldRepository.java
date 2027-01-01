@@ -233,7 +233,7 @@ public final class DefaultWorldRepository extends Configuration implements World
         }
 
         try {
-            this.multiWorldApi.getScheduler().runTaskAsynchronously(() -> {
+            this.multiWorldApi.getScheduler().runAsync(() -> {
                 try {
                     FileUtils.deleteDirectory(trash);
 

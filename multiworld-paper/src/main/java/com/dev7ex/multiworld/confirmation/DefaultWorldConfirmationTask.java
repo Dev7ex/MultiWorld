@@ -3,6 +3,7 @@ package com.dev7ex.multiworld.confirmation;
 import com.dev7ex.multiworld.api.MultiWorldApi;
 import com.dev7ex.multiworld.api.confirmation.WorldConfirmationRequest;
 import com.dev7ex.multiworld.api.confirmation.WorldConfirmationTask;
+import com.dev7ex.multiworld.api.scheduler.WorldSchedulerTask;
 import lombok.AccessLevel;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -26,6 +27,7 @@ public final class DefaultWorldConfirmationTask implements WorldConfirmationTask
 
     private boolean started;
     private boolean cancelled;
+    private WorldSchedulerTask timeoutTask;
 
     public DefaultWorldConfirmationTask(@NotNull final MultiWorldApi multiWorldApi, final int token, @NotNull final WorldConfirmationRequest request) {
         this.multiWorldApi = multiWorldApi;
@@ -51,7 +53,7 @@ public final class DefaultWorldConfirmationTask implements WorldConfirmationTask
         this.started = true;
 
         try {
-            this.multiWorldApi.getScheduler().runGlobalLater(ticks, () -> this.handleTimeout(onTimeout));
+            this.timeoutTask = this.multiWorldApi.getScheduler().runGlobalLater(ticks, () -> this.handleTimeout(onTimeout));
         } catch (final RuntimeException exception) {
             this.started = false;
             throw exception;
@@ -61,6 +63,10 @@ public final class DefaultWorldConfirmationTask implements WorldConfirmationTask
     @Override
     public synchronized void cancelTimeout() {
         this.cancelled = true;
+        if (this.timeoutTask != null) {
+            this.timeoutTask.cancel();
+            this.timeoutTask = null;
+        }
     }
 
     private void handleTimeout(@NotNull final Runnable onTimeout) {
@@ -69,6 +75,7 @@ public final class DefaultWorldConfirmationTask implements WorldConfirmationTask
                 return;
             }
             this.cancelled = true;
+            this.timeoutTask = null;
         }
         onTimeout.run();
     }

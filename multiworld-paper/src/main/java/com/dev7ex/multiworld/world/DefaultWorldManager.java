@@ -68,7 +68,7 @@ public class DefaultWorldManager implements WorldManager {
         BukkitUtil.checkPrimaryThread();
 
         if ((this.isCanvas()) && (!this.multiWorldApi.getScheduler().isGlobalThread())) {
-            this.multiWorldApi.getScheduler().runTask(() -> {
+            this.multiWorldApi.getScheduler().scheduleGlobal(() -> {
                 try {
                     this.create(audience, worldCreator);
 
@@ -429,7 +429,7 @@ public class DefaultWorldManager implements WorldManager {
                 }
             }
 
-            this.multiWorldApi.getScheduler().runTaskAsynchronously(() -> {
+            this.multiWorldApi.getScheduler().runAsync(() -> {
                 try {
                     this.recoverDirectories(registeredDirectories, directories, busy, level, started);
 
@@ -438,7 +438,7 @@ public class DefaultWorldManager implements WorldManager {
 
                 } finally {
                     try {
-                        this.multiWorldApi.getScheduler().runTask(() -> {
+                        this.multiWorldApi.getScheduler().scheduleGlobal(() -> {
                             locked.forEach(backupRegistry::unlock);
                             completion.run();
                         });
@@ -641,7 +641,7 @@ public class DefaultWorldManager implements WorldManager {
                 }
             });
 
-            if (player.getScheduler().run(this.multiWorldApi, task -> {
+            this.multiWorldApi.getScheduler().runOnEntity(player, () -> {
                 if (result.isDone()) {
                     return;
                 }
@@ -662,9 +662,11 @@ public class DefaultWorldManager implements WorldManager {
                 } catch (final RuntimeException exception) {
                     result.completeExceptionally(exception);
                 }
-            }, retired) == null) {
-                retired.run();
-            }
+            }, retired).completion().whenComplete((ignored, failure) -> {
+                if (failure != null && !result.isDone()) {
+                    result.completeExceptionally(failure);
+                }
+            });
 
         } catch (final RuntimeException exception) {
             result.completeExceptionally(exception);
@@ -775,7 +777,7 @@ public class DefaultWorldManager implements WorldManager {
             }
             return null;
         }
-        this.multiWorldApi.getScheduler().runTaskAsynchronously(() -> new DefaultWorldDimensionPack(this.multiWorldApi).synchronize());
+        this.multiWorldApi.getScheduler().runAsync(() -> new DefaultWorldDimensionPack(this.multiWorldApi).synchronize());
         this.sendMessage(audience, WorldLocalizationEntry.MESSAGE_WORLD_RESTART_REQUIRED, worldName);
         return context;
     }
@@ -825,7 +827,7 @@ public class DefaultWorldManager implements WorldManager {
                     return;
                 }
                 final BooleanSupplier safe = resolver.prepareDeletion(worldDirectory);
-                this.multiWorldApi.getScheduler().runTaskAsynchronously(() -> {
+                this.multiWorldApi.getScheduler().runAsync(() -> {
                     try {
                         if ((safe.getAsBoolean()) && (!Files.isSymbolicLink(worldDirectory.toPath()))) {
                             this.removeFailedDirectory(context, worldDirectory);
@@ -868,7 +870,7 @@ public class DefaultWorldManager implements WorldManager {
             this.multiWorldApi.getLogger().log(Level.SEVERE, String.format("Can't remove the directory of the failed World %s", context.getName()), exception);
             return;
         }
-        this.multiWorldApi.getScheduler().runTaskAsynchronously(() -> {
+        this.multiWorldApi.getScheduler().runAsync(() -> {
             try {
                 FileUtils.deleteDirectory(trashDirectory);
 

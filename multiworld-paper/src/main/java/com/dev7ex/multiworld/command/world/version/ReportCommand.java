@@ -47,7 +47,7 @@ public class ReportCommand extends PaperCommand implements EmptyTabCompleter {
                     "Loaded worlds: " + this.plugin.getWorldRegistry().getLoadedWorlds().size(),
                     "Registered groups: " + this.plugin.getGroupRegistry().size(), "");
             final var directory = this.plugin.getDataFolder().toPath().resolve("reports");
-            this.plugin.getScheduler().runTaskAsynchronously(() -> {
+            this.plugin.getScheduler().runAsync(() -> {
                 try {
                     Files.createDirectories(directory);
                     final String file = "multiworld-report-" + System.currentTimeMillis() + "-" + UUID.randomUUID() + ".txt";

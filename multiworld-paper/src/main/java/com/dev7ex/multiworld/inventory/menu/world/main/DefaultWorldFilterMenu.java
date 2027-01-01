@@ -205,7 +205,7 @@ public final class DefaultWorldFilterMenu extends WorldInventoryMenu {
         this.completed = true;
         final Player player = super.getPlayer();
 
-        player.getScheduler().run(this.plugin, task -> {
+        this.plugin.getScheduler().runOnEntity(player, () -> {
             if (!player.isOnline()) {
                 return;
             }
@@ -219,7 +219,7 @@ public final class DefaultWorldFilterMenu extends WorldInventoryMenu {
             } else {
                 this.onCancel.run();
             }
-        }, null);
+        });
     }
 
     /**

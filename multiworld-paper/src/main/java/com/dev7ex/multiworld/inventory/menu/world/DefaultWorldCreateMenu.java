@@ -408,11 +408,11 @@ public class DefaultWorldCreateMenu extends WorldInventoryMenu implements WorldC
     }
 
     private void schedule(@NotNull final Player player, @NotNull final Runnable action) {
-        player.getScheduler().run(this.plugin, task -> {
+        this.plugin.getScheduler().runOnEntity(player, () -> {
             if (player.isOnline() && player.getOpenInventory().getTopInventory() == this.getInventory()) {
                 action.run();
             }
-        }, null);
+        });
     }
 
     private void playClickSound(@NotNull final Player player) {

@@ -20,6 +20,8 @@ import com.dev7ex.multiworld.api.user.WorldUserRegistry;
 import com.dev7ex.multiworld.api.user.WorldUserRepository;
 import com.dev7ex.multiworld.api.user.inventory.WorldUserInventoryFactory;
 import com.dev7ex.multiworld.api.user.inventory.WorldUserInventoryRegistry;
+import com.dev7ex.multiworld.api.user.inventory.WorldUserInventoryManager;
+import com.dev7ex.multiworld.user.inventory.DefaultWorldUserInventoryManager;
 import com.dev7ex.multiworld.api.util.BukkitUtil;
 import com.dev7ex.multiworld.api.world.*;
 import com.dev7ex.multiworld.api.world.backup.WorldBackupFactory;
@@ -114,6 +116,7 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
     private WorldInventoryMenuRegistry inventoryMenuRegistry;
     private WorldLocalizationRegistry localizationRegistry;
     private WorldUserInventoryRegistry userInventoryRegistry;
+    private WorldUserInventoryManager userInventoryManager;
     private WorldUserRegistry userRegistry;
     private WorldBackupRegistry backupRegistry;
     private WorldFlagRegistry flagRegistry;
@@ -191,6 +194,7 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
         this.registerTasks();
 
         this.startFileMonitor();
+        this.userInventoryManager.synchronizeAll();
     }
 
     @Override
@@ -203,6 +207,10 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
         try {
             if (this.fileMonitor != null) {
                 this.fileMonitor.stop();
+            }
+
+            if (this.scheduler != null) {
+                this.scheduler.shutdown();
             }
 
             if (this.backupFactory instanceof final DefaultWorldBackupFactory defaultBackupFactory) {
@@ -289,6 +297,7 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
         this.backupManager = new DefaultWorldBackupManager(this);
         this.groupManager = new DefaultWorldGroupManager(this);
         this.userManager = new DefaultWorldUserManager(this);
+        this.userInventoryManager = new DefaultWorldUserInventoryManager(this);
         this.flagManager = new DefaultWorldFlagManager(this);
         this.worldManager = new DefaultWorldManager(this);
 

@@ -105,7 +105,7 @@ public abstract class AbstractWorldContextMenu extends WorldInventoryMenu {
     }
 
     protected final void later(@NotNull final Runnable action) {
-        super.getPlayer().getScheduler().run(this.plugin, task -> action.run(), null);
+        this.plugin.getScheduler().runOnEntity(super.getPlayer(), action);
     }
 
     protected final void back() {

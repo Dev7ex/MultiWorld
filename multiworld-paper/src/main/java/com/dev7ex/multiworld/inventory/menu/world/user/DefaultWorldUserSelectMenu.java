@@ -108,13 +108,13 @@ public class DefaultWorldUserSelectMenu extends WorldInventoryMenu implements Wo
         }
         final Player player = this.viewer.getEntity();
         if (player != null) {
-            player.getScheduler().run(this.plugin, task -> {
+            this.plugin.getScheduler().runOnEntity(player, () -> {
                 final InventoryType type = player.getOpenInventory().getTopInventory().getType();
                 if (type == InventoryType.CRAFTING || type == InventoryType.CREATIVE) {
                     this.parent.onUpdate();
                     player.openInventory(this.parent.getInventory());
                 }
-            }, null);
+            });
         }
     }
 
@@ -161,7 +161,7 @@ public class DefaultWorldUserSelectMenu extends WorldInventoryMenu implements Wo
             future.complete(null);
             return future;
         }
-        final var scheduledTask = entity.getScheduler().run(this.plugin, task -> {
+        final var scheduledTask = this.plugin.getScheduler().runOnEntity(entity, () -> {
             try {
                 if (!entity.isOnline() || !entity.getWorld().equals(world)) {
                     future.complete(null);
@@ -176,9 +176,11 @@ public class DefaultWorldUserSelectMenu extends WorldInventoryMenu implements Wo
             }
         }, () -> future.complete(null));
 
-        if (scheduledTask == null) {
-            future.complete(null);
-        }
+        scheduledTask.completion().whenComplete((ignored, failure) -> {
+            if (failure != null) {
+                future.complete(null);
+            }
+        });
         return future;
     }
 
@@ -256,13 +258,13 @@ public class DefaultWorldUserSelectMenu extends WorldInventoryMenu implements Wo
         final Location destination = player.getLocation();
         final Player entity = target.getEntity();
         if (entity == null) return;
-        entity.getScheduler().run(this.plugin, task -> {
+        this.plugin.getScheduler().runOnEntity(entity, () -> {
             if (entity.isOnline() && entity.getWorld() == this.worldContext.getWorld()
                     && this.plugin.getWorldRegistry().find(destinationContext.getKey()).orElse(null) == destinationContext
                     && destination.getWorld() == destinationContext.getWorld()) {
                 entity.teleportAsync(destination, PlayerTeleportEvent.TeleportCause.PLUGIN);
             }
-        }, null);
+        });
     }
 
     private void teleport(@NotNull final WorldUser target) {
@@ -276,7 +278,7 @@ public class DefaultWorldUserSelectMenu extends WorldInventoryMenu implements Wo
             this.onUpdate();
             return;
         }
-        entity.getScheduler().run(this.plugin, task -> {
+        this.plugin.getScheduler().runOnEntity(entity, () -> {
             if (!entity.isOnline() || !entity.getWorld().equals(this.worldContext.getWorld())) {
                 this.runOnViewer(this::onUpdate);
                 return;
@@ -289,7 +291,7 @@ public class DefaultWorldUserSelectMenu extends WorldInventoryMenu implements Wo
                 player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
                 player.teleportAsync(destination, PlayerTeleportEvent.TeleportCause.PLUGIN);
             });
-        }, null);
+        });
     }
 
     private void populateNavigation(final int maximumPages) {
@@ -375,11 +377,11 @@ public class DefaultWorldUserSelectMenu extends WorldInventoryMenu implements Wo
         if (player == null) {
             return;
         }
-        player.getScheduler().run(this.plugin, task -> {
+        this.plugin.getScheduler().runOnEntity(player, () -> {
             if (player.getOpenInventory().getTopInventory() == this.getInventory()) {
                 action.run();
             }
-        }, null);
+        });
     }
 
     private void openParent() {

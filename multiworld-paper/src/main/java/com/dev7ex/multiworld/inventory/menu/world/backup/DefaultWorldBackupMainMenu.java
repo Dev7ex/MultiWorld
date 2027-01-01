@@ -104,13 +104,13 @@ public class DefaultWorldBackupMainMenu extends WorldInventoryMenu implements Wo
         }
         final Player player = this.viewer.getEntity();
         if (player != null) {
-            player.getScheduler().run(this.plugin, task -> {
+            this.plugin.getScheduler().runOnEntity(player, () -> {
                 final InventoryType type = player.getOpenInventory().getTopInventory().getType();
                 if (type == InventoryType.CRAFTING || type == InventoryType.CREATIVE) {
                     this.parent.onUpdate();
                     player.openInventory(this.parent.getInventory());
                 }
-            }, null);
+            });
         }
     }
 
@@ -119,7 +119,7 @@ public class DefaultWorldBackupMainMenu extends WorldInventoryMenu implements Wo
         this.render();
         final long request = ++this.sizeRequest;
         final List<WorldBackup> backups = this.getBackups();
-        this.plugin.getScheduler().runTaskAsynchronously(() -> {
+        this.plugin.getScheduler().runAsync(() -> {
             final Map<WorldBackup, String> result = new java.util.HashMap<>();
             for (final WorldBackup backup : backups) {
                 try {
@@ -267,12 +267,12 @@ public class DefaultWorldBackupMainMenu extends WorldInventoryMenu implements Wo
                 }
                 final Player player = this.viewer.getEntity();
                 if (player != null) {
-                    player.getScheduler().run(this.plugin, task -> {
+                    this.plugin.getScheduler().runOnEntity(player, () -> {
                         this.running = false;
                         if (player.getOpenInventory().getTopInventory() == this.getInventory()) {
                             this.render();
                         }
-                    }, null);
+                    });
                 }
             });
         });
@@ -361,11 +361,11 @@ public class DefaultWorldBackupMainMenu extends WorldInventoryMenu implements Wo
         if (player == null) {
             return;
         }
-        player.getScheduler().run(this.plugin, task -> {
+        this.plugin.getScheduler().runOnEntity(player, () -> {
             if (player.getOpenInventory().getTopInventory() == this.getInventory()) {
                 action.run();
             }
-        }, null);
+        });
     }
 
     private void openParent() {

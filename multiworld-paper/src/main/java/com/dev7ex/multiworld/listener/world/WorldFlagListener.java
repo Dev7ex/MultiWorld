@@ -18,6 +18,11 @@ import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.event.player.PlayerPortalEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
+import com.dev7ex.multiworld.api.user.inventory.WorldUserInventoryScope;
 import org.jetbrains.annotations.NotNull;
 
 /** Event-based flags are evaluated from immutable snapshots on the owning region. */
@@ -81,15 +86,57 @@ public final class WorldFlagListener extends MultiWorldListener {
         this.multiWorldApi.getFlagRegistry().unregisterAll(event.getPlugin());
     }
 
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void beforeTeleport(final PlayerTeleportEvent event) {
+        this.prepareInventoryTransfer(event);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void beforePortal(final PlayerPortalEvent event) {
+        this.prepareInventoryTransfer(event);
+    }
+
+    private void prepareInventoryTransfer(final PlayerTeleportEvent event) {
+        if (event.getTo() == null || event.getFrom().getWorld() == null || event.getTo().getWorld() == null
+                || event.getFrom().getWorld().equals(event.getTo().getWorld())) {
+            return;
+        }
+        try {
+            final var manager = this.multiWorldApi.getUserInventoryManager();
+            final WorldUserInventoryScope from = this.multiWorldApi.getWorldRegistry().find(event.getFrom().getWorld())
+                    .map(manager::resolveScope).orElse(WorldUserInventoryScope.GLOBAL);
+            final WorldUserInventoryScope to = this.multiWorldApi.getWorldRegistry().find(event.getTo().getWorld())
+                    .map(manager::resolveScope).orElse(WorldUserInventoryScope.GLOBAL);
+            if (!from.equals(to)) {
+                // Return crafting and cursor items before leaving the source world.
+                event.getPlayer().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+                final var cursor = event.getPlayer().getItemOnCursor();
+                if (cursor != null && !cursor.getType().isAir()) {
+                    event.setCancelled(true);
+                }
+            }
+        } catch (final RuntimeException exception) {
+            event.setCancelled(true);
+            this.multiWorldApi.getLogger().log(java.util.logging.Level.WARNING,
+                    "Cannot resolve player inventory transfer", exception);
+        }
+    }
+
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(final PlayerJoinEvent event) {
-        WorldGameModePolicy.apply(this.multiWorldApi, event.getPlayer(), false);
+        this.multiWorldApi.getUserInventoryManager().synchronize(event.getPlayer());
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onChangedWorld(final PlayerChangedWorldEvent event) {
         final boolean previousConfigured = this.multiWorldApi.getWorldRegistry().find(event.getFrom())
                 .flatMap(context -> WorldGameModePolicy.configured(this.multiWorldApi, context)).isPresent();
-        WorldGameModePolicy.apply(this.multiWorldApi, event.getPlayer(), previousConfigured);
+        this.multiWorldApi.getUserInventoryManager().synchronize(event.getPlayer(), previousConfigured);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onRespawn(final PlayerRespawnEvent event) {
+        final Player player = event.getPlayer();
+        this.multiWorldApi.getScheduler().runOnEntity(player, () -> this.multiWorldApi.getUserInventoryManager().synchronize(player));
     }
 }

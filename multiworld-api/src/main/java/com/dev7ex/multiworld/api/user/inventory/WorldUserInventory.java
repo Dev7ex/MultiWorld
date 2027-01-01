@@ -7,7 +7,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 
 /**
- * Represents the stored inventory and ender chest of a user within a {@link WorldUserInventoryScope}.
+ * Represents the stored inventory, ender chest and player state of a user within a {@link WorldUserInventoryScope}.
  *
  * @author Dev7ex
  * @since 17.11.2026
@@ -25,6 +25,11 @@ public interface WorldUserInventory {
 
     @NotNull
     ItemStack[] getEnderChestContents();
+
+    @NotNull
+    default WorldUserInventoryState getState() {
+        return WorldUserInventoryState.empty();
+    }
 
     /**
      * Replaces the inventory and ender chest of the given player with the stored contents.

@@ -89,6 +89,7 @@ public class PlayerConnectionListener extends MultiWorldListener {
         }
         this.multiWorldApi.getConfirmationManager().discardAll(player);
         this.getUserManager().logout(player.getUniqueId(), player.getLocation());
+        this.multiWorldApi.getUserInventoryRegistry().unload(player.getUniqueId());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

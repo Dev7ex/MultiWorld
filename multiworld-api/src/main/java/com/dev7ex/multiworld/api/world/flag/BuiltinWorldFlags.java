@@ -22,6 +22,8 @@ public final class BuiltinWorldFlags {
     public static final HungerFlag HUNGER = new HungerFlag();
     public static final ExplosionBlockDamageFlag EXPLOSION_BLOCK_DAMAGE = new ExplosionBlockDamageFlag();
 
+    public static final InventoryFlag INVENTORY = new InventoryFlag();
+
     private BuiltinWorldFlags() {}
 
     public static List<WorldFlag<?>> values() {
@@ -40,7 +42,8 @@ public final class BuiltinWorldFlags {
                 BLOCK_PLACE,
                 FALL_DAMAGE,
                 HUNGER,
-                EXPLOSION_BLOCK_DAMAGE
+                EXPLOSION_BLOCK_DAMAGE,
+                INVENTORY
         );
     }
 }

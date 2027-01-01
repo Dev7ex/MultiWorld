@@ -172,7 +172,7 @@ public final class DefaultWorldSearchMenu extends WorldInventoryMenu {
 
         this.completed = true;
         final Player player = super.getPlayer();
-        player.getScheduler().run(this.plugin, task -> {
+        this.plugin.getScheduler().runOnEntity(player, () -> {
             final InventoryType type = player.getOpenInventory().getTopInventory().getType();
             if (!player.isOnline() || (player.getOpenInventory().getTopInventory() != this.getInventory()
                     && type != InventoryType.CRAFTING && type != InventoryType.CREATIVE)) {
@@ -184,7 +184,7 @@ public final class DefaultWorldSearchMenu extends WorldInventoryMenu {
             } else {
                 this.onCancel.run();
             }
-        }, null);
+        });
     }
 
 }

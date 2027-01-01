@@ -93,13 +93,13 @@ public final class WorldTextInputMenu {
             return;
         }
         this.submitted = true;
-        player.getScheduler().run(this.plugin, task -> {
+        this.plugin.getScheduler().runOnEntity(player, () -> {
             if (player.getOpenInventory().getTopInventory() != this.inventory) {
                 return;
             }
             player.openInventory(this.parent.getInventory());
             this.action.accept(value);
-        }, null);
+        });
     }
 
     public void close(final InventoryCloseEvent event) {
@@ -110,11 +110,11 @@ public final class WorldTextInputMenu {
                 || !(event.getPlayer() instanceof final Player player)) {
             return;
         }
-        player.getScheduler().run(this.plugin, task -> {
+        this.plugin.getScheduler().runOnEntity(player, () -> {
             final InventoryType type = player.getOpenInventory().getTopInventory().getType();
             if (type == InventoryType.CRAFTING || type == InventoryType.CREATIVE) {
                 player.openInventory(this.parent.getInventory());
             }
-        }, null);
+        });
     }
 }

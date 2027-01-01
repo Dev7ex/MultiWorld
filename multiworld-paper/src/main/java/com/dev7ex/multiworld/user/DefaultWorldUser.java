@@ -96,7 +96,7 @@ public class DefaultWorldUser implements WorldUser {
             return;
         }
 
-        final boolean ownedByCurrentThread = this.scheduler.isRegionized() ? Bukkit.isOwnedByCurrentRegion(player) : Bukkit.isPrimaryThread();
+        final boolean ownedByCurrentThread = this.scheduler.isEntityThread(player);
 
         if (ownedByCurrentThread) {
             this.open(player, holder);

@@ -988,6 +988,9 @@
       "invalid-number": "%prefix% §cLa valeur saisie §6%input%§c n'est pas un nombre",
       "invalid-boolean": "%prefix% §cLa valeur saisie §6%input%§c n'est pas une valeur booléenne (true/false)",
       "invalid-selector": "%prefix% §cLa valeur saisie §6%input%§c n'est pas un sélecteur valide"
+    },
+    "user": {
+      "inventory-sync-failed": "§cYour inventory data could not be safely loaded or switched. Please contact an administrator."
     }
   },
   "meta": {
@@ -1143,9 +1146,9 @@
             "name": "§7Player inventories",
             "lore": [
               "",
-              "§7Inspect the state of the current inventory system.",
+              "§7Displays inventory mode and inheritance.",
               "",
-              "§8[§eClick§8] » §7Open",
+              "§8[§eLeft click§8] » §7Open",
               ""
             ]
           },
@@ -1625,9 +1628,11 @@
             "name": "§7Inventory separation",
             "lore": [
               "",
-              "§8▪ §7Status: §cNot active yet",
-              "§7The current backend does not separate inventories.",
-              "§7No player inventories are modified.",
+              "§8▪ §7Mode: §b%value%",
+              "§8▪ §7Source: %source%",
+              "",
+              "§7Inventory, ender chest and player state",
+              "§7are shared according to the selected mode.",
               ""
             ]
           }
@@ -2397,6 +2402,10 @@
       "view-distance": {
         "name": "View distance",
         "description": "Controls server-side view distance (2–32 chunks)."
+      },
+      "inventory": {
+        "name": "Inventories",
+        "description": "Shares player data globally, per world or per world group."
       }
     },
     "category": {

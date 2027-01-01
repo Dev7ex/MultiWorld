@@ -549,7 +549,7 @@ public class DefaultWorldAdminMainMenu extends WorldInventoryMenu implements Wor
 
     private void schedule(@NotNull final Player player, @Nullable final MultiWorldPermission permission,
                           @NotNull final Runnable action) {
-        player.getScheduler().run(this.plugin, task -> {
+        this.plugin.getScheduler().runOnEntity(player, () -> {
             if (!player.isOnline() || player.getOpenInventory().getTopInventory() != this.getInventory()) {
                 return;
             }
@@ -558,7 +558,7 @@ public class DefaultWorldAdminMainMenu extends WorldInventoryMenu implements Wor
                 return;
             }
             action.run();
-        }, null);
+        });
     }
 
     private void openMenu(@NotNull final Player player, @Nullable final MultiWorldPermission permission,

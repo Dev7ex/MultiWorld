@@ -172,7 +172,7 @@ public final class WorldTransferService {
     private void copy(final CommandSender sender, final WorldContext locked, final WorldContext target,
                       final Path source, final Path destination, final boolean terrainOnly) {
         try {
-            this.plugin.getScheduler().runTaskAsynchronously(() -> {
+            this.plugin.getScheduler().runAsync(() -> {
                 Path stage = null;
                 try {
                     WorldFolderCopy.verifyPath(source);

@@ -52,7 +52,7 @@ public final class DefaultWorldStatisticsMenu extends AbstractWorldContextMenu {
         final long request = ++this.sizeRequest;
         final var directory = this.context.getDirectory();
         if (directory == null) return;
-        this.plugin.getScheduler().runTaskAsynchronously(() -> {
+        this.plugin.getScheduler().runAsync(() -> {
             try (final var files = Files.walk(directory.toPath())) {
                 long size = 0;
                 final var iterator = files.iterator();

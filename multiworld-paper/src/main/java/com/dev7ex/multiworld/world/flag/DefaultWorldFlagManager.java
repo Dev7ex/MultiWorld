@@ -142,6 +142,9 @@ public final class DefaultWorldFlagManager implements WorldFlagManager {
             this.multiWorldApi.getLogger().log(Level.WARNING, "Cannot reset flag " + flag.getKey(), exception);
             return OperationResult.failure(WorldFlagOperation.STORAGE_FAILURE);
         }
+        if (flag.getKey().equals(BuiltinWorldFlags.INVENTORY.getKey())) {
+            this.multiWorldApi.getUserInventoryManager().synchronizeAll();
+        }
         this.refreshPlayers(context, flag, true);
         return OperationResult.success(this.getValue(context, flag));
     }
@@ -256,6 +259,7 @@ public final class DefaultWorldFlagManager implements WorldFlagManager {
     @Override
     public void refreshGroups() {
         this.multiWorldApi.getScheduler().runGlobal(() -> {
+            this.multiWorldApi.getUserInventoryManager().synchronizeAll();
             final List<WorldContext> contexts = this.multiWorldApi.getWorldRegistry().getWorlds();
             this.configuredModes.retainAll(contexts.stream().map(WorldContext::getKey).collect(java.util.stream.Collectors.toSet()));
             for (final WorldContext context : contexts) {
@@ -368,6 +372,9 @@ public final class DefaultWorldFlagManager implements WorldFlagManager {
             this.rollbackChanges(rollbacks, exception);
             this.multiWorldApi.getLogger().log(Level.WARNING, "Cannot persist flag batch", exception);
             return OperationResult.failure(WorldFlagOperation.STORAGE_FAILURE);
+        }
+        if (overrides.contains(BuiltinWorldFlags.INVENTORY)) {
+            this.multiWorldApi.getUserInventoryManager().synchronizeAll();
         }
         if (overrides.contains(BuiltinWorldFlags.GAME_MODE)) {
             this.updateGameMode(context);

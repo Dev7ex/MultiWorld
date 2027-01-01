@@ -35,6 +35,22 @@ class WorldFlagResolverTest {
     }
 
     @Test
+    void inventoryModeCanOverrideInheritedGroupMode() {
+        final var group = mock(WorldGroup.class);
+        final var context = mock(WorldContext.class);
+        final var flag = BuiltinWorldFlags.INVENTORY;
+        final var mode = com.dev7ex.multiworld.api.user.inventory.WorldUserInventoryMode.GROUP;
+        when(group.getFlags()).thenReturn(WorldFlags.EMPTY.with(flag, mode));
+        when(context.getGroupId()).thenReturn(2);
+        when(context.getFlags()).thenReturn(WorldFlags.EMPTY);
+        final var resolver = new WorldFlagResolver(id -> Optional.of(group));
+        assertEquals(mode, resolver.resolve(context, flag).orElseThrow().value());
+        when(context.getFlags()).thenReturn(WorldFlags.EMPTY.with(flag, flag.getDefaultValue()));
+        assertEquals(flag.getDefaultValue(), resolver.resolve(context, flag).orElseThrow().value());
+        assertEquals(WorldFlagValue.Source.OVERRIDE, resolver.resolve(context, flag).orElseThrow().source());
+    }
+
+    @Test
     void cyclicHierarchyTerminates() {
         final WorldGroup group = mock(WorldGroup.class);
         when(group.getFlags()).thenReturn(WorldFlags.EMPTY);

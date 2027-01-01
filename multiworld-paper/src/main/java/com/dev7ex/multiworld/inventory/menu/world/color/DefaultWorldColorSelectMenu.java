@@ -88,13 +88,13 @@ public class DefaultWorldColorSelectMenu extends WorldInventoryMenu implements W
         }
         final Player player = this.viewer.getEntity();
         if (player != null) {
-            player.getScheduler().run(this.plugin, task -> {
+            this.plugin.getScheduler().runOnEntity(player, () -> {
                 final InventoryType type = player.getOpenInventory().getTopInventory().getType();
                 if (type == InventoryType.CRAFTING || type == InventoryType.CREATIVE) {
                     this.parent.onUpdate();
                     player.openInventory(this.parent.getInventory());
                 }
-            }, null);
+            });
         }
     }
 
@@ -174,11 +174,11 @@ public class DefaultWorldColorSelectMenu extends WorldInventoryMenu implements W
         if (player == null) {
             return;
         }
-        player.getScheduler().run(this.plugin, task -> {
+        this.plugin.getScheduler().runOnEntity(player, () -> {
             if (player.getOpenInventory().getTopInventory() == this.getInventory()) {
                 action.run();
             }
-        }, null);
+        });
     }
 
     private void openParent() {

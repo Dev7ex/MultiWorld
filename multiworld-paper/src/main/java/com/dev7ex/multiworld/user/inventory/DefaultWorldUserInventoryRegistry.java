@@ -109,26 +109,82 @@ public class DefaultWorldUserInventoryRegistry extends DefaultWorldModule implem
         if (user == null) {
             return CompletableFuture.completedFuture(null);
         }
-        final WorldUserInventoryScope activeScope = user.getActiveScope();
-        final List<WorldUserInventory> inventories = List.copyOf(user.getInventories().values());
-        final CompletableFuture<Void> future = new CompletableFuture<>();
+        synchronized (user) {
+            final WorldUserInventoryScope activeScope = user.getActiveScope();
+            final WorldUserInventoryScope pendingScope = user.getPendingScope();
+            final List<WorldUserInventory> inventories = List.copyOf(user.getInventories().values());
+            final CompletableFuture<Void> future = new CompletableFuture<>();
 
-        this.execute(() -> {
-            try {
-                this.storage.write(uniqueId, activeScope, inventories);
-                future.complete(null);
+            // Enqueue while holding the same lock as mutations to preserve write order.
+            this.execute(() -> {
+                try {
+                    this.storage.write(uniqueId, activeScope, pendingScope, inventories);
+                    future.complete(null);
 
-            } catch (final IOException | RuntimeException exception) {
-                super.getMultiWorldApi().getLogger().log(Level.SEVERE, String.format("Can't save the inventories of %s", uniqueId), exception);
-                future.completeExceptionally(exception);
+                } catch (final IOException | RuntimeException exception) {
+                    super.getMultiWorldApi().getLogger().log(Level.SEVERE,
+                            String.format("Can't save the inventories of %s", uniqueId), exception);
+                    future.completeExceptionally(exception);
+                }
+            });
+            return future;
+        }
+    }
+
+    @Override
+    public void beginSwitch(@NotNull final WorldUserInventory previous, @NotNull final WorldUserInventory next) {
+        final UUID uniqueId = previous.getUniqueId();
+        final UserInventories user = this.getUser(uniqueId);
+
+        synchronized (user) {
+            if (user.getPendingScope() != null || !uniqueId.equals(next.getUniqueId())
+                    || !previous.getScope().equals(java.util.Objects.requireNonNullElse(
+                            user.getActiveScope(), WorldUserInventoryScope.GLOBAL))
+                    || previous.getScope().equals(next.getScope())) {
+                throw new IllegalStateException("Invalid inventory transfer");
             }
-        });
-        return future;
+            user.setActiveScope(previous.getScope());
+            user.getInventories().put(previous.getScope(), previous);
+            user.getInventories().put(next.getScope(), next);
+            user.setPendingScope(next.getScope());
+            this.save(uniqueId).join();
+        }
+    }
+
+    @Override
+    public void completeSwitch(@NotNull final UUID uniqueId) {
+        final UserInventories user = this.getUser(uniqueId);
+        synchronized (user) {
+            final WorldUserInventoryScope pending = user.getPendingScope();
+            if (pending == null) {
+                throw new IllegalStateException("No pending inventory transfer");
+            }
+            final WorldUserInventoryScope previous = user.getActiveScope();
+            user.setActiveScope(pending);
+            user.setPendingScope(null);
+            try {
+                this.save(uniqueId).join();
+            } catch (final RuntimeException exception) {
+                user.setActiveScope(previous);
+                user.setPendingScope(pending);
+                throw exception;
+            }
+        }
+    }
+
+    @Override
+    public boolean isSwitchPending(@NotNull final UUID uniqueId) {
+        final UserInventories user = this.users.get(uniqueId);
+        return user != null && user.getPendingScope() != null;
     }
 
     @Override
     public void register(@NotNull final WorldUserInventory inventory) {
-        this.getUser(inventory.getUniqueId()).getInventories().put(inventory.getScope(), inventory);
+        final UserInventories user = this.getUser(inventory.getUniqueId());
+        synchronized (user) {
+            this.ensureIdle(user);
+            user.getInventories().put(inventory.getScope(), inventory);
+        }
     }
 
     @Override
@@ -136,7 +192,10 @@ public class DefaultWorldUserInventoryRegistry extends DefaultWorldModule implem
         final UserInventories user = this.users.get(uniqueId);
 
         if (user != null) {
-            user.getInventories().remove(scope);
+            synchronized (user) {
+                this.ensureIdle(user);
+                user.getInventories().remove(scope);
+            }
         }
     }
 
@@ -154,7 +213,17 @@ public class DefaultWorldUserInventoryRegistry extends DefaultWorldModule implem
 
     @Override
     public void setActiveScope(@NotNull final UUID uniqueId, @NotNull final WorldUserInventoryScope scope) {
-        this.getUser(uniqueId).setActiveScope(scope);
+        final UserInventories user = this.getUser(uniqueId);
+        synchronized (user) {
+            this.ensureIdle(user);
+            user.setActiveScope(scope);
+        }
+    }
+
+    private void ensureIdle(@NotNull final UserInventories user) {
+        if (user.getPendingScope() != null) {
+            throw new IllegalStateException("Inventory transfer is pending");
+        }
     }
 
     @NotNull
@@ -174,7 +243,7 @@ public class DefaultWorldUserInventoryRegistry extends DefaultWorldModule implem
             executor.execute(task);
 
         } catch (final RejectedExecutionException exception) {
-            task.run();
+            throw new IllegalStateException("Inventory storage executor unavailable", exception);
         }
     }
 
@@ -186,6 +255,10 @@ public class DefaultWorldUserInventoryRegistry extends DefaultWorldModule implem
         @Setter(AccessLevel.PRIVATE)
         @Nullable
         private volatile WorldUserInventoryScope activeScope;
+
+        @Setter(AccessLevel.PRIVATE)
+        @Nullable
+        private volatile WorldUserInventoryScope pendingScope;
 
         private UserInventories(@Nullable final WorldUserInventoryScope activeScope) {
             this.activeScope = activeScope;

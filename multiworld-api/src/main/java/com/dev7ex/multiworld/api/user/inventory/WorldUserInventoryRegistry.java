@@ -34,6 +34,14 @@ public interface WorldUserInventoryRegistry extends WorldModule {
     @NotNull
     CompletableFuture<Void> save(@NotNull final UUID uniqueId);
 
+    /** Durably records both snapshots before changing the live player. */
+    void beginSwitch(@NotNull final WorldUserInventory previous, @NotNull final WorldUserInventory next);
+
+    /** Commits the active scope after the live player data has been saved. */
+    void completeSwitch(@NotNull final UUID uniqueId);
+
+    boolean isSwitchPending(@NotNull final UUID uniqueId);
+
     void register(@NotNull final WorldUserInventory inventory);
 
     void unregister(@NotNull final UUID uniqueId, @NotNull final WorldUserInventoryScope scope);

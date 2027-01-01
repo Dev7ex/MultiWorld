@@ -442,27 +442,7 @@ public class DefaultWorldBackupFactory implements WorldBackupFactory {
     }
 
     private <T> CompletableFuture<T> sync(@NotNull final java.util.function.Supplier<T> supplier) {
-        final CompletableFuture<T> future = new CompletableFuture<>();
-
-        final boolean regionized = this.multiWorldApi.getScheduler().isRegionized();
-
-        if (regionized ? Bukkit.isGlobalTickThread() : Bukkit.isPrimaryThread()) {
-            try {
-                future.complete(supplier.get());
-            } catch (final Throwable throwable) {
-                future.completeExceptionally(throwable);
-            }
-        } else {
-            this.multiWorldApi.getScheduler().runTask(() -> {
-                try {
-                    future.complete(supplier.get());
-                } catch (final Throwable throwable) {
-                    future.completeExceptionally(throwable);
-                }
-            });
-        }
-
-        return future;
+        return this.multiWorldApi.getScheduler().supplyGlobal(supplier);
     }
 
 }
