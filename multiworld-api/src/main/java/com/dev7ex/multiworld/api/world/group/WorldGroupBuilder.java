@@ -1,5 +1,6 @@
 package com.dev7ex.multiworld.api.world.group;
 
+import com.dev7ex.multiworld.api.world.flag.WorldFlags;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
@@ -139,5 +140,8 @@ public interface WorldGroupBuilder {
      */
     @NotNull
     WorldGroup build();
+
+    @NotNull
+    WorldGroupBuilder flags(@NotNull final WorldFlags flags);
 
 }

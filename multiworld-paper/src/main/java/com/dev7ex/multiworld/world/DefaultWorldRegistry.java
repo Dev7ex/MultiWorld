@@ -2,7 +2,6 @@ package com.dev7ex.multiworld.world;
 
 import com.dev7ex.multiworld.api.MultiWorldApi;
 import com.dev7ex.multiworld.api.world.*;
-import com.dev7ex.multiworld.api.world.flag.WorldFlagRegistry;
 import com.dev7ex.multiworld.api.world.group.WorldGroup;
 import com.dev7ex.multiworld.api.world.group.WorldGroupRegistry;
 import com.dev7ex.multiworld.api.world.result.WorldLifecycleResult;
@@ -26,7 +25,6 @@ public class DefaultWorldRegistry extends DefaultWorldModule implements WorldReg
     private static final String DEFAULT_WORLD_ID = "world";
 
     private final WorldRepository repository;
-    private final WorldFlagRegistry flagRegistry;
     private final WorldGroupRegistry groupRegistry;
     private final WorldFactory factory;
     private final Map<NamespacedKey, WorldContext> reservations = new HashMap<>();
@@ -35,7 +33,6 @@ public class DefaultWorldRegistry extends DefaultWorldModule implements WorldReg
     public DefaultWorldRegistry(@NotNull final MultiWorldApi multiWorldApi) {
         super(multiWorldApi);
         this.repository = multiWorldApi.getWorldRepository();
-        this.flagRegistry = multiWorldApi.getFlagRegistry();
         this.groupRegistry = multiWorldApi.getGroupRegistry();
         this.factory = multiWorldApi.getWorldFactory();
     }
@@ -62,13 +59,7 @@ public class DefaultWorldRegistry extends DefaultWorldModule implements WorldReg
             final NamespacedKey worldKey = world.getKey();
 
             if (this.find(worldKey).isPresent()) {
-                try {
-                    if (!this.multiWorldApi.getScheduler().isRegionized()) {
-                        this.find(worldKey).orElseThrow().getFlags().apply(world);
-                    }
-                } catch (final RuntimeException exception) {
-                    this.multiWorldApi.getLogger().log(java.util.logging.Level.WARNING, "Cannot apply flags for " + worldKey, exception);
-                }
+                this.multiWorldApi.getFlagManager().applyStored(this.find(worldKey).orElseThrow(), world);
                 continue;
             }
 
@@ -96,6 +87,7 @@ public class DefaultWorldRegistry extends DefaultWorldModule implements WorldReg
             }
 
             this.register(worldContext);
+            this.multiWorldApi.getFlagManager().applyStored(worldContext, world);
         }
 
         // Log the number of registered worlds.

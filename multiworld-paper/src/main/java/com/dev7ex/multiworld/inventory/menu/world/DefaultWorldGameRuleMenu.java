@@ -18,6 +18,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * @author Dev7ex
@@ -38,13 +39,38 @@ public final class DefaultWorldGameRuleMenu extends AbstractWorldContextMenu {
     @Override
     public void onUpdate() {
         this.clear(false);
-        this.snapshot(world -> Arrays.stream(GameRule.values()).filter(rule -> rule.getType() == Boolean.class || rule.getType() == Integer.class)
-                .map(rule -> new Entry(rule, world.getGameRuleValue(rule), world.getGameRuleDefault(rule)))
-                .filter(entry -> entry.value() != null && entry.defaultValue() != null)
-                .sorted(Comparator.comparing(entry -> entry.rule().getName())).toList(), result -> {
+        this.snapshot(world -> Arrays.stream(GameRule.values())
+                .filter(rule -> rule.getType() == Boolean.class || rule.getType() == Integer.class)
+                .map(rule -> this.readEntry(world, rule))
+                .flatMap(Optional::stream)
+                .sorted(Comparator.comparing(entry -> entry.rule().getName()))
+                .toList(), result -> {
             this.entries = result;
             this.render();
         });
+    }
+
+    /**
+     * Reads a game rule only if it is available in the selected world.
+     * The server may reject a globally registered game rule for a specific world.
+     */
+    @NotNull
+    private Optional<Entry> readEntry(@NotNull final World world, @NotNull final GameRule<?> rule) {
+        final Object value;
+        final Object defaultValue;
+
+        try {
+            value = world.getGameRuleValue(rule);
+            defaultValue = world.getGameRuleDefault(rule);
+
+        } catch (final IllegalArgumentException exception) {
+            return Optional.empty();
+        }
+
+        if (value == null || defaultValue == null) {
+            return Optional.empty();
+        }
+        return Optional.of(new Entry(rule, value, defaultValue));
     }
 
     private void render() {

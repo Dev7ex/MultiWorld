@@ -21,6 +21,7 @@ import com.dev7ex.multiworld.api.world.backup.WorldBackupFactory;
 import com.dev7ex.multiworld.api.world.backup.WorldBackupManager;
 import com.dev7ex.multiworld.api.world.backup.WorldBackupRegistry;
 import com.dev7ex.multiworld.api.world.flag.WorldFlagRegistry;
+import com.dev7ex.multiworld.api.world.flag.WorldFlagManager;
 import com.dev7ex.multiworld.api.world.generator.WorldGeneratorFactory;
 import com.dev7ex.multiworld.api.world.generator.WorldGeneratorRegistry;
 import com.dev7ex.multiworld.api.world.generator.WorldGeneratorRepository;
@@ -275,6 +276,10 @@ public interface MultiWorldApi extends Plugin, ConfigurationHolder {
      */
     @NotNull
     WorldFlagRegistry getFlagRegistry();
+
+    /** Returns the central typed world flag manager. */
+    @NotNull
+    WorldFlagManager getFlagManager();
 
     // World generators
 

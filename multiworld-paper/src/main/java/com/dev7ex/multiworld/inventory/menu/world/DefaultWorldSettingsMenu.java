@@ -44,9 +44,18 @@ public final class DefaultWorldSettingsMenu extends AbstractWorldContextMenu imp
                         "%world_group_display_name%", this.context.getGroup() == null ? Component.text("-") : this.context.getGroup().getColoredDisplayName()));
         this.action(10, Material.NAME_TAG, WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_SETTINGS_APPEARANCE_NAME, WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_SETTINGS_APPEARANCE_LORE,
                 MultiWorldPermission.GUI_WORLD_APPEARANCE, Map.of(), () -> this.open(() -> new DefaultWorldAppearanceMenu(this.viewer, this.title(WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_APPEARANCE_TITLE), this, this.context)));
+        this.action(12, Material.COMPARATOR, WorldLocalizationEntry.INVENTORY_WORLD_SETTINGS_ITEM_FLAGS_NAME,
+                WorldLocalizationEntry.INVENTORY_WORLD_SETTINGS_ITEM_FLAGS_LORE, MultiWorldPermission.GUI_WORLD_FLAGS,
+                Map.of(), () -> this.open(() -> new com.dev7ex.multiworld.inventory.menu.world.flag.DefaultWorldFlagSelectMenu(
+                        this.viewer, this.title(WorldLocalizationEntry.INVENTORY_WORLD_FLAG_TITLE), this, this.context)));
         if (this.context.isLoaded()) {
-            this.action(12, Material.COMPARATOR, WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_SETTINGS_RUNTIME_NAME, WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_SETTINGS_RUNTIME_LORE,
-                    MultiWorldPermission.GUI_WORLD_RUNTIME, Map.of(), () -> this.open(() -> new DefaultWorldRuntimeMenu(this.viewer, this.title(WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_RUNTIME_TITLE), this, this.context)));
+            // Preserve access to native runtime settings for administrators without flag-menu permission.
+            if (!this.allowed(MultiWorldPermission.GUI_WORLD_FLAGS)) {
+                this.action(12, Material.COMPARATOR, WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_SETTINGS_RUNTIME_NAME,
+                        WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_SETTINGS_RUNTIME_LORE, MultiWorldPermission.GUI_WORLD_RUNTIME,
+                        Map.of(), () -> this.open(() -> new DefaultWorldRuntimeMenu(this.viewer,
+                                this.title(WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_RUNTIME_TITLE), this, this.context)));
+            }
             this.action(14, Material.REPEATING_COMMAND_BLOCK, WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_SETTINGS_GAMERULES_NAME, WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_SETTINGS_GAMERULES_LORE,
                     MultiWorldPermission.COMMAND_WORLD_GAMERULE, Map.of(), () -> this.open(() -> new DefaultWorldGameRuleMenu(this.viewer, this.title(WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_GAMERULES_TITLE), this, this.context)));
             this.action(16, Material.RECOVERY_COMPASS, WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_SETTINGS_SPAWN_NAME, WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_SETTINGS_SPAWN_LORE,

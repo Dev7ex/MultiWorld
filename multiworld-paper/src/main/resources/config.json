@@ -1,3 +1,8 @@
 {
-  "prefix": "<dark_gray>[</dark_gray><gradient:#50c4d4:#80ffee>MultiWorld</gradient><dark_gray>]</dark_gray>"
+  "prefix": "<dark_gray>[</dark_gray><gradient:#50c4d4:#80ffee>MultiWorld</gradient><dark_gray>]</dark_gray>",
+  "world": {
+    "flags": {
+      "defaults": {}
+    }
+  }
 }

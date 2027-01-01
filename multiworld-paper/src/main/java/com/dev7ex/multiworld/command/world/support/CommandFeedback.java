@@ -9,6 +9,8 @@ import org.bukkit.entity.Player;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.OptionalInt;
+import java.util.stream.IntStream;
 import java.util.logging.Level;
 
 /** Shared localized command feedback and thread-safe replies. */
@@ -51,6 +53,33 @@ public final class CommandFeedback {
     public void failure(final CommandSender sender, final Exception exception) {
         this.plugin.getLogger().log(Level.WARNING, "World command operation failed", exception);
         this.send(sender, WorldLocalizationEntry.COMMAND_RESULT_OPERATION_FAILED);
+    }
+
+    public void respond(final CommandSender sender, final Runnable response) {
+        if (sender instanceof final Player player && !this.plugin.getScheduler().isEntityThread(player)) {
+            this.plugin.getScheduler().runOnEntity(player, response);
+        } else {
+            response.run();
+        }
+    }
+
+    public OptionalInt resolvePage(final CommandSender sender, final String input, final int maximum) {
+        final int page;
+        try {
+            page = Integer.parseInt(input);
+        } catch (final NumberFormatException exception) {
+            this.send(sender, WorldLocalizationEntry.MESSAGE_PAGINATION_NOT_FOUND, Map.of("%page%", input));
+            return OptionalInt.empty();
+        }
+        if (page < 1 || page > maximum) {
+            this.send(sender, WorldLocalizationEntry.MESSAGE_PAGINATION_OUT_OF_RANGE, Map.of("%maximum_pages%", String.valueOf(maximum)));
+            return OptionalInt.empty();
+        }
+        return OptionalInt.of(page);
+    }
+
+    public static List<String> pages(final int maximum) {
+        return IntStream.rangeClosed(1, maximum).mapToObj(String::valueOf).toList();
     }
 
     public static List<String> complete(final List<String> candidates, final String input) {

@@ -32,13 +32,13 @@ public final class PaginationUtil {
             return Collections.emptyList();
         }
 
-        final int startIndex = entriesPerPage * (page - 1);
+        final long startIndex = (long) entriesPerPage * (page - 1);
         if (startIndex >= list.size()) {
             return Collections.emptyList();
         }
 
-        final int endIndex = Math.min(startIndex + entriesPerPage, list.size());
-        return list.subList(startIndex, endIndex);
+        final int endIndex = (int) Math.min(startIndex + entriesPerPage, list.size());
+        return list.subList((int) startIndex, endIndex);
     }
 
     /**
@@ -49,10 +49,21 @@ public final class PaginationUtil {
      * @return total number of pages; 0 if list is empty or entriesPerPage is invalid
      */
     public static int getPageCount(@NotNull final List<?> list, final int entriesPerPage) {
-        if (entriesPerPage <= 0 || list.isEmpty()) {
+        return PaginationUtil.getPageCount(list.size(), entriesPerPage);
+    }
+
+    /**
+     * Calculates the total number of pages without constructing a list.
+     *
+     * @param totalSize      total number of entries
+     * @param entriesPerPage number of entries per page
+     * @return the number of pages, or zero for an empty list or invalid input
+     */
+    public static int getPageCount(final int totalSize, final int entriesPerPage) {
+        if (entriesPerPage <= 0 || totalSize <= 0) {
             return 0;
         }
-        return (int) Math.ceil(list.size() / (double) entriesPerPage);
+        return (totalSize - 1) / entriesPerPage + 1;
     }
 
     /**

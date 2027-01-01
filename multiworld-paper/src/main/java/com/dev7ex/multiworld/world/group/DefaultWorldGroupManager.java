@@ -175,6 +175,7 @@ public class DefaultWorldGroupManager implements WorldGroupManager {
         worldGroup.setColor(modifiedGroup.getColor());
         worldGroup.setIcon(modifiedGroup.getIcon());
         worldGroup.setParentId(modifiedGroup.getParentId());
+        this.multiWorldApi.getFlagManager().refreshGroups();
 
         return OperationResult.success(worldGroup);
     }
@@ -201,6 +202,7 @@ public class DefaultWorldGroupManager implements WorldGroupManager {
         this.multiWorldApi.getGroupRepository().update(updatedGroup).join();
 
         worldGroup.setParentId(parentId);
+        this.multiWorldApi.getFlagManager().refreshGroups();
 
         return OperationResult.success(worldGroup);
     }

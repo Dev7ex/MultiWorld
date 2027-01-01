@@ -1,5 +1,6 @@
 package com.dev7ex.multiworld.api.world.group;
 
+import com.dev7ex.multiworld.api.world.flag.WorldFlags;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
@@ -31,6 +32,13 @@ public interface WorldGroup extends Comparable<WorldGroup> {
      * @return the world group identifier
      */
     int getId();
+
+    /** Returns explicitly configured flags only. */
+    @NotNull
+    WorldFlags getFlags();
+
+    /** Updates the immutable local flag snapshot. Prefer the flag manager. */
+    void setFlags(@NotNull final WorldFlags flags);
 
     /**
      * Returns the numeric identifier of the parent world group.

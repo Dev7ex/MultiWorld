@@ -235,7 +235,206 @@
         "successfully-denied": "%prefix% §aDie Bestätigungsanfrage wurde erfolgreich abgelehnt"
       },
       "flag": {
-        "usage": "%prefix% §cVerwendung: /world flag <Welt> <Flag> [Wert]"
+        "usage": "%prefix% §7Verwendung: §b/world flag help §7[Seite]",
+        "help": {
+          "1": [
+            {
+              "text": "§8» §7/world flag §blist §7[Seite]",
+              "hover": "§7Alle registrierten Flags anzeigen",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world flag list "
+              }
+            },
+            {
+              "text": "§8» §7/world flag §blist §7<Welt> [Seite]",
+              "hover": "§7Werte einer Welt anzeigen",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world flag list "
+              }
+            },
+            {
+              "text": "§8» §7/world flag §binfo §7<Flag>",
+              "hover": "§7Flag-Definition anzeigen",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world flag info "
+              }
+            },
+            {
+              "text": "§8» §7/world flag §binfo §7<Welt> <Flag>",
+              "hover": "§7Wert und Herkunft anzeigen",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world flag info "
+              }
+            },
+            {
+              "text": "§8» §7/world flag §bset §7<Welt> <Flag> <Wert>",
+              "hover": "§7Überschreibung setzen",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world flag set "
+              }
+            },
+            {
+              "text": "§8» §7/world flag §breset §7<Welt> <Flag>",
+              "hover": "§7Überschreibung entfernen",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world flag reset "
+              }
+            },
+            {
+              "text": "§8» §7/world flag §bdefault §7<Welt> <Flag>",
+              "hover": "§7Explizit den Standard setzen",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world flag default "
+              }
+            },
+            {
+              "text": "§8» §7/world flag §bgui §7<Welt>",
+              "hover": "§7Flag-Verwaltung öffnen",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world flag gui "
+              }
+            }
+          ],
+          "2": [
+            {
+              "text": "§8» §7/world flag §bprofile §7list [Seite]",
+              "hover": "§7Profile anzeigen",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world flag profile list "
+              }
+            },
+            {
+              "text": "§8» §7/world flag §bprofile §7info <Profil> [Seite]",
+              "hover": "§7Profilwerte anzeigen",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world flag profile info "
+              }
+            },
+            {
+              "text": "§8» §7/world flag §bprofile §7gui <Welt>",
+              "hover": "§7Profil-Menü öffnen",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world flag profile gui "
+              }
+            },
+            {
+              "text": "§8» §7/world flag §bprofile §7apply <Welt> <Profil>",
+              "hover": "§7Profil nach Bestätigung anwenden",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world flag profile apply "
+              }
+            },
+            {
+              "text": "§8» §7/world flag §bhelp §7[Seite]",
+              "hover": "§7Hilfe anzeigen",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world flag help "
+              }
+            }
+          ],
+          "usage": "%prefix% §7Verwendung: §b/world flag §7help [Seite]"
+        },
+        "info": {
+          "metadata": "§7Besitzer: §b%owner% §8| §7Kategorie: §b%category%",
+          "values": "§7Mögliche Werte: §b%values%",
+          "message": "§7Informationen zum Flag §b%flag%",
+          "world-message": "§7Flag §b%flag% §8| §7Welt §b%world_name%",
+          "usage": "%prefix% §7Verwendung: §b/world flag §7info [<Welt>] <Flag>",
+          "value": "§8» §7%flag_name%§7: %flag_value% §8[%flag_source%§8]"
+        },
+        "profile": {
+          "list": {
+            "message": "§7Flag-Profile §8(§b%profile_count%§8)",
+            "entry": "§8» §b%profile% §8(§7%flag_count% Flags§8)",
+            "usage": "%prefix% §7Verwendung: §b/world flag profile §7list [Seite]"
+          },
+          "info": {
+            "message": "§7Profil §b%profile% §8(§7%flag_count% Flags§8)",
+            "usage": "%prefix% §7Verwendung: §b/world flag profile §7info <Profil> [Seite]",
+            "entry": "§8» §7%flag_key%§7: %flag_value% §8[%flag_source%§8]"
+          },
+          "apply": {
+            "invalid": "%prefix% §cProfil %profile% ist leer oder enthält ungültige bzw. nicht verfügbare Flags.",
+            "usage": "%prefix% §7Verwendung: §b/world flag profile §7apply <Welt> <Profil>"
+          },
+          "help": {
+            "1": [
+              {
+                "text": "§8» §7/world flag §bprofile §7list [Seite]",
+                "hover": "§7Profile anzeigen",
+                "click": {
+                  "action": "SUGGEST_COMMAND",
+                  "text": "/world flag profile list "
+                }
+              },
+              {
+                "text": "§8» §7/world flag §bprofile §7info <Profil> [Seite]",
+                "hover": "§7Profilwerte anzeigen",
+                "click": {
+                  "action": "SUGGEST_COMMAND",
+                  "text": "/world flag profile info "
+                }
+              },
+              {
+                "text": "§8» §7/world flag §bprofile §7gui <Welt>",
+                "hover": "§7Profil-Menü öffnen",
+                "click": {
+                  "action": "SUGGEST_COMMAND",
+                  "text": "/world flag profile gui "
+                }
+              },
+              {
+                "text": "§8» §7/world flag §bprofile §7apply <Welt> <Profil>",
+                "hover": "§7Profil nach Bestätigung anwenden",
+                "click": {
+                  "action": "SUGGEST_COMMAND",
+                  "text": "/world flag profile apply "
+                }
+              },
+              {
+                "text": "§8» §7/world flag profile §bhelp §7[Seite]"
+              }
+            ],
+            "usage": "%prefix% §7Verwendung: §b/world flag profile §7help [Seite]"
+          },
+          "gui": {
+            "usage": "%prefix% §7Verwendung: §b/world flag profile §7gui <Welt>"
+          }
+        },
+        "list": {
+          "message": "§7Registrierte Flags §8(§b%flag_count%§8)",
+          "world-message": "§7Flags für §b%world_name% §8(§b%flag_count%§8)",
+          "usage": "%prefix% §7Verwendung: §b/world flag §7list [<Welt>] [Seite]",
+          "entry": {
+            "text": "§8» §7%flag_name%§7: %flag_value% §8[%flag_source%§8]",
+            "hover": "§7%flag_key%\n\n§7%flag_description%"
+          }
+        },
+        "set": {
+          "usage": "%prefix% §7Verwendung: §b/world flag §7set <Welt> <Flag> <Wert>"
+        },
+        "reset": {
+          "usage": "%prefix% §7Verwendung: §b/world flag §7reset <Welt> <Flag>"
+        },
+        "default": {
+          "usage": "%prefix% §7Verwendung: §b/world flag §7default <Welt> <Flag>"
+        },
+        "gui": {
+          "usage": "%prefix% §7Verwendung: §b/world flag §7gui <Welt>"
+        }
       },
       "gamerule": {
         "usage": "%prefix% §cVerwendung: /world gamerule <Welt> <Spielregel> <Wert>",
@@ -404,6 +603,14 @@
             },
             {
               "text": ""
+            },
+            {
+              "text": "§7» §7/world group §bflag §7<Gruppe> [Flag]",
+              "hover": "§7Verwaltet die geerbten Gruppenflags.",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group flag "
+              }
             }
           ],
           "usage": "%prefix% §cVerwendung: /world group help [Seite]"
@@ -483,6 +690,9 @@
         },
         "gui": {
           "usage": "%prefix% §cVerwendung: /world group gui"
+        },
+        "flag": {
+          "usage": "%prefix% §7Verwendung: §b/world group flag §7<Gruppe> [list [Seite] | <Flag> [Wert | --reset | --default]]"
         }
       },
       "gui": {
@@ -578,11 +788,11 @@
             }
           },
           {
-            "text": "§7» §7/world §bflag §7<Welt> <Flag> <Wert>",
-            "hover": "§7Ermöglicht es einzelne Flags der Welt anzupassen \n \n§9Beispiel: §7/world flag world SPAWN_ANIMALS false \n \n§a§n§oKlicke, um diesen Befehl in den Chat zu übernehmen",
+            "text": "§8» §7/world §bflag §7<Befehl>",
+            "hover": "§7Verwaltet Weltflags und Flag-Profile\n\n§9Beispiel: §7/world flag list world",
             "click": {
               "action": "SUGGEST_COMMAND",
-              "text": "/world flag "
+              "text": "/world flag help"
             }
           },
           {
@@ -1649,6 +1859,9 @@
               ""
             ]
           }
+        },
+        "flag": {
+          "title": "§bGruppenflags"
         }
       },
       "environment-select": {
@@ -1961,12 +2174,12 @@
             ]
           },
           "flags": {
-            "name": "§7Weltflags",
+            "name": "§bWeltflags",
             "lore": [
               "",
-              "§7Öffnet den Befehl zur Änderung einer Flag",
+              "§7Verwalte die individuellen Weltflags.",
               "",
-              "§8[§eKlick§8] » §7Befehl vorbereiten",
+              "§8[§eLinksklick§8] §8» §7Flags öffnen",
               ""
             ]
           },
@@ -3228,6 +3441,158 @@
             ]
           }
         }
+      },
+      "flag": {
+        "title": "§bWeltflags §8| §7%world_name%",
+        "action": {
+          "input": "Wert eingeben",
+          "cycle": "Wert wechseln"
+        },
+        "item": {
+          "name": "§b%flag_name%",
+          "lore": [
+            "",
+            "§7%description%",
+            "",
+            "§7Schlüssel: §8%flag_key%",
+            "§7Wert: %value%",
+            "§7Status: %source%",
+            "§7Standard: %default%",
+            "",
+            "§8[§eLinksklick§8] §8» §7%action%",
+            "§8[§eRechtsklick§8] §8» §7Überschreibung entfernen",
+            ""
+          ],
+          "unsupported-lore": [
+            "",
+            "§7%description%",
+            "",
+            "§7Wert: %value%",
+            "§7Status: %source%",
+            "",
+            "§cAuf dieser Plattform nicht änderbar.",
+            "§8[§eRechtsklick§8] §8» §7Überschreibung entfernen",
+            ""
+          ]
+        },
+        "filter": {
+          "category": {
+            "name": "§bKategorie",
+            "lore": [
+              "",
+              "§7Aktuell: §b%value%",
+              "",
+              "§8[§eLinksklick§8] §8» §7Kategorie wechseln",
+              ""
+            ]
+          },
+          "local": {
+            "name": "§bEigene Flags",
+            "lore": [
+              "",
+              "§7Nur eigene Werte: %value%",
+              "",
+              "§8[§eLinksklick§8] §8» §7Filter wechseln",
+              ""
+            ]
+          },
+          "search": {
+            "name": "§bSuche",
+            "lore": [
+              "",
+              "§7Suchbegriff: §b%value%",
+              "",
+              "§8[§eLinksklick§8] §8» §7Suchbegriff eingeben",
+              ""
+            ]
+          }
+        },
+        "profile": {
+          "open": {
+            "name": "§bFlag-Profile",
+            "lore": [
+              "",
+              "§7Vordefinierte Flag-Konfigurationen",
+              "",
+              "§8[§eLinksklick§8] §8» §7Profile öffnen",
+              ""
+            ]
+          },
+          "title": "§bFlag-Profile §8| §7%world_name%",
+          "item": {
+            "name": "§b%profile%",
+            "lore": [
+              "",
+              "§7Flags: §b%count%",
+              "",
+              "§8[§eLinksklick§8] §8» §7Profil ansehen",
+              ""
+            ]
+          },
+          "empty": {
+            "name": "§7Keine Profile gefunden",
+            "lore": [
+              "",
+              "§7Passe die Suche an oder ergänze",
+              "§7die Datei §bflag-profiles.json",
+              ""
+            ]
+          },
+          "info": {
+            "title": "§bProfil §8| §7%profile%",
+            "name": "§b%profile%",
+            "lore": [
+              "",
+              "§7Zielwelt: §b%world_name%",
+              "§7Flags: §b%count%",
+              "",
+              "§7Nur enthaltene Werte werden geändert.",
+              ""
+            ]
+          },
+          "value": {
+            "name": "§b%flag_name%",
+            "lore": [
+              "",
+              "§7Schlüssel: §8%flag_key%",
+              "§7Profilwert: §b%value%",
+              "§7Status: %status%",
+              ""
+            ],
+            "valid": "§aVerfügbar",
+            "invalid": "§cUngültiger Wert",
+            "unknown": "§cFlag nicht registriert"
+          },
+          "apply": {
+            "name": "§aProfil anwenden",
+            "lore": [
+              "",
+              "§7Überschreibt %count% Flags in §b%world_name%.",
+              "§7Eine Bestätigung ist erforderlich.",
+              "",
+              "§8[§eLinksklick§8] §8» §7Anwenden vorbereiten",
+              ""
+            ]
+          },
+          "disabled": {
+            "name": "§cProfil nicht anwendbar",
+            "lore": [
+              "",
+              "§7Das Profil ist leer, geändert,",
+              "§7enthält ungültige Werte oder dir",
+              "§7fehlt die Bestätigungsberechtigung.",
+              ""
+            ]
+          }
+        },
+        "empty": {
+          "name": "§7Keine Flags gefunden",
+          "lore": [
+            "",
+            "§7Ändere die Filter oder die Suche.",
+            ""
+          ]
+        }
       }
     }
   },
@@ -3436,6 +3801,99 @@
     "version-update": "%prefix% §7Eine neue Version ist verfügbar: §b%input%",
     "version-current": "%prefix% §aDu verwendest die aktuelle Version.",
     "version-development": "%prefix% §7Du verwendest eine Entwicklungsversion.",
-    "version-failed": "%prefix% §cDie Versionsprüfung ist fehlgeschlagen."
+    "version-failed": "%prefix% §cDie Versionsprüfung ist fehlgeschlagen.",
+    "flag-unsupported": "%prefix% §cDieser Flag wird auf dieser Serverplattform nicht unterstützt.",
+    "flag-reset": "%prefix% §7Überschreibung für §b%flag% §7in §b%world_name% §7entfernt.",
+    "flag-detail": "§7Flag §b%flag% §8| §7Welt §b%world_name%",
+    "flag-default": "§7Standardwert: §b%input% §8(§7%type%§8)",
+    "flag-list": "§7Flags für §b%world_name% §8(§b%count%§8)",
+    "flag-cancelled": "%prefix% §cDie Änderung des Flags wurde abgebrochen.",
+    "group-flag-list": "§7Flags der Gruppe §b%group_name% §8(§b%count%§8)",
+    "flag-profile-unknown": "%prefix% §cUnbekanntes Flag-Profil: %input%",
+    "flag-profile-confirm": "%prefix% §7Profil §b%profile% §7auf §b%world_name% §7anwenden? Bestehende Werte können überschrieben werden.",
+    "flag-profile-applied": "%prefix% §7Profil §b%profile% §7wurde auf §b%world_name% §7angewendet."
+  },
+  "flags": {
+    "source": {
+      "invalid": "§cUngültig",
+      "unsupported": "§cNicht unterstützt",
+      "override": "§aGespeichert",
+      "world": "§bWeltwert",
+      "default": "§7Nicht gesetzt",
+      "group": "§bWeltgruppe",
+      "parent-group": "§bÜbergeordnete Gruppe",
+      "configuration": "§bKonfiguration"
+    },
+    "multiworld": {
+      "auto-save": {
+        "name": "Automatische Speicherung",
+        "description": "Steuert die automatische Speicherung der Welt."
+      },
+      "block-break": {
+        "name": "Blockabbau",
+        "description": "Erlaubt Spielern, Blöcke abzubauen."
+      },
+      "block-place": {
+        "name": "Blockplatzierung",
+        "description": "Erlaubt Spielern, Blöcke zu platzieren."
+      },
+      "difficulty": {
+        "name": "Schwierigkeit",
+        "description": "Ändert die Schwierigkeit der Welt."
+      },
+      "explosion-block-damage": {
+        "name": "Explosionsschäden an Blöcken",
+        "description": "Erlaubt Explosionen, Blöcke zu zerstören."
+      },
+      "fall-damage": {
+        "name": "Fallschaden",
+        "description": "Erlaubt Fallschaden bei Spielern."
+      },
+      "gamemode": {
+        "name": "Spielmodus",
+        "description": "Setzt den Spielmodus beim Betreten, sofern konfiguriert."
+      },
+      "hardcore": {
+        "name": "Hardcore",
+        "description": "Steuert den Hardcore-Modus der Welt."
+      },
+      "hunger": {
+        "name": "Hunger",
+        "description": "Erlaubt Spielern, Nahrungspunkte zu verlieren."
+      },
+      "pvp": {
+        "name": "PvP",
+        "description": "Erlaubt den Kampf zwischen Spielern."
+      },
+      "simulation-distance": {
+        "name": "Simulationsdistanz",
+        "description": "Steuert die Simulationsdistanz (2–32 Chunks)."
+      },
+      "spawn-animals": {
+        "name": "Tier-Spawn",
+        "description": "Steuert das Vanilla-Spawning von Tieren."
+      },
+      "spawn-entities": {
+        "name": "Kreaturen-Spawn",
+        "description": "Erlaubt das Spawnen von Kreaturen, nicht Items oder Projektilen."
+      },
+      "spawn-monsters": {
+        "name": "Monster-Spawn",
+        "description": "Steuert das Vanilla-Spawning von Monstern."
+      },
+      "view-distance": {
+        "name": "Sichtweite",
+        "description": "Steuert die serverseitige Sichtweite (2–32 Chunks)."
+      }
+    },
+    "category": {
+      "general": "Allgemein",
+      "gameplay": "Spielmechanik",
+      "protection": "Schutz",
+      "entities": "Kreaturen",
+      "performance": "Performance",
+      "custom": "Erweiterungen",
+      "all": "Alle"
+    }
   }
 }

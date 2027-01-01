@@ -40,6 +40,7 @@ public class GroupCommand extends PaperCommand implements ArgumentTabCompleter {
 
         this.registerSubCommand(new CreateCommand(plugin));
         this.registerSubCommand(new DeleteCommand(plugin));
+        this.registerSubCommand(new FlagCommand(plugin));
         this.registerSubCommand(new GuiCommand(plugin));
         this.registerSubCommand(this.helpCommand);
         this.registerSubCommand(new InfoCommand(plugin));

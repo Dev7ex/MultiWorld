@@ -2,6 +2,7 @@ package com.dev7ex.multiworld.world.group;
 
 import com.dev7ex.multiworld.api.world.group.WorldGroup;
 import lombok.*;
+import com.dev7ex.multiworld.api.world.flag.WorldFlags;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
 import org.jetbrains.annotations.Nullable;
@@ -23,7 +24,10 @@ public class DefaultWorldGroup implements WorldGroup {
 
     @Nullable
     @ToString.Include
-    private Integer parentId;
+    private volatile Integer parentId;
+
+    @NonNull
+    private volatile WorldFlags flags;
 
     @NonNull
     @ToString.Include

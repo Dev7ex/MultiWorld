@@ -45,6 +45,7 @@ public final class DefaultWorldGroupSelectMenu extends AbstractWorldContextMenu 
                         this.plugin.getWorldRepository().update(this.context, WorldProperty.GROUP_ID, group.getId());
                         this.context.setGroupId(group.getId());
                         this.context.setGroup(group);
+                        this.plugin.getFlagManager().refreshGroups();
                     }));
         }
         this.navigation(this.page, maximum, next -> { this.page = next; this.onUpdate(); });

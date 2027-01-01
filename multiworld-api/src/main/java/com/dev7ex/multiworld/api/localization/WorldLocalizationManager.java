@@ -40,6 +40,12 @@ public interface WorldLocalizationManager {
                                @NotNull final String command,
                                @NotNull final WorldLocalizationEntry entry);
 
+    Component createPagination(@NotNull final Audience audience,
+                               final int currentPage,
+                               final int maxPages,
+                               @NotNull final String command);
+
+    @NotNull
     Component createHeader(@NotNull final Audience audience,
                            @NotNull final Component replacement);
 

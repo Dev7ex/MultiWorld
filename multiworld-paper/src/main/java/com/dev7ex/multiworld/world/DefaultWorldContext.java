@@ -42,7 +42,7 @@ public class DefaultWorldContext implements WorldContext {
     private Material icon;
     private String creatorName;
     private long registrationTimestamp;
-    private int groupId;
+    private volatile int groupId;
     private WorldGroup group;
     private String directoryName;
     private WorldDirectory directory;

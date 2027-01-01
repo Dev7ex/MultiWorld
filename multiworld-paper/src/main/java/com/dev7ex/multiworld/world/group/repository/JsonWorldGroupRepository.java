@@ -7,6 +7,7 @@ import com.dev7ex.multiworld.api.world.group.WorldGroup;
 import com.dev7ex.multiworld.api.world.group.WorldGroupFactory;
 import com.dev7ex.multiworld.api.world.group.WorldGroupRepository;
 import com.google.gson.*;
+import com.dev7ex.multiworld.world.flag.WorldFlagJsonCodec;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -189,6 +190,7 @@ public final class JsonWorldGroupRepository implements WorldGroupRepository {
         object.addProperty("icon", data.icon());
         object.addProperty("creator-name", data.creatorName());
         object.addProperty("registration-timestamp", data.registrationTimestamp());
+        object.add("flags", WorldFlagJsonCodec.toJson(data.flags()));
 
         return object;
     }
@@ -209,7 +211,8 @@ public final class JsonWorldGroupRepository implements WorldGroupRepository {
                 object.get("color").getAsString(),
                 object.get("icon").getAsString(),
                 object.get("creator-name").getAsString(),
-                object.get("registration-timestamp").getAsLong()
+                object.get("registration-timestamp").getAsLong(),
+                WorldFlagJsonCodec.read(object.get("flags"))
         );
     }
 

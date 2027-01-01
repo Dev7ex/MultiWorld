@@ -167,6 +167,7 @@ public class DefaultWorldManager implements WorldManager {
             }
             this.multiWorldApi.getWorldRepository().insert(context);
             this.multiWorldApi.getWorldRegistry().register(context);
+            this.multiWorldApi.getFlagManager().applyStored(context, world);
 
         } catch (final RuntimeException | LinkageError exception) {
             if (this.isRuntimeUnsupported(world, exception)) {
@@ -289,13 +290,7 @@ public class DefaultWorldManager implements WorldManager {
                 return WorldLifecycleResult.FAILED;
             }
             context.setDirectory(new WorldDirectory(world.getWorldFolder()));
-            if (!this.multiWorldApi.getScheduler().isRegionized()) {
-                try {
-                    context.getFlags().apply(world);
-                } catch (final RuntimeException exception) {
-                    this.multiWorldApi.getLogger().log(Level.WARNING, "Cannot apply flags for " + key, exception);
-                }
-            }
+            this.multiWorldApi.getFlagManager().applyStored(context, world);
             return WorldLifecycleResult.SUCCESS;
 
         } catch (final RuntimeException | LinkageError exception) {

@@ -2,6 +2,7 @@ package com.dev7ex.multiworld.world.group;
 
 import com.dev7ex.multiworld.api.world.group.WorldGroup;
 import com.dev7ex.multiworld.api.world.group.WorldGroupBuilder;
+import com.dev7ex.multiworld.api.world.flag.WorldFlags;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
@@ -26,6 +27,9 @@ public class DefaultWorldGroupBuilder implements WorldGroupBuilder {
 
     @Nullable
     private Integer parentId;
+
+    @NonNull
+    private WorldFlags flags = WorldFlags.EMPTY;
 
     @NonNull
     private String name;
@@ -71,7 +75,7 @@ public class DefaultWorldGroupBuilder implements WorldGroupBuilder {
         }
         final String resolvedDisplayName = ((this.displayName == null) || (this.displayName.isBlank())) ? this.name : this.displayName;
 
-        return new DefaultWorldGroup(this.id, this.parentId, this.name, resolvedDisplayName, this.color, this.icon, this.creatorName, this.registrationTimestamp);
+        return new DefaultWorldGroup(this.id, this.parentId, this.flags, this.name, resolvedDisplayName, this.color, this.icon, this.creatorName, this.registrationTimestamp);
     }
 
 }

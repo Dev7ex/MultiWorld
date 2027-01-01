@@ -42,6 +42,7 @@ public interface WorldGroupFactory {
         return this.builder()
                 .id(group.getId())
                 .parentId(group.getParentId())
+                .flags(group.getFlags())
                 .name(group.getName())
                 .displayName(group.getDisplayName())
                 .color(group.getColor())

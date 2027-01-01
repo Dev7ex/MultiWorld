@@ -47,6 +47,8 @@ public class ReloadCommand extends PaperCommand implements EmptyTabCompleter {
         scheduler.runGlobalLater(10L, () -> scheduler.runTaskAsynchronously(() -> {
             try {
                 this.configuration.loadFile();
+                multiWorldPlugin.getFlagManager().reloadProfiles();
+                multiWorldPlugin.getFlagManager().refreshGroups();
 
             } catch (final Exception exception) {
                 this.plugin.getLogger().severe("Failed to reload the configuration: " + exception.getMessage());

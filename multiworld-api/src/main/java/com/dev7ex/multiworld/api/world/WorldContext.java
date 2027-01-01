@@ -2,6 +2,8 @@ package com.dev7ex.multiworld.api.world;
 
 import com.dev7ex.multiworld.api.world.group.WorldGroup;
 import com.dev7ex.multiworld.api.world.flag.WorldFlags;
+import com.dev7ex.multiworld.api.world.flag.WorldFlag;
+import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
@@ -80,6 +82,12 @@ public interface WorldContext extends WorldHolder, Comparable<WorldContext>, Clo
 
     default void setFlags(@NotNull final WorldFlags flags) {
         throw new UnsupportedOperationException("Flags are not supported by this context");
+    }
+
+    /** Returns only explicitly configured values, without accessing Bukkit world state. */
+    @NotNull
+    default <T> Optional<T> findFlag(@NotNull final WorldFlag<T> flag) {
+        return this.getFlags().find(flag);
     }
 
     /** Stable legacy folder name, independent of the editable registration name. */

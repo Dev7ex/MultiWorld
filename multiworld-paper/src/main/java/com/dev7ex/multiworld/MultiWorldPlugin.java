@@ -26,6 +26,7 @@ import com.dev7ex.multiworld.api.world.backup.WorldBackupFactory;
 import com.dev7ex.multiworld.api.world.backup.WorldBackupManager;
 import com.dev7ex.multiworld.api.world.backup.WorldBackupRegistry;
 import com.dev7ex.multiworld.api.world.flag.WorldFlagRegistry;
+import com.dev7ex.multiworld.api.world.flag.WorldFlagManager;
 import com.dev7ex.multiworld.api.world.generator.WorldGeneratorFactory;
 import com.dev7ex.multiworld.api.world.generator.WorldGeneratorRegistry;
 import com.dev7ex.multiworld.api.world.generator.WorldGeneratorRepository;
@@ -59,6 +60,7 @@ import com.dev7ex.multiworld.world.backup.DefaultWorldBackupFactory;
 import com.dev7ex.multiworld.world.backup.DefaultWorldBackupManager;
 import com.dev7ex.multiworld.world.backup.DefaultWorldBackupRegistry;
 import com.dev7ex.multiworld.world.flag.DefaultWorldFlagRegistry;
+import com.dev7ex.multiworld.world.flag.DefaultWorldFlagManager;
 import com.dev7ex.multiworld.world.generator.DefaultWorldGeneratorFactory;
 import com.dev7ex.multiworld.world.generator.DefaultWorldGeneratorRegistry;
 import com.dev7ex.multiworld.world.generator.DefaultWorldGeneratorRepository;
@@ -115,6 +117,7 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
     private WorldUserRegistry userRegistry;
     private WorldBackupRegistry backupRegistry;
     private WorldFlagRegistry flagRegistry;
+    private WorldFlagManager flagManager;
     private GenerationLayerRegistry generationLayerRegistry;
     private WorldTerrainProviderRegistry terrainProviderRegistry;
     private WorldGeneratorRegistry generatorRegistry;
@@ -276,6 +279,7 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
         super.registerListener(new PlayerInteractInventoryListener(this));
         super.registerListener(new com.dev7ex.multiworld.listener.player.WorldAccessListener(this));
         super.registerListener(new com.dev7ex.multiworld.listener.player.WorldPortalLinkListener(this));
+        super.registerListener(new com.dev7ex.multiworld.listener.world.WorldFlagListener(this));
     }
 
     @Override
@@ -285,6 +289,7 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
         this.backupManager = new DefaultWorldBackupManager(this);
         this.groupManager = new DefaultWorldGroupManager(this);
         this.userManager = new DefaultWorldUserManager(this);
+        this.flagManager = new DefaultWorldFlagManager(this);
         this.worldManager = new DefaultWorldManager(this);
 
         this.worldResolver = new DefaultWorldResolver(this);

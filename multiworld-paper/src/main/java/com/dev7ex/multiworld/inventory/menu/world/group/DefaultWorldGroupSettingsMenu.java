@@ -64,6 +64,12 @@ public final class DefaultWorldGroupSettingsMenu extends AbstractWorldGroupMenu 
         this.action(23, Material.GRASS_BLOCK, WorldLocalizationEntry.INVENTORY_WORLD_GROUP_SETTINGS_ITEM_WORLDS_NAME,
                 WorldLocalizationEntry.INVENTORY_WORLD_GROUP_SETTINGS_ITEM_WORLDS_LORE, values, event ->
                         this.open(() -> new DefaultWorldGroupWorldsMenu(this.viewer, this.text(WorldLocalizationEntry.INVENTORY_WORLD_GROUP_WORLDS_TITLE), this, this.group, 1)));
+        if (this.allowed(MultiWorldPermission.COMMAND_WORLD_GROUP_FLAG)) {
+            this.action(29, Material.COMPARATOR, WorldLocalizationEntry.INVENTORY_WORLD_SETTINGS_ITEM_FLAGS_NAME,
+                    WorldLocalizationEntry.INVENTORY_WORLD_SETTINGS_ITEM_FLAGS_LORE, values, event ->
+                            this.open(() -> new DefaultWorldGroupFlagMenu(this.viewer,
+                                    this.text(WorldLocalizationEntry.INVENTORY_WORLD_GROUP_FLAG_TITLE), this, this.group)));
+        }
         this.action(25, Material.BOOK, WorldLocalizationEntry.INVENTORY_WORLD_GROUP_SETTINGS_ITEM_INFORMATION_NAME,
                 WorldLocalizationEntry.INVENTORY_WORLD_GROUP_SETTINGS_ITEM_INFORMATION_LORE, values, event ->
                         this.command(MultiWorldPermission.COMMAND_WORLD_GROUP_INFO, "world group info " + this.group.getId()));

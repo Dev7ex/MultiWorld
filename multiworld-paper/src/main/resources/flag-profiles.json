@@ -1,0 +1,34 @@
+{
+  "lobby": {
+    "flags": {
+      "multiworld:gamemode": "adventure",
+      "multiworld:pvp": false,
+      "multiworld:block-break": false,
+      "multiworld:block-place": false,
+      "multiworld:hunger": false,
+      "multiworld:fall-damage": false,
+      "multiworld:spawn-entities": false,
+      "multiworld:explosion-block-damage": false
+    }
+  },
+  "creative": {
+    "flags": {
+      "multiworld:gamemode": "creative",
+      "multiworld:pvp": false,
+      "multiworld:spawn-entities": false,
+      "multiworld:block-break": true,
+      "multiworld:block-place": true
+    }
+  },
+  "survival": {
+    "flags": {
+      "multiworld:gamemode": "survival",
+      "multiworld:pvp": true,
+      "multiworld:hunger": true,
+      "multiworld:block-break": true,
+      "multiworld:block-place": true,
+      "multiworld:spawn-entities": true,
+      "multiworld:fall-damage": true
+    }
+  }
+}

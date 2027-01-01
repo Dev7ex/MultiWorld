@@ -21,6 +21,7 @@ import org.bukkit.event.inventory.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Objects;
@@ -47,7 +48,7 @@ public abstract class AbstractWorldContextMenu extends WorldInventoryMenu {
     private boolean changing;
 
     protected AbstractWorldContextMenu(@NotNull final WorldUser viewer, @NotNull final Component title,
-                                       @NotNull final WorldInventoryMenu parent, @NotNull final WorldContext context,
+                                       @Nullable final WorldInventoryMenu parent, @NotNull final WorldContext context,
                                        final int rows) {
         super(Objects.requireNonNull(viewer.getEntity(), "Viewer must be online"), title, rows);
         this.viewer = viewer;
@@ -80,7 +81,7 @@ public abstract class AbstractWorldContextMenu extends WorldInventoryMenu {
     @Override
     public final void onClose(@NotNull final InventoryCloseEvent event) {
         ++this.revision;
-        if (event.getReason() != InventoryCloseEvent.Reason.PLAYER) {
+        if (this.parent == null || event.getReason() != InventoryCloseEvent.Reason.PLAYER) {
             return;
         }
         this.later(() -> {
@@ -110,7 +111,11 @@ public abstract class AbstractWorldContextMenu extends WorldInventoryMenu {
     protected final void back() {
         this.later(() -> {
             if (this.visible()) {
-                super.getPlayer().openInventory(this.parent.getInventory());
+                if (this.parent == null) {
+                    super.getPlayer().closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+                } else {
+                    super.getPlayer().openInventory(this.parent.getInventory());
+                }
             }
         });
     }
@@ -150,7 +155,18 @@ public abstract class AbstractWorldContextMenu extends WorldInventoryMenu {
             }
         }
         super.setSlot((this.rows - 1) * 9, new InventorySlot(this.item(Material.SLIME_BALL,
-                WorldLocalizationEntry.ITEM_NAVIGATION_BACK_NAME, WorldLocalizationEntry.ITEM_NAVIGATION_BACK_LORE, Map.of()), event -> this.back()));
+                this.parent == null ? WorldLocalizationEntry.ITEM_NAVIGATION_CLOSE_NAME : WorldLocalizationEntry.ITEM_NAVIGATION_BACK_NAME,
+                this.parent == null ? WorldLocalizationEntry.ITEM_NAVIGATION_CLOSE_LORE : WorldLocalizationEntry.ITEM_NAVIGATION_BACK_LORE,
+                Map.of()), event -> this.back()));
+    }
+
+    /** Adds a decorative separator without changing the controls below it. */
+    protected final void fillSeparator(final int row) {
+        final ItemStack filler = new ItemStackBuilder(Material.BLACK_STAINED_GLASS_PANE)
+                .editMeta(ItemMeta.class, meta -> meta.setHideTooltip(true)).build();
+        for (int slot = row * 9; slot < (row + 1) * 9; slot++) {
+            super.setSlot(slot, filler.clone());
+        }
     }
 
     @NotNull

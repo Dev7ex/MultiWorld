@@ -6,99 +6,96 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
-import com.dev7ex.multiworld.api.world.WorldContext;
-import com.dev7ex.multiworld.api.world.WorldProperty;
-import com.dev7ex.multiworld.api.world.flag.WorldFlag;
-import com.dev7ex.multiworld.api.world.flag.WorldFlags;
-import com.dev7ex.multiworld.command.world.support.CommandFeedback;
-import org.bukkit.World;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
+import com.dev7ex.multiworld.command.world.flag.DefaultCommand;
+import com.dev7ex.multiworld.command.world.flag.GuiCommand;
+import com.dev7ex.multiworld.command.world.flag.HelpCommand;
+import com.dev7ex.multiworld.command.world.flag.InfoCommand;
+import com.dev7ex.multiworld.command.world.flag.ListCommand;
+import com.dev7ex.multiworld.command.world.flag.ProfileCommand;
+import com.dev7ex.multiworld.command.world.flag.ResetCommand;
+import com.dev7ex.multiworld.command.world.flag.SetCommand;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.Map;
+import java.util.Locale;
 
+/**
+ * @author Dev7ex
+ * @since 01.01.2027
+ */
 @PaperCommandProperties(name = "flag", permission = "multiworld.command.world.flag")
 public class FlagCommand extends PaperCommand implements ArgumentTabCompleter {
 
-    private final MultiWorldPlugin plugin;
-    private final CommandFeedback feedback;
+    private final WorldLocalizationManager localizationManager;
+    private final HelpCommand helpCommand;
 
     public FlagCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
-        this.plugin = plugin;
-        this.feedback = new CommandFeedback(plugin);
+        this.localizationManager = plugin.getLocalizationManager();
+        this.helpCommand = new HelpCommand(plugin);
+
+        this.registerSubCommand(new DefaultCommand(plugin));
+        this.registerSubCommand(new GuiCommand(plugin));
+        this.registerSubCommand(this.helpCommand);
+        this.registerSubCommand(new InfoCommand(plugin));
+        this.registerSubCommand(new ListCommand(plugin));
+        this.registerSubCommand(new ProfileCommand(plugin));
+        this.registerSubCommand(new ResetCommand(plugin));
+        this.registerSubCommand(new SetCommand(plugin));
     }
 
     @Override
-    public void execute(@NotNull final CommandSender sender, @NotNull final PaperCommandArgument[] arguments) {
-        if (arguments.length < 3 || arguments.length > 4) {
-            this.feedback.send(sender, WorldLocalizationEntry.COMMAND_WORLD_FLAG_USAGE);
+    public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
+        if (arguments.length < 2) {
+            this.showHelp(commandSender, arguments);
             return;
         }
-        this.plugin.getScheduler().runGlobal(() -> {
-            try {
-                this.apply(sender, arguments);
-            } catch (final RuntimeException exception) {
-                this.feedback.failure(sender, exception);
+
+        final String subCommandName = arguments[1].asString().toLowerCase(Locale.ROOT);
+
+        super.findSubCommand(subCommandName).ifPresentOrElse(subCommand -> {
+            if (!this.canExecute(commandSender, subCommand)) {
+                commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_PERMISSION));
+                return;
             }
-        });
+            subCommand.execute(commandSender, arguments);
+
+        }, () -> this.showHelp(commandSender, arguments));
     }
 
-    private void apply(final CommandSender sender, final PaperCommandArgument[] arguments) {
-        final String name = arguments[1].asString();
-        final WorldContext context = this.plugin.getWorldRegistry().find(name).orElse(null);
-        if (context == null) {
-            this.feedback.send(sender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS, Map.of("%world_name%", name));
+    private void showHelp(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
+        if (!this.canExecute(commandSender, this.helpCommand)) {
+            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.MESSAGE_NO_PERMISSION));
             return;
         }
-        final WorldFlag flag = this.plugin.getFlagRegistry().find(arguments[2].asString()).orElse(null);
-        if (flag == null) {
-            this.feedback.send(sender, WorldLocalizationEntry.COMMAND_RESULT_FLAG_UNKNOWN, Map.of("%input%", arguments[2].asString()));
-            return;
-        }
-        final World world = context.getWorld();
-        if (world == null) {
-            this.feedback.send(sender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_LOADED, Map.of("%world_name%", name));
-            return;
-        }
-        if (arguments.length == 4) {
-            if (this.plugin.getScheduler().isRegionized()) {
-                this.feedback.send(sender, WorldLocalizationEntry.MESSAGE_WORLD_RUNTIME_UNSUPPORTED);
-                return;
-            }
-            final String value = arguments[3].asString();
-            if (!flag.accepts(value)) {
-                this.feedback.send(sender, WorldLocalizationEntry.COMMAND_RESULT_FLAG_INVALID, Map.of("%flag%", flag.key(), "%input%", value));
-                return;
-            }
-            if (this.plugin.getBackupRegistry().isLocked(context)) {
-                this.feedback.send(sender, WorldLocalizationEntry.COMMAND_RESULT_WORLD_BUSY);
-                return;
-            }
-            final String previous = flag.read(world);
-            final WorldFlags updated = context.getFlags().with(flag, value);
-            flag.apply(world, value);
-            try {
-                this.plugin.getWorldRepository().update(context, WorldProperty.FLAGS, updated);
-                context.setFlags(updated);
-            } catch (final RuntimeException exception) {
-                flag.apply(world, previous);
-                throw exception;
-            }
-        }
-        this.feedback.send(sender, WorldLocalizationEntry.COMMAND_RESULT_FLAG_VALUE,
-                Map.of("%world_name%", name, "%flag%", flag.key(), "%input%", flag.read(world)));
+        this.helpCommand.execute(commandSender, arguments);
     }
 
     @Override
-    public List<String> onTabComplete(@NotNull final CommandSender sender, @NotNull final PaperCommandArgument[] arguments) {
-        final List<String> values = switch (arguments.length) {
-            case 2 -> this.plugin.getWorldRegistry().getLoadedWorlds().stream().map(WorldContext::getName).toList();
-            case 3 -> this.plugin.getFlagRegistry().getFlags().stream().map(WorldFlag::key).toList();
-            case 4 -> this.plugin.getFlagRegistry().find(arguments[2].asString()).map(WorldFlag::valuesForCompletion).orElseGet(List::of);
-            default -> List.of();
-        };
-        return arguments.length == 0 ? List.of() : CommandFeedback.complete(values, arguments[arguments.length - 1].asString());
+    public @NotNull List<String> onTabComplete(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
+        if (arguments.length < 2) {
+            return List.of();
+        }
+
+        final String subCommandName = arguments[1].asString().toLowerCase(Locale.ROOT);
+
+        if (arguments.length == 2) {
+            return super.getSubCommands().values().stream()
+                    .filter(subCommand -> this.canExecute(commandSender, subCommand))
+                    .map(subCommand -> subCommand.getName().toLowerCase(Locale.ROOT))
+                    .filter(name -> name.startsWith(subCommandName))
+                    .sorted()
+                    .toList();
+        }
+
+        return super.findSubCommand(subCommandName)
+                .filter(subCommand -> this.canExecute(commandSender, subCommand))
+                .filter(ArgumentTabCompleter.class::isInstance)
+                .map(ArgumentTabCompleter.class::cast)
+                .map(completer -> completer.onTabComplete(commandSender, arguments))
+                .orElseGet(List::of);
     }
+
 }

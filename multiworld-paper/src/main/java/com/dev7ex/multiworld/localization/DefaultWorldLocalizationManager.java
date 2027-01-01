@@ -110,8 +110,13 @@ public class DefaultWorldLocalizationManager implements WorldLocalizationManager
     @Override
     @NotNull
     public Component createPagination(@NotNull final Audience audience, final int currentPage, @NotNull final String command, @NotNull final WorldLocalizationEntry entry) {
-        final int maxPages = this.resolveMaxPages(audience, entry);
+        return this.createPagination(audience, currentPage, this.resolveMaxPages(audience, entry), command);
+    }
 
+    @Override
+    @NotNull
+    public Component createPagination(@NotNull final Audience audience, final int currentPage, final int maxPages,
+                                      @NotNull final String command) {
         if ((currentPage < 1) || (currentPage > maxPages)) {
             throw new IllegalArgumentException("Current page is out of range");
         }

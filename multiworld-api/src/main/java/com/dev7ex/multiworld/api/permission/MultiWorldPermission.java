@@ -29,6 +29,8 @@ public enum MultiWorldPermission {
 
     // World administration GUI (operations without a command equivalent)
     GUI_WORLD_APPEARANCE("multiworld.gui.world.appearance", PermissionDefault.OP),
+    GUI_WORLD_FLAGS("multiworld.gui.world.flags", PermissionDefault.OP),
+    GUI_WORLD_FLAG_PROFILES("multiworld.gui.world.flags.profiles", PermissionDefault.OP),
     GUI_WORLD_RUNTIME("multiworld.gui.world.runtime", PermissionDefault.OP),
     GUI_WORLD_TIME("multiworld.gui.world.time", PermissionDefault.OP),
     GUI_WORLD_BORDER("multiworld.gui.world.border", PermissionDefault.OP),
@@ -91,6 +93,23 @@ public enum MultiWorldPermission {
     COMMAND_WORLD_CONFIG_HELP("multiworld.command.world.config.help", PermissionDefault.OP),
     COMMAND_WORLD_CONFIG_RELOAD("multiworld.command.world.config.reload", PermissionDefault.OP),
 
+    // /world flag
+    COMMAND_WORLD_FLAG_DEFAULT("multiworld.command.world.flag.default", PermissionDefault.OP),
+    COMMAND_WORLD_FLAG_GUI("multiworld.command.world.flag.gui", PermissionDefault.OP),
+    COMMAND_WORLD_FLAG_HELP("multiworld.command.world.flag.help", PermissionDefault.OP),
+    COMMAND_WORLD_FLAG_INFO("multiworld.command.world.flag.info", PermissionDefault.OP),
+    COMMAND_WORLD_FLAG_LIST("multiworld.command.world.flag.list", PermissionDefault.OP),
+    COMMAND_WORLD_FLAG_PROFILE("multiworld.command.world.flag.profile", PermissionDefault.OP),
+    COMMAND_WORLD_FLAG_RESET("multiworld.command.world.flag.reset", PermissionDefault.OP),
+    COMMAND_WORLD_FLAG_SET("multiworld.command.world.flag.set", PermissionDefault.OP),
+
+    // /world flag profile
+    COMMAND_WORLD_FLAG_PROFILE_APPLY("multiworld.command.world.flag.profile.apply", PermissionDefault.OP),
+    COMMAND_WORLD_FLAG_PROFILE_GUI("multiworld.command.world.flag.profile.gui", PermissionDefault.OP),
+    COMMAND_WORLD_FLAG_PROFILE_HELP("multiworld.command.world.flag.profile.help", PermissionDefault.OP),
+    COMMAND_WORLD_FLAG_PROFILE_INFO("multiworld.command.world.flag.profile.info", PermissionDefault.OP),
+    COMMAND_WORLD_FLAG_PROFILE_LIST("multiworld.command.world.flag.profile.list", PermissionDefault.OP),
+
     // /world generator
     COMMAND_WORLD_GENERATOR_HELP("multiworld.command.world.generator.help", PermissionDefault.OP),
     COMMAND_WORLD_GENERATOR_INFO("multiworld.command.world.generator.info", PermissionDefault.OP),
@@ -99,6 +118,7 @@ public enum MultiWorldPermission {
     // /world group
     COMMAND_WORLD_GROUP_CREATE("multiworld.command.world.group.create", PermissionDefault.OP),
     COMMAND_WORLD_GROUP_DELETE("multiworld.command.world.group.delete", PermissionDefault.OP),
+    COMMAND_WORLD_GROUP_FLAG("multiworld.command.world.group.flag", PermissionDefault.OP),
     COMMAND_WORLD_GROUP_GUI("multiworld.command.world.group.gui", PermissionDefault.OP),
     COMMAND_WORLD_GROUP_HELP("multiworld.command.world.group.help", PermissionDefault.OP),
     COMMAND_WORLD_GROUP_INFO("multiworld.command.world.group.info", PermissionDefault.OP),

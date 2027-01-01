@@ -2,6 +2,7 @@ package com.dev7ex.multiworld.world.group.repository;
 
 import com.dev7ex.multiworld.api.world.group.WorldGroup;
 import com.dev7ex.multiworld.api.world.group.WorldGroupFactory;
+import com.dev7ex.multiworld.api.world.flag.WorldFlags;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
@@ -21,8 +22,14 @@ record WorldGroupData(
         String color,
         String icon,
         String creatorName,
-        long registrationTimestamp
+        long registrationTimestamp,
+        WorldFlags flags
 ) {
+
+    WorldGroupData(final int id, @Nullable final Integer parentId, final String name, final String displayName,
+                   final String color, final String icon, final String creatorName, final long registrationTimestamp) {
+        this(id, parentId, name, displayName, color, icon, creatorName, registrationTimestamp, WorldFlags.EMPTY);
+    }
 
     @NotNull
     static WorldGroupData from(@NotNull final WorldGroup group) {
@@ -34,7 +41,8 @@ record WorldGroupData(
                 group.getColor().asHexString(),
                 group.getIcon().name(),
                 group.getCreatorName(),
-                group.getRegistrationTimestamp()
+                group.getRegistrationTimestamp(),
+                group.getFlags()
         );
     }
 
@@ -43,6 +51,7 @@ record WorldGroupData(
         return factory.builder()
                 .id(this.id)
                 .parentId(this.parentId)
+                .flags(this.flags)
                 .name(this.name)
                 .displayName(this.displayName)
                 .color(Objects.requireNonNull(TextColor.fromHexString(this.color), "color"))

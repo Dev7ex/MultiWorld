@@ -8,4 +8,10 @@ public interface MultiWorldApiConfiguration {
     @NotNull
     Component getPrefix();
 
+    /** Explicit global flag overrides, separate from a flag definition's default. */
+    @NotNull
+    default com.dev7ex.multiworld.api.world.flag.WorldFlags getFlagDefaults() {
+        return com.dev7ex.multiworld.api.world.flag.WorldFlags.EMPTY;
+    }
+
 }

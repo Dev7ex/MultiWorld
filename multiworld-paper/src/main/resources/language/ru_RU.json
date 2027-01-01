@@ -263,7 +263,7 @@
         "failed": "%prefix% §cНе удалось удалить мир §6%world_name%§c. Подробности в консоли"
       },
       "flag": {
-        "usage": "%prefix% §cИспользование: /world flag <Мир> <Флаг> <Значение>"
+        "usage": "%prefix% §7Usage: §b/world flag §7<World> [list [Page] | profile <Profile> | <Flag> [Value | --reset | --default]]"
       },
       "gamerule": {
         "usage": "%prefix% §cИспользование: /world gamerule <Мир> <ИгровоеПравило> <Значение>",
@@ -377,8 +377,19 @@
             },
             {
               "text": ""
+            },
+            {
+              "text": "§7» §7/world group §bflag §7<Group> [Flag]",
+              "hover": "§7Manages inherited group flags.",
+              "click": {
+                "action": "SUGGEST_COMMAND",
+                "text": "/world group flag "
+              }
             }
           ]
+        },
+        "flag": {
+          "usage": "%prefix% §7Usage: §b/world group flag §7<Group> [list [Page] | <Flag> [Value | --reset | --default]]"
         }
       },
       "gui": {
@@ -2107,12 +2118,12 @@
             ]
           },
           "flags": {
-            "name": "§7World flags",
+            "name": "§bWorld Flags",
             "lore": [
               "",
-              "§7Opens the flag command",
+              "§7Manage individual world flags.",
               "",
-              "§8[§eClick§8] » §7Prepare command",
+              "§8[§eLeft click§8] §8» §7Open flags",
               ""
             ]
           },
@@ -2206,6 +2217,72 @@
             ]
           }
         }
+      },
+      "flag": {
+        "title": "§bWorld Flags",
+        "action": {
+          "input": "Enter value",
+          "cycle": "Cycle value"
+        },
+        "item": {
+          "name": "§b%flag_name%",
+          "lore": [
+            "",
+            "§7%description%",
+            "",
+            "§7Key: §8%flag_key%",
+            "§7Value: %value%",
+            "§7Status: %source%",
+            "§7Default: %default%",
+            "",
+            "§8[§eLeft click§8] §8» §7%action%",
+            "§8[§eRight click§8] §8» §7Remove override",
+            ""
+          ],
+          "unsupported-lore": [
+            "",
+            "§7%description%",
+            "",
+            "§7Value: %value%",
+            "§7Status: %source%",
+            "",
+            "§cCannot be changed on this platform.",
+            "§8[§eRight click§8] §8» §7Remove override",
+            ""
+          ]
+        },
+        "filter": {
+          "category": {
+            "name": "§bCategory",
+            "lore": [
+              "",
+              "§7Current: §b%value%",
+              "",
+              "§8[§eLeft click§8] §8» §7Cycle category",
+              ""
+            ]
+          },
+          "local": {
+            "name": "§bLocal flags",
+            "lore": [
+              "",
+              "§7Local overrides only: %value%",
+              "",
+              "§8[§eLeft click§8] §8» §7Toggle filter",
+              ""
+            ]
+          },
+          "search": {
+            "name": "§bSearch",
+            "lore": [
+              "",
+              "§7Search: §b%value%",
+              "",
+              "§8[§eLeft click§8] §8» §7Enter search query",
+              ""
+            ]
+          }
+        }
       }
     }
   },
@@ -2237,6 +2314,99 @@
     "version-update": "%prefix% §7An update is available: §b%input%",
     "version-current": "%prefix% §aYou are running the latest version.",
     "version-development": "%prefix% §7You are running a development build.",
-    "version-failed": "%prefix% §cFailed to check for updates."
+    "version-failed": "%prefix% §cFailed to check for updates.",
+    "flag-unsupported": "%prefix% §cThis flag is not supported on this server platform.",
+    "flag-reset": "%prefix% §7Removed the §b%flag% §7override in §b%world_name%§7.",
+    "flag-detail": "§7Flag §b%flag% §8| §7World §b%world_name%",
+    "flag-default": "§7Default value: §b%input% §8(§7%type%§8)",
+    "flag-list": "§7Flags for §b%world_name% §8(§b%count%§8)",
+    "flag-cancelled": "%prefix% §cThe flag change was cancelled.",
+    "group-flag-list": "§7Flags for group §b%group_name% §8(§b%count%§8)",
+    "flag-profile-unknown": "%prefix% §cUnknown flag profile: %input%",
+    "flag-profile-confirm": "%prefix% §7Apply profile §b%profile% §7to §b%world_name%§7? Existing overrides may be replaced.",
+    "flag-profile-applied": "%prefix% §7Applied profile §b%profile% §7to §b%world_name%§7."
+  },
+  "flags": {
+    "source": {
+      "invalid": "§cInvalid",
+      "unsupported": "§cUnsupported",
+      "override": "§aSaved override",
+      "world": "§bWorld value",
+      "default": "§7Not set",
+      "group": "§bWorld group",
+      "parent-group": "§bParent group",
+      "configuration": "§bConfiguration"
+    },
+    "multiworld": {
+      "auto-save": {
+        "name": "Automatic saving",
+        "description": "Controls automatic world saving."
+      },
+      "block-break": {
+        "name": "Block breaking",
+        "description": "Allows players to break blocks."
+      },
+      "block-place": {
+        "name": "Block placement",
+        "description": "Allows players to place blocks."
+      },
+      "difficulty": {
+        "name": "Difficulty",
+        "description": "Changes vanilla world difficulty."
+      },
+      "explosion-block-damage": {
+        "name": "Explosion block damage",
+        "description": "Allows explosions to destroy blocks."
+      },
+      "fall-damage": {
+        "name": "Fall damage",
+        "description": "Allows fall damage to players."
+      },
+      "gamemode": {
+        "name": "Game mode",
+        "description": "Sets game mode on entry when explicitly configured."
+      },
+      "hardcore": {
+        "name": "Hardcore",
+        "description": "Controls hardcore mode."
+      },
+      "hunger": {
+        "name": "Hunger",
+        "description": "Allows players to lose food levels."
+      },
+      "pvp": {
+        "name": "PvP",
+        "description": "Allows player-versus-player combat."
+      },
+      "simulation-distance": {
+        "name": "Simulation distance",
+        "description": "Controls simulation distance (2–32 chunks)."
+      },
+      "spawn-animals": {
+        "name": "Spawn animals",
+        "description": "Controls vanilla animal spawning."
+      },
+      "spawn-entities": {
+        "name": "Spawn creatures",
+        "description": "Allows creature spawn events, not items or projectiles."
+      },
+      "spawn-monsters": {
+        "name": "Spawn monsters",
+        "description": "Controls vanilla monster spawning."
+      },
+      "view-distance": {
+        "name": "View distance",
+        "description": "Controls server-side view distance (2–32 chunks)."
+      }
+    },
+    "category": {
+      "general": "General",
+      "gameplay": "Gameplay",
+      "protection": "Protection",
+      "entities": "Entities",
+      "performance": "Performance",
+      "custom": "Extensions",
+      "all": "All"
+    }
   }
 }
