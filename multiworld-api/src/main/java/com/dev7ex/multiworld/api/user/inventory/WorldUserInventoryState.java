@@ -31,6 +31,12 @@ public record WorldUserInventoryState(double health, int foodLevel, float satura
     }
 
     @NotNull
+    public WorldUserInventoryState withGameMode(@NotNull final GameMode gameMode) {
+        return new WorldUserInventoryState(this.health, this.foodLevel, this.saturation, this.exhaustion,
+                this.level, this.experience, this.totalExperience, this.heldItemSlot, gameMode, this.effects);
+    }
+
+    @NotNull
     public static WorldUserInventoryState empty() {
         return new WorldUserInventoryState(20, 20, 5, 0, 0, 0, 0, 0, GameMode.SURVIVAL, List.of());
     }

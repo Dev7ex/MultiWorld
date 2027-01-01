@@ -6,14 +6,14 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.world.flag.WorldFlag;
 import com.dev7ex.multiworld.api.world.flag.WorldFlagValue;
 import com.dev7ex.multiworld.api.world.group.WorldGroup;
-import com.dev7ex.multiworld.command.world.support.CommandFeedback;
 import com.dev7ex.multiworld.world.flag.WorldFlagPresentation;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -23,6 +23,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.logging.Level;
 
 /**
  * @author Dev7ex
@@ -37,20 +38,20 @@ public final class FlagCommand extends PaperCommand implements ArgumentTabComple
     private static final String VALUE = "--value";
 
     private final MultiWorldPlugin plugin;
-    private final CommandFeedback feedback;
+    private final WorldLocalizationManager localizationManager;
     private final WorldFlagPresentation presentation;
 
     public FlagCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
         this.plugin = plugin;
-        this.feedback = new CommandFeedback(plugin);
+        this.localizationManager = plugin.getLocalizationManager();
         this.presentation = new WorldFlagPresentation(plugin);
     }
 
     @Override
     public void execute(@NotNull final CommandSender sender, @NotNull final PaperCommandArgument[] arguments) {
         if (arguments.length < 3) {
-            this.feedback.send(sender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_FLAG_USAGE);
+            this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_FLAG_USAGE);
             return;
         }
         final String[] input = Arrays.stream(arguments).map(PaperCommandArgument::asString).toArray(String[]::new);
@@ -58,7 +59,8 @@ public final class FlagCommand extends PaperCommand implements ArgumentTabComple
             try {
                 this.execute(sender, input);
             } catch (final RuntimeException exception) {
-                this.feedback.failure(sender, exception);
+                this.plugin.getLogger().log(Level.WARNING, "World command operation failed", exception);
+                this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_RESULT_OPERATION_FAILED);
             }
         });
     }
@@ -66,7 +68,7 @@ public final class FlagCommand extends PaperCommand implements ArgumentTabComple
     private void execute(@NotNull final CommandSender sender, @NotNull final String[] input) {
         final WorldGroup group = this.findGroup(input[2]);
         if (group == null) {
-            this.feedback.send(sender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_INFO_NOT_FOUND, Map.of("%input%", input[2]));
+            this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_INFO_NOT_FOUND, Map.of("input", input[2]));
             return;
         }
         if (input.length == 3 || input[3].equalsIgnoreCase("list")) {
@@ -75,7 +77,7 @@ public final class FlagCommand extends PaperCommand implements ArgumentTabComple
         }
         final WorldFlag<?> flag = this.plugin.getFlagRegistry().find(input[3]).orElse(null);
         if (flag == null) {
-            this.feedback.send(sender, WorldLocalizationEntry.COMMAND_RESULT_FLAG_UNKNOWN, Map.of("%input%", input[3]));
+            this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_RESULT_FLAG_UNKNOWN, Map.of("input", input[3]));
             return;
         }
         this.handle(sender, group, flag, input);
@@ -94,7 +96,7 @@ public final class FlagCommand extends PaperCommand implements ArgumentTabComple
         final boolean defaultValue = input.length == 5 && DEFAULT.equalsIgnoreCase(option);
         final String value = String.join(" ", Arrays.copyOfRange(input, VALUE.equalsIgnoreCase(option) ? 5 : 4, input.length));
         if (input.length == 5 && VALUE.equalsIgnoreCase(option)) {
-            this.feedback.send(sender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_FLAG_USAGE);
+            this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_FLAG_USAGE);
             return;
         }
         final Map<String, String> placeholders = Map.of("%world_name%", group.getName(), "%flag%",
@@ -102,12 +104,12 @@ public final class FlagCommand extends PaperCommand implements ArgumentTabComple
         try {
             final var result = reset ? manager.resetGroupFlag(group.getId(), flag)
                     : manager.setGroupFlag(group.getId(), flag, defaultValue ? flag.getDefaultValue() : flag.deserialize(value));
-            result.ifSuccessOrElse(current -> this.feedback.send(sender,
+            result.ifSuccessOrElse(current -> this.localizationManager.sendMessage(sender,
                     reset ? WorldLocalizationEntry.COMMAND_RESULT_FLAG_RESET : WorldLocalizationEntry.COMMAND_RESULT_FLAG_VALUE,
-                    Map.of("%world_name%", group.getName(), "%flag%", WorldFlagPresentation.commandKey(flag), "%input%", flag.serialize(current.value()))),
-                    failure -> this.feedback.send(sender, WorldFlagPresentation.failure(failure), placeholders));
+                    Map.of("world_name", group.getName(), "flag", WorldFlagPresentation.commandKey(flag), "input", flag.serialize(current.value()))),
+                    failure -> this.localizationManager.sendMessage(sender, WorldFlagPresentation.failure(failure), placeholders));
         } catch (final IllegalArgumentException exception) {
-            this.feedback.send(sender, WorldLocalizationEntry.COMMAND_RESULT_FLAG_INVALID, placeholders);
+            this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_RESULT_FLAG_INVALID, placeholders);
         }
     }
 
@@ -121,14 +123,14 @@ public final class FlagCommand extends PaperCommand implements ArgumentTabComple
                 throw new IllegalArgumentException("Invalid page");
             }
         } catch (final IllegalArgumentException exception) {
-            this.feedback.send(sender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_FLAG_USAGE);
+            this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_FLAG_USAGE);
             return;
         }
         final List<Entry> entries = flags.stream().skip((long) (page - 1) * PAGE_SIZE).limit(PAGE_SIZE)
                 .map(flag -> this.snapshot(group, flag)).toList();
         this.respond(sender, () -> {
-            sender.sendMessage(this.feedback.text(sender, WorldLocalizationEntry.COMMAND_RESULT_GROUP_FLAG_LIST, Map.of(
-                    "%group_name%", group.getName(), "%count%", String.valueOf(flags.size()))));
+            sender.sendMessage(this.localizationManager.resolveComponent(sender, WorldLocalizationEntry.COMMAND_RESULT_GROUP_FLAG_LIST, Map.of(
+                    "group_name", group.getName(), "count", String.valueOf(flags.size()))));
             entries.forEach(entry -> sender.sendMessage(this.line(sender, entry).clickEvent(
                     ClickEvent.suggestCommand("/world group flag " + group.getId() + " " + WorldFlagPresentation.commandKey(entry.flag()) + " "))));
             final String command = "/world group flag " + group.getId() + " list ";

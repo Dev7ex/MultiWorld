@@ -15,7 +15,10 @@ import com.dev7ex.multiworld.api.world.group.operation.WorldGroupModifyOperation
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
+import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import com.dev7ex.multiworld.api.scheduler.WorldScheduler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -49,12 +52,14 @@ public class ModifyCommand extends PaperCommand implements ArgumentTabCompleter 
             .sorted()
             .toList();
 
+    private final WorldScheduler scheduler;
     private final WorldLocalizationManager localizationManager;
     private final WorldGroupManager groupManager;
     private final WorldGroupRegistry groupRegistry;
 
     public ModifyCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
+        this.scheduler = plugin.getScheduler();
         this.localizationManager = plugin.getLocalizationManager();
         this.groupManager = plugin.getGroupManager();
         this.groupRegistry = plugin.getGroupRegistry();
@@ -63,8 +68,13 @@ public class ModifyCommand extends PaperCommand implements ArgumentTabCompleter 
     @Override
     public void execute(@NotNull final CommandSender commandSender,
                         @NotNull final PaperCommandArgument[] arguments) {
+        if (!this.scheduler.isGlobalThread()) {
+            this.scheduler.runGlobal(() -> this.execute(commandSender, arguments));
+            return;
+        }
+
         if (arguments.length < 5 || (arguments.length - 3) % 2 != 0) {
-            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender,
+            this.reply(commandSender, this.localizationManager.resolveComponent(commandSender,
                     WorldLocalizationEntry.COMMAND_WORLD_GROUP_MODIFY_USAGE));
             return;
         }
@@ -85,7 +95,7 @@ public class ModifyCommand extends PaperCommand implements ArgumentTabCompleter 
         }
 
         this.groupManager.modify(group.getId(), properties).ifSuccessOrElse(
-                modifiedGroup -> commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender,
+                modifiedGroup -> this.reply(commandSender, this.localizationManager.resolveComponent(commandSender,
                                 WorldLocalizationEntry.COMMAND_WORLD_GROUP_MODIFY_SUCCESSFULLY_MODIFIED)
                         .replaceText(builder -> builder.matchLiteral("%group_id%").replacement(String.valueOf(modifiedGroup.getId())))
                         .replaceText(builder -> builder.matchLiteral(ModifyCommand.PLACEHOLDER_GROUP_NAME).replacement(modifiedGroup.getName()))
@@ -249,7 +259,7 @@ public class ModifyCommand extends PaperCommand implements ArgumentTabCompleter 
                                    @NotNull final WorldLocalizationEntry entry,
                                    @NotNull final String property,
                                    @NotNull final String input) {
-        commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, entry)
+        this.reply(commandSender, this.localizationManager.resolveComponent(commandSender, entry)
                 .replaceText(builder -> builder.matchLiteral(ModifyCommand.PLACEHOLDER_PROPERTY).replacement(property))
                 .replaceText(builder -> builder.matchLiteral(ModifyCommand.PLACEHOLDER_INPUT).replacement(input)));
     }
@@ -273,8 +283,16 @@ public class ModifyCommand extends PaperCommand implements ArgumentTabCompleter 
             return;
         }
 
-        commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, entry)
+        this.reply(commandSender, this.localizationManager.resolveComponent(commandSender, entry)
                 .replaceText(builder -> builder.matchLiteral(ModifyCommand.PLACEHOLDER_GROUP_NAME).replacement(groupName)));
+    }
+
+    private void reply(@NotNull final CommandSender sender, @NotNull final Component message) {
+        if (sender instanceof final Player player && !this.scheduler.isEntityThread(player)) {
+            this.scheduler.runOnEntity(player, () -> player.sendMessage(message));
+            return;
+        }
+        sender.sendMessage(message);
     }
 
 }

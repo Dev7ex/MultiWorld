@@ -6,7 +6,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.EmptyTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
-import com.dev7ex.multiworld.command.world.support.CommandFeedback;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
@@ -18,23 +18,24 @@ import java.nio.file.StandardOpenOption;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
+import java.util.logging.Level;
 
 @PaperCommandProperties(name = "report", permission = "multiworld.command.world.version.report")
 public class ReportCommand extends PaperCommand implements EmptyTabCompleter {
 
     private final MultiWorldPlugin plugin;
-    private final CommandFeedback feedback;
+    private final WorldLocalizationManager localizationManager;
 
     public ReportCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
         this.plugin = plugin;
-        this.feedback = new CommandFeedback(plugin);
+        this.localizationManager = plugin.getLocalizationManager();
     }
 
     @Override
     public void execute(@NotNull final CommandSender sender, @NotNull final PaperCommandArgument[] arguments) {
         if (arguments.length != 2) {
-            this.feedback.send(sender, WorldLocalizationEntry.COMMAND_WORLD_VERSION_REPORT_USAGE);
+            this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_WORLD_VERSION_REPORT_USAGE);
             return;
         }
         this.plugin.getScheduler().runGlobal(() -> {
@@ -52,9 +53,10 @@ public class ReportCommand extends PaperCommand implements EmptyTabCompleter {
                     Files.createDirectories(directory);
                     final String file = "multiworld-report-" + System.currentTimeMillis() + "-" + UUID.randomUUID() + ".txt";
                     Files.writeString(directory.resolve(file), content, StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW);
-                    this.feedback.send(sender, WorldLocalizationEntry.COMMAND_RESULT_REPORT_CREATED, Map.of("%input%", "reports/" + file));
+                    this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_RESULT_REPORT_CREATED, Map.of("input", "reports/" + file));
                 } catch (final IOException | RuntimeException exception) {
-                    this.feedback.failure(sender, exception);
+                    this.plugin.getLogger().log(Level.WARNING, "World command operation failed", exception);
+                    this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_RESULT_OPERATION_FAILED);
                 }
             });
         });

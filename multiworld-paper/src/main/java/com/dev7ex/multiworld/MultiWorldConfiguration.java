@@ -31,7 +31,9 @@ public class MultiWorldConfiguration extends DefaultPluginConfiguration implemen
     public void loadFile() {
         super.loadFile();
 
-        this.flagDefaults = WorldFlagJsonCodec.read(super.getFileConfiguration().get("world.flags.defaults"));
+        final WorldFlags defaults = WorldFlagJsonCodec.read(super.getFileConfiguration().get("world.flags.defaults"));
+        WorldFlagJsonCodec.validateBuiltins(defaults);
+        this.flagDefaults = defaults;
     }
 
     @NotNull

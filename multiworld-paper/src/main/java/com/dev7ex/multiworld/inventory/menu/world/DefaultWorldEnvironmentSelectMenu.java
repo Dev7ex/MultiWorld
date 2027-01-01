@@ -114,6 +114,7 @@ public class DefaultWorldEnvironmentSelectMenu extends WorldInventoryMenu implem
             player.playSound(Sound.sound().type(SoundEventKeys.UI_BUTTON_CLICK).build());
             this.openParent();
         }));
+        super.registerNavigationSlot(DefaultWorldEnvironmentSelectMenu.BACK_SLOT);
     }
 
     @NotNull
@@ -140,7 +141,7 @@ public class DefaultWorldEnvironmentSelectMenu extends WorldInventoryMenu implem
     private void openParent() {
         final Player player = super.getPlayer();
         final Runnable action = () -> {
-            if (!player.isOnline()) {
+            if (this.isDismissalRequested() || !player.isOnline()) {
                 return;
             }
 

@@ -35,6 +35,7 @@ public final class DefaultWorldDangerMenu extends AbstractWorldContextMenu {
                 this.delete ? WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_DANGER_DELETE_LORE : WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_DANGER_UNLOAD_LORE, Map.of());
         this.action(11, Material.GRAY_DYE, WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_COMMON_CANCEL, WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_COMMON_CANCEL_LORE,
                 permission, Map.of(), this::back);
+        super.registerNavigationSlot(11);
         this.action(15, Material.RED_DYE, WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_COMMON_CONFIRM, WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_COMMON_CONFIRM_LORE,
                 permission, Map.of(), () -> {
                     if (this.submitted) return;

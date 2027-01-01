@@ -12,6 +12,7 @@ import com.dev7ex.multiworld.command.world.blacklist.*;
 import com.dev7ex.multiworld.command.world.blacklist.HelpCommand;
 import com.dev7ex.multiworld.command.world.blacklist.ListCommand;
 import org.bukkit.command.CommandSender;
+import org.bukkit.util.StringUtil;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -59,13 +60,21 @@ public class BlacklistCommand extends PaperCommand implements ArgumentTabComplet
             final java.util.ArrayList<String> candidates = new java.util.ArrayList<>(this.plugin.getWorldRegistry().getWorlds().stream()
                     .map(com.dev7ex.multiworld.api.world.WorldContext::getName).toList());
             if (!this.helpCommand.hasPermission() || sender.hasPermission(this.helpCommand.getPermission())) candidates.add("help");
-            return com.dev7ex.multiworld.command.world.support.CommandFeedback.complete(candidates, arguments[1].asString());
+            return candidates.stream()
+                    .filter(suggestion -> StringUtil.startsWithIgnoreCase(suggestion, arguments[1].asString()))
+                    .distinct()
+                    .sorted(String.CASE_INSENSITIVE_ORDER)
+                    .toList();
         }
         if (arguments.length == 3 && !arguments[1].asString().equalsIgnoreCase("help")) {
-            return com.dev7ex.multiworld.command.world.support.CommandFeedback.complete(super.getSubCommands().values().stream()
+            return super.getSubCommands().values().stream()
                     .filter(child -> !child.getName().equalsIgnoreCase("help"))
                     .filter(child -> !child.hasPermission() || sender.hasPermission(child.getPermission()))
-                    .map(PaperCommand::getName).toList(), arguments[2].asString());
+                    .map(PaperCommand::getName)
+                    .filter(suggestion -> StringUtil.startsWithIgnoreCase(suggestion, arguments[2].asString()))
+                    .distinct()
+                    .sorted(String.CASE_INSENSITIVE_ORDER)
+                    .toList();
         }
         return super.findSubCommand(this.resolveAction(arguments))
                 .filter(child -> !child.hasPermission() || sender.hasPermission(child.getPermission()))

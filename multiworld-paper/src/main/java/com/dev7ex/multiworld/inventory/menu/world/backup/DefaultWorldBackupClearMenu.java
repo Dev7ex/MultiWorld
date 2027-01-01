@@ -30,6 +30,7 @@ public final class DefaultWorldBackupClearMenu extends AbstractWorldContextMenu 
                 this.value(this.plugin.getBackupRegistry().getBackupCount(this.context)));
         this.action(11, Material.GRAY_DYE, WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_COMMON_CANCEL, WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_COMMON_CANCEL_LORE,
                 MultiWorldPermission.COMMAND_WORLD_BACKUP_CLEAR, Map.of(), this::back);
+        super.registerNavigationSlot(11);
         this.action(15, Material.RED_DYE, WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_COMMON_CONFIRM, WorldLocalizationEntry.INVENTORY_WORLD_MANAGEMENT_COMMON_CONFIRM_LORE,
                 MultiWorldPermission.COMMAND_WORLD_BACKUP_CLEAR, Map.of(), this::clearBackups);
     }

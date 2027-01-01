@@ -7,7 +7,6 @@ import com.dev7ex.multicommon.api.command.completer.EmptyTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
-import com.dev7ex.multiworld.api.localization.WorldLocalizationRegistry;
 import com.dev7ex.multiworld.api.updater.UpdateChecker;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
@@ -21,12 +20,10 @@ public class CheckCommand extends PaperCommand implements EmptyTabCompleter {
 
     private final WorldLocalizationManager localizationManager;
     private final UpdateChecker updateChecker;
-    private final com.dev7ex.multiworld.command.world.support.CommandFeedback feedback;
 
     public CheckCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
         this.localizationManager = plugin.getLocalizationManager();
-        this.feedback = new com.dev7ex.multiworld.command.world.support.CommandFeedback(plugin);
         this.updateChecker = new UpdateChecker("Dev7ex/MultiWorld", plugin.getDescription().getVersion());
     }
 
@@ -40,13 +37,13 @@ public class CheckCommand extends PaperCommand implements EmptyTabCompleter {
         this.updateChecker.check().thenAccept(result -> {
             switch (result.status()) {
                 case UPDATE_AVAILABLE ->
-                        this.feedback.send(commandSender, WorldLocalizationEntry.COMMAND_RESULT_VERSION_UPDATE, java.util.Map.of("%input%", result.latestVersion()));
-                case UP_TO_DATE -> this.feedback.send(commandSender, WorldLocalizationEntry.COMMAND_RESULT_VERSION_CURRENT);
-                case DEVELOPMENT_BUILD -> this.feedback.send(commandSender, WorldLocalizationEntry.COMMAND_RESULT_VERSION_DEVELOPMENT);
+                        this.localizationManager.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_RESULT_VERSION_UPDATE, java.util.Map.of("input", result.latestVersion()));
+                case UP_TO_DATE -> this.localizationManager.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_RESULT_VERSION_CURRENT);
+                case DEVELOPMENT_BUILD -> this.localizationManager.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_RESULT_VERSION_DEVELOPMENT);
             }
 
         }).exceptionally(exception -> {
-            this.feedback.send(commandSender, WorldLocalizationEntry.COMMAND_RESULT_VERSION_FAILED);
+            this.localizationManager.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_RESULT_VERSION_FAILED);
             return null;
         });
     }

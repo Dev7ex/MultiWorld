@@ -6,34 +6,35 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
-import com.dev7ex.multiworld.api.world.WorldContext;
-import com.dev7ex.multiworld.command.world.support.CommandFeedback;
-import com.dev7ex.multiworld.world.WorldTransferService;
-import org.bukkit.command.CommandSender;
-import org.jetbrains.annotations.NotNull;
-import java.util.List;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.world.WorldEnvironment;
 import com.dev7ex.multiworld.api.world.WorldType;
+import com.dev7ex.multiworld.world.WorldTransferService;
+import org.bukkit.command.CommandSender;
+import org.bukkit.util.StringUtil;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
 import java.util.Locale;
 
 @PaperCommandProperties(name = "import", permission = "multiworld.command.world.import")
 public class ImportCommand extends PaperCommand implements ArgumentTabCompleter {
 
     private final MultiWorldPlugin plugin;
-    private final CommandFeedback feedback;
+    private final WorldLocalizationManager localizationManager;
     private final WorldTransferService transfers;
 
     public ImportCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
         this.plugin = plugin;
-        this.feedback = new CommandFeedback(plugin);
+        this.localizationManager = plugin.getLocalizationManager();
         this.transfers = new WorldTransferService(plugin);
     }
 
     @Override
     public void execute(@NotNull final CommandSender sender, @NotNull final PaperCommandArgument[] arguments) {
         if (arguments.length < 3 || (arguments.length - 3) % 2 != 0) {
-            this.feedback.send(sender, WorldLocalizationEntry.COMMAND_WORLD_IMPORT_USAGE);
+            this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_WORLD_IMPORT_USAGE);
             return;
         }
         try {
@@ -53,7 +54,7 @@ public class ImportCommand extends PaperCommand implements ArgumentTabCompleter 
             }
             this.transfers.importWorld(sender, arguments[1].asString(), environment, seed, type);
         } catch (final IllegalArgumentException exception) {
-            this.feedback.send(sender, WorldLocalizationEntry.COMMAND_WORLD_IMPORT_USAGE);
+            this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_WORLD_IMPORT_USAGE);
         }
     }
 
@@ -64,18 +65,33 @@ public class ImportCommand extends PaperCommand implements ArgumentTabCompleter 
                     file.isDirectory() && !java.nio.file.Files.isSymbolicLink(file.toPath())
                             && new java.io.File(file, "level.dat").isFile());
             if (folders == null) return List.of();
-            return CommandFeedback.complete(java.util.Arrays.stream(folders).map(java.io.File::getName)
-                    .filter(name -> this.plugin.getWorldRegistry().find(name).isEmpty()).toList(), arguments[1].asString());
+            return java.util.Arrays.stream(folders).map(java.io.File::getName)
+                    .filter(name -> this.plugin.getWorldRegistry().find(name).isEmpty())
+                    .filter(suggestion -> StringUtil.startsWithIgnoreCase(suggestion, arguments[1].asString()))
+                    .distinct()
+                    .sorted(String.CASE_INSENSITIVE_ORDER)
+                    .toList();
         }
-        if (arguments.length == 3) return CommandFeedback.complete(WorldEnvironment.names(), arguments[2].asString());
+        if (arguments.length == 3) return WorldEnvironment.names().stream()
+                .filter(suggestion -> StringUtil.startsWithIgnoreCase(suggestion, arguments[2].asString()))
+                .distinct()
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList();
         if (arguments.length >= 4 && arguments.length % 2 == 0) {
             final java.util.Set<String> used = new java.util.HashSet<>();
             for (int i = 3; i < arguments.length - 1; i += 2) used.add(arguments[i].asString());
-            return CommandFeedback.complete(List.of("--seed", "--world-type").stream().filter(option -> !used.contains(option)).toList(),
-                    arguments[arguments.length - 1].asString());
+            return List.of("--seed", "--world-type").stream().filter(option -> !used.contains(option))
+                    .filter(suggestion -> StringUtil.startsWithIgnoreCase(suggestion, arguments[arguments.length - 1].asString()))
+                    .distinct()
+                    .sorted(String.CASE_INSENSITIVE_ORDER)
+                    .toList();
         }
         if (arguments.length >= 5 && arguments[arguments.length - 2].asString().equalsIgnoreCase("--world-type")) {
-            return CommandFeedback.complete(java.util.Arrays.stream(WorldType.values()).map(Enum::name).toList(), arguments[arguments.length - 1].asString());
+            return java.util.Arrays.stream(WorldType.values()).map(Enum::name)
+                    .filter(suggestion -> StringUtil.startsWithIgnoreCase(suggestion, arguments[arguments.length - 1].asString()))
+                    .distinct()
+                    .sorted(String.CASE_INSENSITIVE_ORDER)
+                    .toList();
         }
         return List.of();
     }

@@ -470,7 +470,7 @@ public final class DefaultWorldFlagManager implements WorldFlagManager {
             try {
                 this.multiWorldApi.getScheduler().runOnEntity(player, () -> {
                     if (player.getWorld().getKey().equals(context.getKey())) {
-                        WorldGameModePolicy.apply(this.multiWorldApi, player, reset);
+                        this.multiWorldApi.getUserInventoryManager().synchronize(player, reset);
                     }
                 });
             } catch (final RuntimeException exception) {

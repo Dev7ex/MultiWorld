@@ -203,6 +203,8 @@ public final class JsonWorldGroupRepository implements WorldGroupRepository {
                 ? null
                 : parentElement.getAsInt();
 
+        final var flags = WorldFlagJsonCodec.read(object.get("flags"));
+        WorldFlagJsonCodec.validateBuiltins(flags);
         return new WorldGroupData(
                 id,
                 parentId,
@@ -212,7 +214,7 @@ public final class JsonWorldGroupRepository implements WorldGroupRepository {
                 object.get("icon").getAsString(),
                 object.get("creator-name").getAsString(),
                 object.get("registration-timestamp").getAsLong(),
-                WorldFlagJsonCodec.read(object.get("flags"))
+                flags
         );
     }
 

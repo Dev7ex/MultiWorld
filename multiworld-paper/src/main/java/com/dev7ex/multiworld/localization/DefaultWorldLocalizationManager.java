@@ -14,6 +14,7 @@ import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -70,6 +71,23 @@ public class DefaultWorldLocalizationManager implements WorldLocalizationManager
             return this.createMissingComponent(entry.getKey());
         }
         return this.createComponent(value, replacements);
+    }
+
+    @Override
+    public void sendMessage(@NotNull final Audience audience, @NotNull final WorldLocalizationEntry entry,
+                            @NotNull final Map<String, String> replacements) {
+        final Map<String, String> placeholders = Map.copyOf(replacements);
+
+        if (audience instanceof final Player player && !this.multiWorldApi.getScheduler().isEntityThread(player)) {
+            this.multiWorldApi.getScheduler().runOnEntity(player, () -> {
+                if (player.isOnline()) {
+                    player.sendMessage(this.resolveComponent(player, entry, placeholders));
+                }
+            });
+            return;
+        }
+
+        audience.sendMessage(this.resolveComponent(audience, entry, placeholders));
     }
 
     @Override
@@ -275,7 +293,7 @@ public class DefaultWorldLocalizationManager implements WorldLocalizationManager
                         .replacement(this.multiWorldApi.getConfiguration().getPrefix()));
 
         for (final Map.Entry<String, String> replacement : replacements.entrySet()) {
-            component = component.replaceText(builder -> builder.matchLiteral("%" + replacement.getKey() + "%")
+            component = component.replaceText(builder -> builder.matchLiteral(this.placeholder(replacement.getKey()))
                     .replacement(replacement.getValue()));
         }
         return component;
@@ -331,9 +349,14 @@ public class DefaultWorldLocalizationManager implements WorldLocalizationManager
         String result = text;
 
         for (final Map.Entry<String, String> replacement : replacements.entrySet()) {
-            result = result.replace("%" + replacement.getKey() + "%", replacement.getValue());
+            result = result.replace(this.placeholder(replacement.getKey()), replacement.getValue());
         }
         return result;
+    }
+
+    @NotNull
+    private String placeholder(@NotNull final String key) {
+        return key.startsWith("%") && key.endsWith("%") ? key : "%" + key + "%";
     }
 
 }

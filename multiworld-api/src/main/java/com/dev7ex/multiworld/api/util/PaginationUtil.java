@@ -4,6 +4,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.IntStream;
 
 /**
  * Utility class for handling list pagination, including splitting a list into pages
@@ -105,6 +106,19 @@ public final class PaginationUtil {
             return -1;
         }
         return Math.min(totalSize, PaginationUtil.getStartIndex(entriesPerPage, page) + entriesPerPage);
+    }
+
+    /**
+     * Returns the available page numbers as command completion candidates.
+     *
+     * @param maximumPages the maximum page number
+     * @return the available page numbers, in natural order
+     */
+    @NotNull
+    public static List<String> getPages(final int maximumPages) {
+        return IntStream.rangeClosed(1, maximumPages)
+                .mapToObj(String::valueOf)
+                .toList();
     }
 
 }

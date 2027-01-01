@@ -1553,7 +1553,7 @@
               "§7Registered on: §a%registration_timestamp%",
               "§7Whitelist enabled: %whitelist_enabled%",
               "§7Loaded: %loaded%",
-              ""
+              "§8[§eLeft click§8] §7» Teleport"
             ]
           }
         }
@@ -2535,7 +2535,8 @@
               "name": "§7Cancel",
               "lore": [
                 "",
-                "§8[§eClick§8] » §7Return to backups",
+                "§8[§eLeft click§8] » §7Return to backups",
+                "§8[§eShift-Left click§8] » §7Close menu completely",
                 ""
               ]
             },
@@ -2623,6 +2624,7 @@
           "cancel-lore": [
             "",
             "§7Return without changes.",
+            "§8[§eShift-Left click§8] » §7Close menu completely",
             ""
           ]
         },
@@ -3616,7 +3618,8 @@
         "",
         "§7Closes this menu",
         "",
-        "§8[§eClick§8] » §7Close menu",
+        "§8[§eLeft click§8] » §7Close menu",
+        "§8[§eShift-Left click§8] » §7Close menu completely",
         ""
       ]
     },
@@ -3672,7 +3675,8 @@
         "",
         "§7Returns to the previous menu.",
         "",
-        "§8[§eClick§8] » §7Go back",
+        "§8[§eLeft click§8] » §7Go back",
+        "§8[§eShift-Left click§8] » §7Close menu completely",
         ""
       ]
     }

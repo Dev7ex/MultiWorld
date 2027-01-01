@@ -12,7 +12,10 @@ import com.dev7ex.multiworld.api.world.group.operation.WorldGroupCreateOperation
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
+import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import com.dev7ex.multiworld.api.scheduler.WorldScheduler;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -47,6 +50,7 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
             WorldGroupProperty.ICON.getArgument()
     );
 
+    private final WorldScheduler scheduler;
     private final WorldLocalizationManager localizationManager;
     private final WorldGroupFactory groupFactory;
     private final WorldGroupManager groupManager;
@@ -55,6 +59,7 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
 
     public CreateCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
+        this.scheduler = plugin.getScheduler();
         this.localizationManager = plugin.getLocalizationManager();
         this.groupFactory = plugin.getGroupFactory();
         this.groupManager = plugin.getGroupManager();
@@ -64,8 +69,13 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
 
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
+        if (!this.scheduler.isGlobalThread()) {
+            this.scheduler.runGlobal(() -> this.execute(commandSender, arguments));
+            return;
+        }
+
         if (arguments.length < 4) {
-            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender,
+            this.reply(commandSender, this.localizationManager.resolveComponent(commandSender,
                     WorldLocalizationEntry.COMMAND_WORLD_GROUP_CREATE_USAGE));
             return;
         }
@@ -78,7 +88,7 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
         final Map<String, String> properties = optionalProperties.get();
 
         if (groupName.isBlank() || !properties.containsKey(CreateCommand.PROPERTY_ID)) {
-            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender,
+            this.reply(commandSender, this.localizationManager.resolveComponent(commandSender,
                     WorldLocalizationEntry.COMMAND_WORLD_GROUP_CREATE_USAGE));
             return;
         }
@@ -89,21 +99,21 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
             id = Integer.parseInt(idArgument);
 
         } catch (final NumberFormatException exception) {
-            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender,
+            this.reply(commandSender, this.localizationManager.resolveComponent(commandSender,
                             WorldLocalizationEntry.MESSAGE_VALIDATION_INVALID_NUMBER)
                     .replaceText(builder -> builder.matchLiteral(CreateCommand.PLACEHOLDER_INPUT).replacement(idArgument)));
             return;
         }
 
         if (id < 0) {
-            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender,
+            this.reply(commandSender, this.localizationManager.resolveComponent(commandSender,
                             WorldLocalizationEntry.MESSAGE_VALIDATION_INVALID_NUMBER)
                     .replaceText(builder -> builder.matchLiteral(CreateCommand.PLACEHOLDER_INPUT).replacement(idArgument)));
             return;
         }
 
         if (commandSender.getName().isBlank()) {
-            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender,
+            this.reply(commandSender, this.localizationManager.resolveComponent(commandSender,
                     WorldLocalizationEntry.COMMAND_WORLD_GROUP_CREATE_INVALID_CREATOR_NAME));
             return;
         }
@@ -119,7 +129,7 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
 
         try {
             this.groupManager.create(worldGroup).ifSuccessOrElse(group -> {
-                commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender,
+                this.reply(commandSender, this.localizationManager.resolveComponent(commandSender,
                                 WorldLocalizationEntry.COMMAND_WORLD_GROUP_CREATE_SUCCESSFULLY_CREATED)
                         .replaceText(builder -> builder.matchLiteral(CreateCommand.PLACEHOLDER_GROUP_ID).replacement(String.valueOf(group.getId())))
                         .replaceText(builder -> builder.matchLiteral(CreateCommand.PLACEHOLDER_GROUP_NAME).replacement(group.getName()))
@@ -131,7 +141,7 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
         } catch (final CompletionException exception) {
             this.logger.log(Level.WARNING, exception, () -> "Can't create world group: " + id);
 
-            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender,
+            this.reply(commandSender, this.localizationManager.resolveComponent(commandSender,
                             WorldLocalizationEntry.COMMAND_WORLD_GROUP_CREATE_FAILED)
                     .replaceText(builder -> builder.matchLiteral(CreateCommand.PLACEHOLDER_GROUP_NAME).replacement(groupName)));
         }
@@ -225,14 +235,14 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
             final String property = arguments[index].asString().toLowerCase(Locale.ROOT);
 
             if (!CreateCommand.PROPERTIES.contains(property) || properties.containsKey(property)) {
-                commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender,
+                this.reply(commandSender, this.localizationManager.resolveComponent(commandSender,
                                 WorldLocalizationEntry.COMMAND_WORLD_GROUP_CREATE_INVALID_PROPERTY)
                         .replaceText(builder -> builder.matchLiteral(CreateCommand.PLACEHOLDER_PROPERTY).replacement(property)));
                 return Optional.empty();
             }
 
             if ((index + 1 >= arguments.length) || arguments[index + 1].asString().startsWith("--")) {
-                commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender,
+                this.reply(commandSender, this.localizationManager.resolveComponent(commandSender,
                         WorldLocalizationEntry.COMMAND_WORLD_GROUP_CREATE_USAGE));
                 return Optional.empty();
             }
@@ -293,7 +303,7 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
         final Optional<WorldGroup> optionalParent = this.resolveGroup(input);
 
         if (optionalParent.isEmpty()) {
-            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender,
+            this.reply(commandSender, this.localizationManager.resolveComponent(commandSender,
                             WorldLocalizationEntry.COMMAND_WORLD_GROUP_CREATE_PARENT_NOT_FOUND)
                     .replaceText(builder -> builder.matchLiteral(CreateCommand.PLACEHOLDER_INPUT).replacement(input)));
             return false;
@@ -311,7 +321,7 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
     private boolean rejectProperty(@NotNull final CommandSender commandSender,
                                    @NotNull final String property,
                                    @NotNull final String input) {
-        commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender,
+        this.reply(commandSender, this.localizationManager.resolveComponent(commandSender,
                         WorldLocalizationEntry.COMMAND_WORLD_GROUP_CREATE_INVALID_PROPERTY_VALUE)
                 .replaceText(builder -> builder.matchLiteral(CreateCommand.PLACEHOLDER_PROPERTY).replacement(property))
                 .replaceText(builder -> builder.matchLiteral(CreateCommand.PLACEHOLDER_INPUT).replacement(input)));
@@ -357,13 +367,21 @@ public class CreateCommand extends PaperCommand implements ArgumentTabCompleter 
                 ? String.valueOf(group.getId())
                 : properties.getOrDefault(CreateCommand.PROPERTY_PARENT, "-");
 
-        commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, localizationEntry)
+        this.reply(commandSender, this.localizationManager.resolveComponent(commandSender, localizationEntry)
                 .replaceText(builder -> builder.matchLiteral(CreateCommand.PLACEHOLDER_INPUT).replacement(input))
                 .replaceText(builder -> builder.matchLiteral(CreateCommand.PLACEHOLDER_PROPERTY).replacement(CreateCommand.PROPERTY_PARENT))
                 .replaceText(builder -> builder.matchLiteral(CreateCommand.PLACEHOLDER_GROUP_ID).replacement(String.valueOf(messageGroup.getId())))
                 .replaceText(builder -> builder.matchLiteral(CreateCommand.PLACEHOLDER_GROUP_NAME).replacement(messageGroup.getName()))
                 .replaceText(builder -> builder.matchLiteral(CreateCommand.PLACEHOLDER_GROUP_DISPLAY_NAME).replacement(messageGroup.getDisplayName()))
                 .replaceText(builder -> builder.matchLiteral(CreateCommand.PLACEHOLDER_COLORED_GROUP_DISPLAY_NAME).replacement(messageGroup.getColoredDisplayName())));
+    }
+
+    private void reply(@NotNull final CommandSender sender, @NotNull final Component message) {
+        if (sender instanceof final Player player && !this.scheduler.isEntityThread(player)) {
+            this.scheduler.runOnEntity(player, () -> player.sendMessage(message));
+            return;
+        }
+        sender.sendMessage(message);
     }
 
 }

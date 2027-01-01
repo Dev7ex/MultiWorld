@@ -6,15 +6,14 @@ import com.dev7ex.multiworld.api.inventory.menu.world.flag.WorldFlagSelectMenu;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.permission.MultiWorldPermission;
 import com.dev7ex.multiworld.api.user.WorldUser;
-import com.dev7ex.multiworld.api.util.PaginationUtil;
 import com.dev7ex.multiworld.api.util.OperationResult;
+import com.dev7ex.multiworld.api.util.PaginationUtil;
 import com.dev7ex.multiworld.api.world.WorldContext;
 import com.dev7ex.multiworld.api.world.flag.RuntimeWorldFlag;
 import com.dev7ex.multiworld.api.world.flag.WorldFlag;
 import com.dev7ex.multiworld.api.world.flag.WorldFlagCategory;
 import com.dev7ex.multiworld.api.world.flag.WorldFlagValue;
 import com.dev7ex.multiworld.api.world.flag.operation.WorldFlagOperation;
-import com.dev7ex.multiworld.command.world.support.CommandFeedback;
 import com.dev7ex.multiworld.inventory.menu.world.AbstractWorldContextMenu;
 import com.dev7ex.multiworld.inventory.menu.world.DefaultWorldRuntimeMenu;
 import com.dev7ex.multiworld.world.flag.WorldFlagPresentation;
@@ -39,7 +38,6 @@ public final class DefaultWorldFlagSelectMenu extends AbstractWorldContextMenu i
     private static final MultiWorldPermission PERMISSION = MultiWorldPermission.GUI_WORLD_FLAGS;
 
     private final WorldFlagPresentation presentation = new WorldFlagPresentation(this.plugin);
-    private final CommandFeedback feedback = new CommandFeedback(this.plugin);
     private int page = 1;
     private long revision;
     private boolean busy;
@@ -233,8 +231,8 @@ public final class DefaultWorldFlagSelectMenu extends AbstractWorldContextMenu i
                         this.clickSound();
                         this.onUpdate();
                     }, failure -> {
-                        this.feedback.send(super.getPlayer(), WorldFlagPresentation.failure(failure), Map.of(
-                                "%world_name%", this.context.getName(), "%flag%", flag.getKey().toString(), "%input%", flag.getKey().toString()));
+                        this.plugin.getLocalizationManager().sendMessage(super.getPlayer(), WorldFlagPresentation.failure(failure), Map.of(
+                                "world_name", this.context.getName(), "flag", flag.getKey().toString(), "input", flag.getKey().toString()));
                         super.getPlayer().playSound(Sound.sound().type(SoundEventKeys.BLOCK_NOTE_BLOCK_BASS).build());
                     });
                 });

@@ -6,8 +6,9 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
-import com.dev7ex.multiworld.command.world.support.CommandFeedback;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import org.bukkit.command.CommandSender;
+import org.bukkit.util.StringUtil;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -18,18 +19,18 @@ import java.util.Map;
 public class InfoCommand extends PaperCommand implements ArgumentTabCompleter {
 
     private final MultiWorldPlugin plugin;
-    private final CommandFeedback feedback;
+    private final WorldLocalizationManager localizationManager;
 
     public InfoCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
         this.plugin = plugin;
-        this.feedback = new CommandFeedback(plugin);
+        this.localizationManager = plugin.getLocalizationManager();
     }
 
     @Override
     public void execute(@NotNull final CommandSender sender, @NotNull final PaperCommandArgument[] arguments) {
         if (arguments.length != 3) {
-            this.feedback.send(sender, WorldLocalizationEntry.COMMAND_WORLD_LANGUAGE_INFO_USAGE);
+            this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_WORLD_LANGUAGE_INFO_USAGE);
             return;
         }
         final String input = arguments[2].asString();
@@ -38,11 +39,11 @@ public class InfoCommand extends PaperCommand implements ArgumentTabCompleter {
                 .filter(value -> value.toString().equalsIgnoreCase(input) || value.toLanguageTag().equalsIgnoreCase(input))
                 .findFirst().orElse(null);
         if (locale == null) {
-            this.feedback.send(sender, WorldLocalizationEntry.COMMAND_RESULT_LANGUAGE_UNKNOWN, Map.of("%input%", input));
+            this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_RESULT_LANGUAGE_UNKNOWN, Map.of("input", input));
             return;
         }
-        this.feedback.send(sender, WorldLocalizationEntry.COMMAND_RESULT_LANGUAGE_INFO,
-                Map.of("%input%", locale.getDisplayName(registry.resolveLocale(sender)), "%locale%", locale.toString()));
+        this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_RESULT_LANGUAGE_INFO,
+                Map.of("input", locale.getDisplayName(registry.resolveLocale(sender)), "locale", locale.toString()));
         final var configuration = registry.resolveConfiguration(locale);
         final var localization = this.plugin.getLocalizationManager();
         final String path = WorldLocalizationEntry.COMMAND_WORLD_LANGUAGE_INFO_MESSAGE.getKey() + ".1";
@@ -65,7 +66,11 @@ public class InfoCommand extends PaperCommand implements ArgumentTabCompleter {
 
     @Override
     public List<String> onTabComplete(@NotNull final CommandSender sender, @NotNull final PaperCommandArgument[] arguments) {
-        return arguments.length == 3 ? CommandFeedback.complete(this.plugin.getLocalizationRegistry().getTranslationConfigurations()
-                .keySet().stream().map(Locale::toString).toList(), arguments[2].asString()) : List.of();
+        return arguments.length == 3 ? this.plugin.getLocalizationRegistry().getTranslationConfigurations()
+                .keySet().stream().map(Locale::toString)
+                .filter(suggestion -> StringUtil.startsWithIgnoreCase(suggestion, arguments[2].asString()))
+                .distinct()
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList() : List.of();
     }
 }

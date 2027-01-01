@@ -130,6 +130,7 @@ public class DefaultWorldColorSelectMenu extends WorldInventoryMenu implements W
         super.setSlot(27, new InventorySlot(this.createItem(Material.SLIME_BALL,
                 WorldLocalizationEntry.ITEM_NAVIGATION_BACK_NAME,
                 WorldLocalizationEntry.ITEM_NAVIGATION_BACK_LORE, Map.of()), event -> this.openParent()));
+        super.registerNavigationSlot(27);
         super.setSlot(31, this.createItem(Material.PAPER,
                 WorldLocalizationEntry.INVENTORY_WORLD_COLOR_SELECT_ITEM_SELECTED_NAME,
                 WorldLocalizationEntry.INVENTORY_WORLD_COLOR_SELECT_ITEM_SELECTED_LORE,

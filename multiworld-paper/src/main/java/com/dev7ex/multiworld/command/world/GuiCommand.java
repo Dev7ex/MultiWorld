@@ -5,7 +5,9 @@ import com.dev7ex.multicommon.api.command.PaperCommandArgument;
 import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.EmptyTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
-import com.dev7ex.multiworld.api.inventory.menu.world.main.WorldAdminMainMenu;
+import com.dev7ex.multiworld.api.inventory.menu.WorldInventoryMenu;
+import com.dev7ex.multiworld.api.permission.MultiWorldPermission;
+import com.dev7ex.multiworld.inventory.menu.world.main.DefaultWorldGuestMainMenu;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.user.WorldUser;
@@ -22,11 +24,13 @@ import org.jetbrains.annotations.NotNull;
 @PaperCommandProperties(name = "gui", permission = "multiworld.command.world.gui")
 public class GuiCommand extends PaperCommand implements EmptyTabCompleter {
 
+    private final MultiWorldPlugin plugin;
     private final WorldLocalizationManager localizationManager;
     private final WorldUserRegistry userRegistry;
 
     public GuiCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
+        this.plugin = plugin;
         this.localizationManager = plugin.getLocalizationManager();
         this.userRegistry = plugin.getUserRegistry();
     }
@@ -44,16 +48,21 @@ public class GuiCommand extends PaperCommand implements EmptyTabCompleter {
             return;
         }
 
-        this.userRegistry.find(player.getUniqueId()).ifPresentOrElse(user -> {
-
-            final WorldAdminMainMenu worldAdminMainMenu = new DefaultWorldAdminMainMenu(player,
-                    this.localizationManager.resolveComponent(player, WorldLocalizationEntry.INVENTORY_WORLD_MAIN_ADMIN_TITLE),
-                    1);
-
-            ((WorldUser) user).openInventory(worldAdminMainMenu);
-
-        }, () -> {
-
+        this.plugin.getScheduler().runOnEntity(player, () -> {
+            if (!player.isOnline() || !MultiWorldPermission.COMMAND_WORLD_GUI.isGrantedTo(player)) return;
+            this.userRegistry.find(player.getUniqueId()).ifPresentOrElse(user -> {
+                final WorldInventoryMenu menu;
+                if (MultiWorldPermission.GUI_WORLD_ADMIN.isGrantedTo(player)) {
+                    menu = new DefaultWorldAdminMainMenu(player, this.localizationManager.resolveComponent(
+                            player, WorldLocalizationEntry.INVENTORY_WORLD_MAIN_ADMIN_TITLE), 1);
+                } else {
+                    menu = new DefaultWorldGuestMainMenu(player, this.localizationManager.resolveComponent(
+                            player, WorldLocalizationEntry.INVENTORY_WORLD_MAIN_GUEST_TITLE), 1);
+                }
+                ((WorldUser) user).openInventory(menu);
+            }, () -> player.sendMessage(this.localizationManager.resolveComponent(player,
+                    WorldLocalizationEntry.MESSAGE_NO_PLAYER_FOUND)
+                    .replaceText(builder -> builder.matchLiteral("%player_name%").replacement(player.getName()))));
         });
     }
 

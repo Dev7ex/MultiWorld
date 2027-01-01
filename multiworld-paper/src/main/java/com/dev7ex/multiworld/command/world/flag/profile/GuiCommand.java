@@ -13,11 +13,11 @@ import com.dev7ex.multiworld.api.user.WorldUser;
 import com.dev7ex.multiworld.api.user.WorldUserRegistry;
 import com.dev7ex.multiworld.api.world.WorldContext;
 import com.dev7ex.multiworld.api.world.WorldRegistry;
-import com.dev7ex.multiworld.command.world.support.CommandFeedback;
 import com.dev7ex.multiworld.inventory.menu.world.flag.DefaultWorldFlagProfileMenu;
 import com.dev7ex.multiworld.inventory.menu.world.flag.DefaultWorldFlagSelectMenu;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.util.StringUtil;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -34,7 +34,6 @@ public class GuiCommand extends PaperCommand implements ArgumentTabCompleter {
     private final WorldUserRegistry userRegistry;
     private final WorldScheduler scheduler;
     private final WorldLocalizationManager localizationManager;
-    private final CommandFeedback feedback;
 
     public GuiCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
@@ -42,38 +41,37 @@ public class GuiCommand extends PaperCommand implements ArgumentTabCompleter {
         this.userRegistry = plugin.getUserRegistry();
         this.scheduler = plugin.getScheduler();
         this.localizationManager = plugin.getLocalizationManager();
-        this.feedback = new CommandFeedback(plugin);
     }
 
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
         if (!(commandSender instanceof final Player player)) {
-            this.feedback.send(commandSender, WorldLocalizationEntry.MESSAGE_NO_CONSOLE_COMMAND, Map.of("%command_name%", "/world flag profile gui"));
+            this.localizationManager.sendMessage(commandSender, WorldLocalizationEntry.MESSAGE_NO_CONSOLE_COMMAND, Map.of("command_name", "/world flag profile gui"));
             return;
         }
         if (arguments.length != 4) {
-            this.feedback.send(commandSender, WorldLocalizationEntry.COMMAND_WORLD_FLAG_PROFILE_GUI_USAGE);
+            this.localizationManager.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_WORLD_FLAG_PROFILE_GUI_USAGE);
             return;
         }
         final WorldContext context = this.worldRegistry.find(arguments[3].asString()).orElse(null);
         if (context == null) {
-            this.feedback.send(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS, Map.of("%world_name%", arguments[3].asString()));
+            this.localizationManager.sendMessage(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS, Map.of("world_name", arguments[3].asString()));
             return;
         }
         this.scheduler.runOnEntity(player, () -> {
             if (!MultiWorldPermission.COMMAND_WORLD_FLAG_PROFILE_GUI.isGrantedTo(player)
                     || !MultiWorldPermission.GUI_WORLD_FLAGS.isGrantedTo(player) || !MultiWorldPermission.GUI_WORLD_FLAG_PROFILES.isGrantedTo(player)) {
-                this.feedback.send(player, WorldLocalizationEntry.MESSAGE_NO_PERMISSION);
+                this.localizationManager.sendMessage(player, WorldLocalizationEntry.MESSAGE_NO_PERMISSION);
                 return;
             }
             if (this.worldRegistry.find(context.getKey()).orElse(null) != context) {
-                this.feedback.send(player, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS, Map.of("%world_name%", context.getName()));
+                this.localizationManager.sendMessage(player, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS, Map.of("world_name", context.getName()));
                 return;
             }
             final WorldUser user = this.userRegistry.find(player.getUniqueId())
                     .filter(WorldUser.class::isInstance).map(WorldUser.class::cast).orElse(null);
             if (user == null || user.getEntity() == null) {
-                this.feedback.send(player, WorldLocalizationEntry.COMMAND_RESULT_OPERATION_FAILED);
+                this.localizationManager.sendMessage(player, WorldLocalizationEntry.COMMAND_RESULT_OPERATION_FAILED);
                 return;
             }
             final DefaultWorldFlagSelectMenu flagMenu = new DefaultWorldFlagSelectMenu(user, this.localizationManager.resolveComponent(player,
@@ -88,7 +86,11 @@ public class GuiCommand extends PaperCommand implements ArgumentTabCompleter {
     @Override
     public @NotNull List<String> onTabComplete(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
         return arguments.length == 4 && commandSender instanceof Player
-                ? CommandFeedback.complete(this.worldRegistry.getWorlds().stream().map(WorldContext::getName).toList(), arguments[3].asString()) : List.of();
+                ? this.worldRegistry.getWorlds().stream().map(WorldContext::getName)
+                .filter(suggestion -> StringUtil.startsWithIgnoreCase(suggestion, arguments[3].asString()))
+                .distinct()
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList() : List.of();
     }
 
 }

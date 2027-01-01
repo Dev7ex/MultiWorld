@@ -114,6 +114,7 @@ public class DefaultWorldBackupDeleteMenu extends WorldInventoryMenu implements 
         super.setSlot(11, new InventorySlot(this.createItem(Material.GRAY_DYE,
                 WorldLocalizationEntry.INVENTORY_WORLD_BACKUP_DELETE_ITEM_CANCEL_NAME,
                 WorldLocalizationEntry.INVENTORY_WORLD_BACKUP_DELETE_ITEM_CANCEL_LORE, Map.of()), event -> this.openParent()));
+        super.registerNavigationSlot(11);
         super.setSlot(13, this.createItem(Material.WRITABLE_BOOK,
                 WorldLocalizationEntry.INVENTORY_WORLD_BACKUP_DELETE_ITEM_BACKUP_NAME,
                 WorldLocalizationEntry.INVENTORY_WORLD_BACKUP_DELETE_ITEM_BACKUP_LORE, placeholders));

@@ -15,11 +15,12 @@ import com.dev7ex.multiworld.api.world.flag.WorldFlag;
 import com.dev7ex.multiworld.api.world.flag.WorldFlagManager;
 import com.dev7ex.multiworld.api.world.flag.WorldFlagRegistry;
 import com.dev7ex.multiworld.api.world.flag.WorldFlagValue;
-import com.dev7ex.multiworld.command.world.support.CommandFeedback;
 import com.dev7ex.multiworld.world.flag.WorldFlagPresentation;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.util.StringUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -27,6 +28,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * @author Dev7ex
@@ -41,7 +44,7 @@ public class InfoCommand extends PaperCommand implements ArgumentTabCompleter {
     private final WorldScheduler scheduler;
     private final MultiWorldConfiguration configuration;
     private final WorldLocalizationManager localizationManager;
-    private final CommandFeedback feedback;
+    private final Logger logger;
     private final WorldFlagPresentation presentation;
 
     public InfoCommand(@NotNull final MultiWorldPlugin plugin) {
@@ -52,14 +55,14 @@ public class InfoCommand extends PaperCommand implements ArgumentTabCompleter {
         this.scheduler = plugin.getScheduler();
         this.configuration = plugin.getConfiguration();
         this.localizationManager = plugin.getLocalizationManager();
-        this.feedback = new CommandFeedback(plugin);
+        this.logger = plugin.getLogger();
         this.presentation = new WorldFlagPresentation(plugin);
     }
 
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
         if (arguments.length != 3 && arguments.length != 4) {
-            this.feedback.send(commandSender, WorldLocalizationEntry.COMMAND_WORLD_FLAG_INFO_USAGE);
+            this.localizationManager.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_WORLD_FLAG_INFO_USAGE);
             return;
         }
         final WorldContext context = arguments.length == 4 ? this.findWorld(commandSender, arguments[2].asString()) : null;
@@ -74,7 +77,8 @@ public class InfoCommand extends PaperCommand implements ArgumentTabCompleter {
             try {
                 this.showInfo(commandSender, context, flag);
             } catch (final RuntimeException exception) {
-                this.feedback.failure(commandSender, exception);
+                this.logger.log(Level.WARNING, "World command operation failed", exception);
+                this.localizationManager.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_RESULT_OPERATION_FAILED);
             }
         });
     }
@@ -82,23 +86,28 @@ public class InfoCommand extends PaperCommand implements ArgumentTabCompleter {
     private void showInfo(@NotNull final CommandSender sender, @Nullable final WorldContext context, @NotNull final WorldFlag<?> flag) {
         final Entry entry = this.snapshot(context, flag);
         final String owner = this.flagRegistry.findOwner(flag.getKey()).map(plugin -> plugin.getName()).orElse("-");
-        this.feedback.respond(sender, () -> {
+        final Runnable response = () -> {
             sender.sendMessage(this.localizationManager.createHeader(sender, this.configuration.getPrefix()));
-            sender.sendMessage(this.feedback.text(sender, context == null
+            sender.sendMessage(this.localizationManager.resolveComponent(sender, context == null
                     ? WorldLocalizationEntry.COMMAND_WORLD_FLAG_INFO_MESSAGE : WorldLocalizationEntry.COMMAND_WORLD_FLAG_INFO_WORLD_MESSAGE,
-                    Map.of("%flag%", flag.getKey().toString(), "%world_name%", context == null ? "" : context.getName())));
+                    Map.of("flag", flag.getKey().toString(), "world_name", context == null ? "" : context.getName())));
             sender.sendMessage(this.presentation.description(sender, flag).color(NamedTextColor.GRAY));
-            sender.sendMessage(this.feedback.text(sender, WorldLocalizationEntry.COMMAND_WORLD_FLAG_INFO_METADATA, Map.of(
-                    "%owner%", owner, "%category%", flag.getCategory().name().toLowerCase(Locale.ROOT))));
+            sender.sendMessage(this.localizationManager.resolveComponent(sender, WorldLocalizationEntry.COMMAND_WORLD_FLAG_INFO_METADATA, Map.of(
+                    "owner", owner, "category", flag.getCategory().name().toLowerCase(Locale.ROOT))));
             sender.sendMessage(this.line(sender, entry));
-            sender.sendMessage(this.feedback.text(sender, WorldLocalizationEntry.COMMAND_RESULT_FLAG_DEFAULT, Map.of(
-                    "%input%", String.valueOf(flag.getDefaultValue()), "%type%", flag.getValueType().getSimpleName())));
+            sender.sendMessage(this.localizationManager.resolveComponent(sender, WorldLocalizationEntry.COMMAND_RESULT_FLAG_DEFAULT, Map.of(
+                    "input", String.valueOf(flag.getDefaultValue()), "type", flag.getValueType().getSimpleName())));
             if (!flag.getSuggestions().isEmpty()) {
-                sender.sendMessage(this.feedback.text(sender, WorldLocalizationEntry.COMMAND_WORLD_FLAG_INFO_VALUES,
-                        Map.of("%values%", String.join(", ", flag.getSuggestions()))));
+                sender.sendMessage(this.localizationManager.resolveComponent(sender, WorldLocalizationEntry.COMMAND_WORLD_FLAG_INFO_VALUES,
+                        Map.of("values", String.join(", ", flag.getSuggestions()))));
             }
             sender.sendMessage(this.localizationManager.createFooter(sender, this.configuration.getPrefix()));
-        });
+        };
+        if (sender instanceof final Player player && !this.scheduler.isEntityThread(player)) {
+            this.scheduler.runOnEntity(player, response);
+        } else {
+            response.run();
+        }
     }
 
     @Override
@@ -107,16 +116,24 @@ public class InfoCommand extends PaperCommand implements ArgumentTabCompleter {
         if (arguments.length == 3) {
             final List<String> values = new ArrayList<>(flags);
             this.worldRegistry.getWorlds().stream().map(WorldContext::getName).forEach(values::add);
-            return CommandFeedback.complete(values, arguments[2].asString());
+            return values.stream()
+                    .filter(suggestion -> StringUtil.startsWithIgnoreCase(suggestion, arguments[2].asString()))
+                    .distinct()
+                    .sorted(String.CASE_INSENSITIVE_ORDER)
+                    .toList();
         }
-        return arguments.length == 4 ? CommandFeedback.complete(flags, arguments[3].asString()) : List.of();
+        return arguments.length == 4 ? flags.stream()
+                .filter(suggestion -> StringUtil.startsWithIgnoreCase(suggestion, arguments[3].asString()))
+                .distinct()
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList() : List.of();
     }
 
     @Nullable
     private WorldContext findWorld(@NotNull final CommandSender sender, @NotNull final String name) {
         final WorldContext context = this.worldRegistry.find(name).orElse(null);
         if (context == null) {
-            this.feedback.send(sender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS, Map.of("%world_name%", name));
+            this.localizationManager.sendMessage(sender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS, Map.of("world_name", name));
         }
         return context;
     }
@@ -125,7 +142,7 @@ public class InfoCommand extends PaperCommand implements ArgumentTabCompleter {
     private WorldFlag<?> findFlag(@NotNull final CommandSender sender, @NotNull final String name) {
         final WorldFlag<?> flag = this.flagRegistry.find(name).orElse(null);
         if (flag == null) {
-            this.feedback.send(sender, WorldLocalizationEntry.COMMAND_RESULT_FLAG_UNKNOWN, Map.of("%input%", name));
+            this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_RESULT_FLAG_UNKNOWN, Map.of("input", name));
         }
         return flag;
     }

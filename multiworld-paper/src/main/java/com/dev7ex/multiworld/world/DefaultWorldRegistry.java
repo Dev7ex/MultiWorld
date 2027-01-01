@@ -47,10 +47,11 @@ public class DefaultWorldRegistry extends DefaultWorldModule implements WorldReg
                     .find(worldContext.getGroupId())
                     .orElseGet(this.groupRegistry::getDefaultGroup);
 
+            final boolean groupChanged = worldContext.getGroupId() != group.getId();
             worldContext.setGroup(group);
             worldContext.setDirectory(new WorldDirectory(super.getMultiWorldApi().getWorldResolver().resolveDirectory(worldContext)));
 
-            this.repository.update(worldContext, WorldProperty.GROUP_ID, group.getId());
+            if (groupChanged) this.repository.update(worldContext, WorldProperty.GROUP_ID, group.getId());
             this.register(worldContext);
         });
 

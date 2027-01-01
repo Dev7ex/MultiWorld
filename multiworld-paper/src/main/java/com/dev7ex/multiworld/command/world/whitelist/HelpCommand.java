@@ -6,7 +6,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
-import com.dev7ex.multiworld.command.world.support.CommandFeedback;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 
@@ -18,12 +18,12 @@ import java.util.stream.IntStream;
 public class HelpCommand extends PaperCommand implements ArgumentTabCompleter {
 
     private final MultiWorldPlugin plugin;
-    private final CommandFeedback feedback;
+    private final WorldLocalizationManager localizationManager;
 
     public HelpCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
         this.plugin = plugin;
-        this.feedback = new CommandFeedback(plugin);
+        this.localizationManager = plugin.getLocalizationManager();
     }
 
     @Override
@@ -35,11 +35,11 @@ public class HelpCommand extends PaperCommand implements ArgumentTabCompleter {
             page = arguments.length > 2 && arguments[1].asString().equalsIgnoreCase("help")
                     ? Integer.parseInt(arguments[2].asString()) : 1;
         } catch (final NumberFormatException exception) {
-            this.feedback.send(sender, WorldLocalizationEntry.MESSAGE_PAGINATION_NOT_FOUND, Map.of("%page%", arguments[2].asString()));
+            this.localizationManager.sendMessage(sender, WorldLocalizationEntry.MESSAGE_PAGINATION_NOT_FOUND, Map.of("page", arguments[2].asString()));
             return;
         }
         if (page < 1 || page > max) {
-            this.feedback.send(sender, WorldLocalizationEntry.MESSAGE_PAGINATION_OUT_OF_RANGE, Map.of("%maximum_pages%", String.valueOf(max)));
+            this.localizationManager.sendMessage(sender, WorldLocalizationEntry.MESSAGE_PAGINATION_OUT_OF_RANGE, Map.of("maximum_pages", String.valueOf(max)));
             return;
         }
         sender.sendMessage(localization.createHeader(sender, this.plugin.getConfiguration().getPrefix()));

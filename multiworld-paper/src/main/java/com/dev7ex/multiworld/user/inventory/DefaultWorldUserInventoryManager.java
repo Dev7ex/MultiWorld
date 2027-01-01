@@ -8,11 +8,13 @@ import com.dev7ex.multiworld.api.world.flag.BuiltinWorldFlags;
 import com.dev7ex.multiworld.api.world.flag.WorldFlagValue;
 import com.dev7ex.multiworld.api.world.group.WorldGroup;
 import com.dev7ex.multiworld.world.flag.WorldGameModePolicy;
+import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -27,10 +29,13 @@ import java.util.logging.Level;
 public class DefaultWorldUserInventoryManager implements WorldUserInventoryManager {
 
     private final MultiWorldApi multiWorldApi;
+    private final WorldUserInventoryFactory inventoryFactory;
     private final Set<UUID> switching = ConcurrentHashMap.newKeySet();
 
     public DefaultWorldUserInventoryManager(@NotNull final MultiWorldApi multiWorldApi) {
         this.multiWorldApi = multiWorldApi;
+        this.inventoryFactory = Objects.requireNonNull(multiWorldApi.getUserInventoryFactory(),
+                "World user inventory factory has not been registered");
     }
 
     @Override
@@ -105,7 +110,7 @@ public class DefaultWorldUserInventoryManager implements WorldUserInventoryManag
                 return;
             }
 
-            this.switchScope(player, registry, active, target);
+            this.switchScope(player, registry, active, target, restoreDefaultGameMode);
 
         } catch (final RuntimeException exception) {
             this.multiWorldApi.getLogger().log(Level.SEVERE,
@@ -135,7 +140,8 @@ public class DefaultWorldUserInventoryManager implements WorldUserInventoryManag
     }
 
     private void switchScope(@NotNull final Player player, @NotNull final WorldUserInventoryRegistry registry,
-                             @NotNull final WorldUserInventoryScope from, @NotNull final WorldUserInventoryScope to) {
+                             @NotNull final WorldUserInventoryScope from, @NotNull final WorldUserInventoryScope to,
+                             final boolean restoreDefaultGameMode) {
         // Closing the old container prevents cursor items from bypassing the scope.
         player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
         final var cursor = player.getItemOnCursor();
@@ -144,28 +150,29 @@ public class DefaultWorldUserInventoryManager implements WorldUserInventoryManag
         }
 
         final UUID uniqueId = player.getUniqueId();
-        final WorldUserInventoryFactory factory = this.multiWorldApi.getUserInventoryFactory();
-        final WorldUserInventory previous = factory.create(player, from);
+        final WorldUserInventory live = this.inventoryFactory.create(player, from);
+        final GameMode previousMarker = WorldGameModePolicy.remembered(this.multiWorldApi, player);
+        final GameMode personal = WorldGameModePolicy.personal(this.multiWorldApi, player, restoreDefaultGameMode);
+        final WorldUserInventory previous = this.withGameMode(live, personal);
         final WorldUserInventory next = registry.find(uniqueId, to)
-                .orElseGet(() -> factory.createEmpty(uniqueId, to));
+                .orElseGet(() -> this.inventoryFactory.createEmpty(uniqueId, to));
+        final var configured = WorldGameModePolicy.configured(this.multiWorldApi, player);
+        final WorldUserInventory target = this.withGameMode(next, configured.orElse(next.getState().gameMode()));
 
         registry.beginSwitch(previous, next);
 
         try {
-            next.apply(player);
-            // Explicit/inherited game-mode flags have priority over stored personal modes.
-            WorldGameModePolicy.apply(this.multiWorldApi, player, false);
-            if (this.multiWorldApi.getWorldRegistry().find(player.getWorld())
-                    .flatMap(context -> WorldGameModePolicy.configured(this.multiWorldApi, context))
-                    .filter(mode -> mode != player.getGameMode()).isPresent()) {
-                throw new IllegalStateException("Configured game mode could not be applied");
-            }
+            // Persist only the personal mode. Apply the destination's effective mode once.
+            target.apply(player);
+            WorldGameModePolicy.remember(this.multiWorldApi, player,
+                    configured.isPresent() ? next.getState().gameMode() : null);
             player.saveData();
         } catch (final RuntimeException exception) {
             // Keep the durable pending marker. No automatic replay can safely determine
             // whether the vanilla player data had already been saved before the failure.
             try {
-                previous.apply(player);
+                live.apply(player);
+                WorldGameModePolicy.remember(this.multiWorldApi, player, previousMarker);
                 player.saveData();
             } catch (final RuntimeException rollbackException) {
                 exception.addSuppressed(rollbackException);
@@ -173,6 +180,12 @@ public class DefaultWorldUserInventoryManager implements WorldUserInventoryManag
             throw exception;
         }
         registry.completeSwitch(uniqueId);
+    }
+
+    @NotNull
+    private WorldUserInventory withGameMode(@NotNull final WorldUserInventory inventory, @NotNull final GameMode gameMode) {
+        return this.inventoryFactory.create(inventory.getUniqueId(), inventory.getScope(), inventory.getContents(),
+                inventory.getEnderChestContents(), inventory.getState().withGameMode(gameMode));
     }
 
 }

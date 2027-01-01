@@ -160,6 +160,7 @@ public class DefaultWorldAdminMainMenu extends WorldInventoryMenu implements Wor
         this.action(DefaultWorldAdminMainMenu.CLOSE_MENU_SLOT, Material.SLIME_BALL,
                 WorldLocalizationEntry.ITEM_NAVIGATION_CLOSE_NAME, WorldLocalizationEntry.ITEM_NAVIGATION_CLOSE_LORE,
                 Map.of(), () -> this.schedule(player, null, player::closeInventory));
+        super.registerNavigationSlot(DefaultWorldAdminMainMenu.CLOSE_MENU_SLOT);
 
         this.populateFilter(player);
         this.populatePageButton(player, snapshot, true);
@@ -550,7 +551,7 @@ public class DefaultWorldAdminMainMenu extends WorldInventoryMenu implements Wor
     private void schedule(@NotNull final Player player, @Nullable final MultiWorldPermission permission,
                           @NotNull final Runnable action) {
         this.plugin.getScheduler().runOnEntity(player, () -> {
-            if (!player.isOnline() || player.getOpenInventory().getTopInventory() != this.getInventory()) {
+            if (this.isDismissalRequested() || !player.isOnline() || player.getOpenInventory().getTopInventory() != this.getInventory()) {
                 return;
             }
             if (permission != null && permission.isDeniedTo(player)) {

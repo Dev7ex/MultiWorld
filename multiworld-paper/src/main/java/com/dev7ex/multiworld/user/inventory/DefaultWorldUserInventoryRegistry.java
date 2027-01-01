@@ -17,10 +17,13 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
@@ -35,6 +38,9 @@ public class DefaultWorldUserInventoryRegistry extends DefaultWorldModule implem
     private static final String DIRECTORY_NAME = "inventory";
 
     private final Map<UUID, UserInventories> users = new ConcurrentHashMap<>();
+    private static final long PRELOAD_EXPIRY = TimeUnit.SECONDS.toNanos(60);
+    private static final int MAX_PRELOADS = 256;
+    private final Map<UUID, PreparedInventory> prepared = new ConcurrentHashMap<>();
     private volatile JsonWorldUserInventoryStorage storage;
 
     public DefaultWorldUserInventoryRegistry(@NotNull final MultiWorldApi multiWorldApi) {
@@ -45,7 +51,8 @@ public class DefaultWorldUserInventoryRegistry extends DefaultWorldModule implem
     public void onEnable() {
         this.storage = new JsonWorldUserInventoryStorage(
                 new File(super.getMultiWorldApi().getDataFolder(), DefaultWorldUserInventoryRegistry.DIRECTORY_NAME),
-                super.getMultiWorldApi().getUserInventoryFactory()
+                Objects.requireNonNull(super.getMultiWorldApi().getUserInventoryFactory(),
+                        "World user inventory factory has not been registered")
         );
 
         for (final Player player : Bukkit.getOnlinePlayers()) {
@@ -60,6 +67,7 @@ public class DefaultWorldUserInventoryRegistry extends DefaultWorldModule implem
 
     @Override
     public void onDisable() {
+        this.prepared.clear();
         this.users.clear();
     }
 
@@ -68,23 +76,18 @@ public class DefaultWorldUserInventoryRegistry extends DefaultWorldModule implem
         if (this.users.containsKey(uniqueId)) {
             return;
         }
-        final CompletableFuture<JsonWorldUserInventoryStorage.Snapshot> future = new CompletableFuture<>();
-
-        this.execute(() -> {
-            try {
-                future.complete(this.storage.read(uniqueId));
-
-            } catch (final IOException | RuntimeException exception) {
-                future.completeExceptionally(exception);
-            }
-        });
+        final PreparedInventory preload = this.prepared.remove(uniqueId);
+        final CompletableFuture<JsonWorldUserInventoryStorage.Snapshot> future =
+                preload != null && System.nanoTime() - preload.createdAt() < PRELOAD_EXPIRY
+                        ? preload.future() : this.readAsync(uniqueId);
         final JsonWorldUserInventoryStorage.Snapshot snapshot;
-
         try {
-            snapshot = future.join();
-
-        } catch (final CompletionException exception) {
-            throw new IllegalStateException(String.format("Can't read the inventories of %s", uniqueId), exception.getCause());
+            snapshot = future.get(5L, TimeUnit.SECONDS);
+        } catch (final InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Inventory read interrupted: " + uniqueId, exception);
+        } catch (final ExecutionException | TimeoutException exception) {
+            throw new IllegalStateException("Can't read the inventories of " + uniqueId, exception);
         }
         final UserInventories user = new UserInventories(snapshot.getActiveScope());
 
@@ -93,7 +96,33 @@ public class DefaultWorldUserInventoryRegistry extends DefaultWorldModule implem
     }
 
     @Override
+    public synchronized void preload(@NotNull final UUID uniqueId) {
+        final long now = System.nanoTime();
+        this.prepared.entrySet().removeIf(entry -> now - entry.getValue().createdAt() >= PRELOAD_EXPIRY);
+        if (!this.isLoaded(uniqueId) && this.prepared.size() < MAX_PRELOADS) {
+            this.prepared.computeIfAbsent(uniqueId, id -> new PreparedInventory(now, this.readAsync(id)));
+        }
+    }
+
+    private CompletableFuture<JsonWorldUserInventoryStorage.Snapshot> readAsync(@NotNull final UUID uniqueId) {
+        final CompletableFuture<JsonWorldUserInventoryStorage.Snapshot> future = new CompletableFuture<>();
+        this.execute(() -> {
+            try {
+                future.complete(this.storage.read(uniqueId));
+            } catch (final IOException | RuntimeException exception) {
+                future.completeExceptionally(exception);
+            }
+        });
+        return future;
+    }
+
+    private record PreparedInventory(long createdAt,
+                                     CompletableFuture<JsonWorldUserInventoryStorage.Snapshot> future) {
+    }
+
+    @Override
     public void unload(@NotNull final UUID uniqueId) {
+        this.prepared.remove(uniqueId);
         this.users.remove(uniqueId);
     }
 

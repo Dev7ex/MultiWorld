@@ -151,6 +151,7 @@ public class DefaultWorldGeneratorSelectMenu extends WorldInventoryMenu implemen
                 WorldLocalizationEntry.ITEM_NAVIGATION_BACK_NAME,
                 WorldLocalizationEntry.ITEM_NAVIGATION_BACK_LORE,
                 Map.of(), this::openParent));
+        super.registerNavigationSlot(BACK_SLOT);
 
         super.setSlot(DEFAULT_GENERATOR_SLOT, this.createGeneratorSlot(player, DEFAULT_GENERATOR, Material.GRASS_BLOCK,
                 WorldLocalizationEntry.INVENTORY_WORLD_GENERATOR_SELECT_ITEM_DEFAULT_GENERATOR_NAME,
@@ -234,7 +235,7 @@ public class DefaultWorldGeneratorSelectMenu extends WorldInventoryMenu implemen
     private void openParent() {
         final Player player = super.getPlayer();
         final Runnable action = () -> {
-            if (!player.isOnline()) {
+            if (this.isDismissalRequested() || !player.isOnline()) {
                 return;
             }
 

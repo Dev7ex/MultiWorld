@@ -11,7 +11,10 @@ import com.dev7ex.multiworld.api.world.group.WorldGroup;
 import com.dev7ex.multiworld.api.world.group.WorldGroupManager;
 import com.dev7ex.multiworld.api.world.group.WorldGroupRegistry;
 import com.dev7ex.multiworld.api.world.group.operation.WorldGroupDeleteOperation;
+import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import com.dev7ex.multiworld.api.scheduler.WorldScheduler;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
@@ -30,6 +33,7 @@ import java.util.stream.Stream;
 @PaperCommandProperties(name = "delete", permission = "multiworld.command.world.group.delete")
 public class DeleteCommand extends PaperCommand implements ArgumentTabCompleter {
 
+    private final WorldScheduler scheduler;
     private final WorldLocalizationManager localizationManager;
     private final WorldGroupManager groupManager;
     private final WorldGroupRegistry groupRegistry;
@@ -37,6 +41,7 @@ public class DeleteCommand extends PaperCommand implements ArgumentTabCompleter 
 
     public DeleteCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
+        this.scheduler = plugin.getScheduler();
         this.localizationManager = plugin.getLocalizationManager();
         this.groupManager = plugin.getGroupManager();
         this.groupRegistry = plugin.getGroupRegistry();
@@ -45,8 +50,13 @@ public class DeleteCommand extends PaperCommand implements ArgumentTabCompleter 
 
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
+        if (!this.scheduler.isGlobalThread()) {
+            this.scheduler.runGlobal(() -> this.execute(commandSender, arguments));
+            return;
+        }
+
         if (arguments.length != 3) {
-            commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_DELETE_USAGE));
+            this.reply(commandSender, this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_DELETE_USAGE));
             return;
         }
         final String groupArgument = arguments[2].asString();
@@ -65,7 +75,7 @@ public class DeleteCommand extends PaperCommand implements ArgumentTabCompleter 
                 this.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_DELETE_FAILED, group, groupArgument);
             }
 
-        }, () -> commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_DELETE_NOT_FOUND)
+        }, () -> this.reply(commandSender, this.localizationManager.resolveComponent(commandSender, WorldLocalizationEntry.COMMAND_WORLD_GROUP_DELETE_NOT_FOUND)
                 .replaceText(builder -> builder.matchLiteral("%input%").replacement(groupArgument))));
     }
 
@@ -118,12 +128,20 @@ public class DeleteCommand extends PaperCommand implements ArgumentTabCompleter 
                              @NotNull final WorldLocalizationEntry localizationEntry,
                              @NotNull final WorldGroup group,
                              @NotNull final String input) {
-        commandSender.sendMessage(this.localizationManager.resolveComponent(commandSender, localizationEntry)
+        this.reply(commandSender, this.localizationManager.resolveComponent(commandSender, localizationEntry)
                 .replaceText(builder -> builder.matchLiteral("%input%").replacement(input))
                 .replaceText(builder -> builder.matchLiteral("%group_id%").replacement(String.valueOf(group.getId())))
                 .replaceText(builder -> builder.matchLiteral("%group_name%").replacement(group.getName()))
                 .replaceText(builder -> builder.matchLiteral("%group_display_name%").replacement(group.getDisplayName()))
                 .replaceText(builder -> builder.matchLiteral("%colored_group_display_name%").replacement(group.getColoredDisplayName())));
+    }
+
+    private void reply(@NotNull final CommandSender sender, @NotNull final Component message) {
+        if (sender instanceof final Player player && !this.scheduler.isEntityThread(player)) {
+            this.scheduler.runOnEntity(player, () -> player.sendMessage(message));
+            return;
+        }
+        sender.sendMessage(message);
     }
 
 }

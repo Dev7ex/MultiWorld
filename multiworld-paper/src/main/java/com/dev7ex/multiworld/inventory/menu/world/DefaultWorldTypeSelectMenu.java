@@ -119,6 +119,7 @@ public class DefaultWorldTypeSelectMenu extends WorldInventoryMenu implements Wo
             player.playSound(Sound.sound().type(SoundEventKeys.UI_BUTTON_CLICK).build());
             this.openParent();
         }));
+        super.registerNavigationSlot(DefaultWorldTypeSelectMenu.BACK_SLOT);
     }
 
     @NotNull
@@ -145,7 +146,7 @@ public class DefaultWorldTypeSelectMenu extends WorldInventoryMenu implements Wo
     private void openParent() {
         final Player player = super.getPlayer();
         final Runnable action = () -> {
-            if (!player.isOnline()) {
+            if (this.isDismissalRequested() || !player.isOnline()) {
                 return;
             }
 

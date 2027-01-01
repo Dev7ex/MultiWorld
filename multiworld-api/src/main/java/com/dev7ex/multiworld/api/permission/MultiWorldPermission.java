@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 public enum MultiWorldPermission {
 
     // World administration GUI (operations without a command equivalent)
+    GUI_WORLD_ADMIN("multiworld.gui.world.admin", PermissionDefault.OP),
     GUI_WORLD_APPEARANCE("multiworld.gui.world.appearance", PermissionDefault.OP),
     GUI_WORLD_FLAGS("multiworld.gui.world.flags", PermissionDefault.OP),
     GUI_WORLD_FLAG_PROFILES("multiworld.gui.world.flags.profiles", PermissionDefault.OP),

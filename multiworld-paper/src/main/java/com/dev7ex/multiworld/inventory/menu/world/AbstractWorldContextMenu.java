@@ -97,7 +97,7 @@ public abstract class AbstractWorldContextMenu extends WorldInventoryMenu {
     }
 
     protected final boolean visible() {
-        return super.getPlayer().isOnline() && super.getPlayer().getOpenInventory().getTopInventory() == this.getInventory();
+        return !this.isDismissalRequested() && super.getPlayer().isOnline() && super.getPlayer().getOpenInventory().getTopInventory() == this.getInventory();
     }
 
     protected final boolean allowed(@NotNull final MultiWorldPermission permission) {
@@ -158,6 +158,7 @@ public abstract class AbstractWorldContextMenu extends WorldInventoryMenu {
                 this.parent == null ? WorldLocalizationEntry.ITEM_NAVIGATION_CLOSE_NAME : WorldLocalizationEntry.ITEM_NAVIGATION_BACK_NAME,
                 this.parent == null ? WorldLocalizationEntry.ITEM_NAVIGATION_CLOSE_LORE : WorldLocalizationEntry.ITEM_NAVIGATION_BACK_LORE,
                 Map.of()), event -> this.back()));
+        super.registerNavigationSlot((this.rows - 1) * 9);
     }
 
     /** Adds a decorative separator without changing the controls below it. */

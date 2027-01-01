@@ -53,7 +53,7 @@ public abstract class AbstractWorldGroupMenu extends WorldInventoryMenu {
     @Override public final void onOpen(@NotNull final InventoryOpenEvent event) { this.onUpdate(); super.getPlayer().playSound(Sound.sound().type(SoundEventKeys.BLOCK_BARREL_OPEN).build()); }
 
     protected final boolean visible() {
-        return super.getPlayer().isOnline() && super.getPlayer().getOpenInventory().getTopInventory() == this.getInventory();
+        return !this.isDismissalRequested() && super.getPlayer().isOnline() && super.getPlayer().getOpenInventory().getTopInventory() == this.getInventory();
     }
 
     protected final boolean allowed(final MultiWorldPermission permission) {
@@ -91,6 +91,7 @@ public abstract class AbstractWorldGroupMenu extends WorldInventoryMenu {
                 this.parent == null ? WorldLocalizationEntry.ITEM_NAVIGATION_CLOSE_NAME : WorldLocalizationEntry.ITEM_NAVIGATION_BACK_NAME,
                 this.parent == null ? WorldLocalizationEntry.ITEM_NAVIGATION_CLOSE_LORE : WorldLocalizationEntry.ITEM_NAVIGATION_BACK_LORE,
                 Map.of(), event -> this.close());
+        super.registerNavigationSlot(45);
     }
 
     public final Component text(final WorldLocalizationEntry entry) {

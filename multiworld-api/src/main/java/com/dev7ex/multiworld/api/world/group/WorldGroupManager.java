@@ -11,6 +11,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 
 /**
+ * Mutating operations must run on the global server thread.
+ * Use WorldScheduler.runGlobal on regionized servers.
+ *
  * @author Dev7ex
  * @since 22.11.2026
  */

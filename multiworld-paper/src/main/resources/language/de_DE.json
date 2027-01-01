@@ -1542,7 +1542,7 @@
               "§7Registriert am: §a%registration_timestamp%",
               "§7Whitelist aktiv: %whitelist_enabled%",
               "§7Geladen: %loaded%",
-              ""
+              "§8[§eLinksklick§8] §7» Teleportieren"
             ]
           }
         }
@@ -2524,7 +2524,8 @@
               "name": "§7Abbrechen",
               "lore": [
                 "",
-                "§8[§eKlick§8] » §7Zurück zu den Backups",
+                "§8[§eLinksklick§8] » §7Zurück zu den Backups",
+                "§8[§eShift-Linksklick§8] » §7Menü vollständig schließen",
                 ""
               ]
             },
@@ -2612,6 +2613,7 @@
           "cancel-lore": [
             "",
             "§7Zurück ohne Änderungen.",
+            "§8[§eShift-Linksklick§8] » §7Menü vollständig schließen",
             ""
           ]
         },
@@ -3605,7 +3607,8 @@
         "",
         "§7Schließt dieses Menü",
         "",
-        "§8[§eKlick§8] » §7Menü schließen",
+        "§8[§eLinksklick§8] » §7Menü schließen",
+        "§8[§eShift-Linksklick§8] » §7Menü vollständig schließen",
         ""
       ]
     },
@@ -3661,7 +3664,8 @@
         "",
         "§7Kehrt zum vorherigen Menü zurück.",
         "",
-        "§8[§eKlick§8] » §7Zurück",
+        "§8[§eLinksklick§8] » §7Zurück",
+        "§8[§eShift-Linksklick§8] » §7Menü vollständig schließen",
         ""
       ]
     }

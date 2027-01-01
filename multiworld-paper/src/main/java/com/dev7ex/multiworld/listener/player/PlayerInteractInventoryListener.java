@@ -4,6 +4,7 @@ import com.dev7ex.multicommon.api.inventory.slot.InventorySlot;
 import com.dev7ex.multiworld.api.MultiWorldApi;
 import com.dev7ex.multiworld.api.event.MultiWorldListener;
 import com.dev7ex.multiworld.api.inventory.WorldInventoryHolder;
+import com.dev7ex.multiworld.api.inventory.menu.WorldInventoryMenu;
 import com.dev7ex.multiworld.inventory.menu.world.WorldTextInputMenu;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -15,6 +16,7 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
+import org.bukkit.inventory.Inventory;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -42,6 +44,8 @@ public class PlayerInteractInventoryListener extends MultiWorldListener {
         if (!(event.getInventory().getHolder(false) instanceof final WorldInventoryHolder inventoryHolder)) {
             return;
         }
+        event.setCancelled(true);
+        if (inventoryHolder instanceof final WorldInventoryMenu menu && menu.isDismissalRequested()) return;
         inventoryHolder.onClick(event);
         event.setCancelled(true);
         if (event.getRawSlot() < 0 || event.getRawSlot() >= event.getView().getTopInventory().getSize()) {
@@ -53,6 +57,20 @@ public class PlayerInteractInventoryListener extends MultiWorldListener {
         }
         final InventorySlot inventorySlot = inventoryHolder.getSlot(event.getRawSlot());
         if (inventorySlot == null) {
+            return;
+        }
+
+        if ((event.getClick() == ClickType.SHIFT_LEFT)
+                && (inventoryHolder instanceof final WorldInventoryMenu menu)
+                && menu.isNavigationSlot(event.getRawSlot())) {
+            menu.requestDismissal();
+            final Inventory inventory = event.getView().getTopInventory();
+
+            this.multiWorldApi.getScheduler().runOnEntity(player, () -> {
+                if (player.isOnline() && (player.getOpenInventory().getTopInventory() == inventory)) {
+                    player.closeInventory(InventoryCloseEvent.Reason.PLUGIN);
+                }
+            });
             return;
         }
 
@@ -107,6 +125,7 @@ public class PlayerInteractInventoryListener extends MultiWorldListener {
         if (!(event.getInventory().getHolder(false) instanceof final WorldInventoryHolder inventoryHolder)) {
             return;
         }
+        if (inventoryHolder instanceof final WorldInventoryMenu menu) menu.resetDismissal();
         super.getInventoryMenuRegistry().register(inventoryHolder);
         inventoryHolder.onOpen(event);
 

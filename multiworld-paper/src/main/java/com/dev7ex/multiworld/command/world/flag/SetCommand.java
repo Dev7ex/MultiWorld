@@ -6,6 +6,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.scheduler.WorldScheduler;
 import com.dev7ex.multiworld.api.world.WorldContext;
 import com.dev7ex.multiworld.api.world.WorldRegistry;
@@ -13,14 +14,16 @@ import com.dev7ex.multiworld.api.world.flag.WorldFlag;
 import com.dev7ex.multiworld.api.world.flag.WorldFlagManager;
 import com.dev7ex.multiworld.api.world.flag.WorldFlagRegistry;
 import com.dev7ex.multiworld.api.world.flag.operation.WorldFlagOperation;
-import com.dev7ex.multiworld.command.world.support.CommandFeedback;
 import com.dev7ex.multiworld.world.flag.WorldFlagPresentation;
 import org.bukkit.command.CommandSender;
+import org.bukkit.util.StringUtil;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * @author Dev7ex
@@ -33,7 +36,8 @@ public class SetCommand extends PaperCommand implements ArgumentTabCompleter {
     private final WorldFlagManager flagManager;
     private final WorldRegistry worldRegistry;
     private final WorldScheduler scheduler;
-    private final CommandFeedback feedback;
+    private final WorldLocalizationManager localizationManager;
+    private final Logger logger;
 
     public SetCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
@@ -41,23 +45,24 @@ public class SetCommand extends PaperCommand implements ArgumentTabCompleter {
         this.flagManager = plugin.getFlagManager();
         this.worldRegistry = plugin.getWorldRegistry();
         this.scheduler = plugin.getScheduler();
-        this.feedback = new CommandFeedback(plugin);
+        this.localizationManager = plugin.getLocalizationManager();
+        this.logger = plugin.getLogger();
     }
 
     @Override
     public void execute(@NotNull final CommandSender commandSender, @NotNull final PaperCommandArgument[] arguments) {
         if (arguments.length < 5) {
-            this.feedback.send(commandSender, WorldLocalizationEntry.COMMAND_WORLD_FLAG_SET_USAGE);
+            this.localizationManager.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_WORLD_FLAG_SET_USAGE);
             return;
         }
         final WorldContext context = this.worldRegistry.find(arguments[2].asString()).orElse(null);
         if (context == null) {
-            this.feedback.send(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS, Map.of("%world_name%", arguments[2].asString()));
+            this.localizationManager.sendMessage(commandSender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS, Map.of("world_name", arguments[2].asString()));
             return;
         }
         final WorldFlag<?> flag = this.flagRegistry.find(arguments[3].asString()).orElse(null);
         if (flag == null) {
-            this.feedback.send(commandSender, WorldLocalizationEntry.COMMAND_RESULT_FLAG_UNKNOWN, Map.of("%input%", arguments[3].asString()));
+            this.localizationManager.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_RESULT_FLAG_UNKNOWN, Map.of("input", arguments[3].asString()));
             return;
         }
         final String value = String.join(" ", Arrays.stream(arguments).skip(4).map(PaperCommandArgument::asString).toList());
@@ -65,7 +70,8 @@ public class SetCommand extends PaperCommand implements ArgumentTabCompleter {
             try {
                 this.modify(commandSender, context, flag, value);
             } catch (final RuntimeException exception) {
-                this.feedback.failure(commandSender, exception);
+                this.logger.log(Level.WARNING, "World command operation failed", exception);
+                this.localizationManager.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_RESULT_OPERATION_FAILED);
             }
         });
     }
@@ -74,11 +80,11 @@ public class SetCommand extends PaperCommand implements ArgumentTabCompleter {
                             @NotNull final WorldFlag<T> flag, @NotNull final String value) {
         final var manager = this.flagManager;
         manager.setFromString(context, flag, value).ifSuccessOrElse(current ->
-                this.feedback.send(commandSender, WorldLocalizationEntry.COMMAND_RESULT_FLAG_VALUE, Map.of(
-                        "%world_name%", context.getName(), "%flag%", WorldFlagPresentation.commandKey(flag), "%input%", flag.serialize(current.value()))),
-                failure -> this.feedback.send(commandSender, WorldFlagPresentation.failure(failure), Map.of(
-                        "%world_name%", context.getName(), "%flag%", WorldFlagPresentation.commandKey(flag),
-                        "%input%", failure == WorldFlagOperation.FLAG_NOT_REGISTERED ? flag.getKey().toString() : value)));
+                this.localizationManager.sendMessage(commandSender, WorldLocalizationEntry.COMMAND_RESULT_FLAG_VALUE, Map.of(
+                        "world_name", context.getName(), "flag", WorldFlagPresentation.commandKey(flag), "input", flag.serialize(current.value()))),
+                failure -> this.localizationManager.sendMessage(commandSender, WorldFlagPresentation.failure(failure), Map.of(
+                        "world_name", context.getName(), "flag", WorldFlagPresentation.commandKey(flag),
+                        "input", failure == WorldFlagOperation.FLAG_NOT_REGISTERED ? flag.getKey().toString() : value)));
     }
 
     @Override
@@ -89,7 +95,11 @@ public class SetCommand extends PaperCommand implements ArgumentTabCompleter {
             case 5 -> this.flagRegistry.find(arguments[3].asString()).map(WorldFlag::getSuggestions).orElse(List.of());
             default -> List.of();
         };
-        return arguments.length == 0 ? List.of() : CommandFeedback.complete(values, arguments[arguments.length - 1].asString());
+        return arguments.length == 0 ? List.of() : values.stream()
+                .filter(suggestion -> StringUtil.startsWithIgnoreCase(suggestion, arguments[arguments.length - 1].asString()))
+                .distinct()
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList();
     }
 
 }

@@ -39,6 +39,7 @@ public class DefaultWorldGroupManager implements WorldGroupManager {
                                                                          @Nullable final Integer parentId,
                                                                          @NotNull final String groupName,
                                                                          @NotNull final String creatorName) {
+        this.checkThread();
         final WorldGroupCreateOperation validation = this.validateCreate(groupId, parentId, groupName, creatorName);
 
         if (validation != null) {
@@ -52,6 +53,7 @@ public class DefaultWorldGroupManager implements WorldGroupManager {
     @Override
     @NotNull
     public OperationResult<WorldGroup, WorldGroupCreateOperation> create(@NotNull final WorldGroup group) {
+        this.checkThread();
         final WorldGroupCreateOperation validation = this.validateCreate(
                 group.getId(),
                 group.getParentId(),
@@ -93,6 +95,7 @@ public class DefaultWorldGroupManager implements WorldGroupManager {
     @Override
     @NotNull
     public OperationResult<WorldGroup, WorldGroupDeleteOperation> delete(final int groupId) {
+        this.checkThread();
         final WorldGroupRegistry groupRegistry = this.multiWorldApi.getGroupRegistry();
         final Optional<WorldGroup> optionalGroup = groupRegistry.find(groupId);
 
@@ -131,6 +134,7 @@ public class DefaultWorldGroupManager implements WorldGroupManager {
     public OperationResult<WorldGroup, WorldGroupModifyOperation> modify(
             final int groupId,
             @NotNull final Map<WorldGroupProperty, ?> properties) {
+        this.checkThread();
 
         final Optional<WorldGroup> optionalGroup = this.multiWorldApi.getGroupRegistry().find(groupId);
 
@@ -183,6 +187,7 @@ public class DefaultWorldGroupManager implements WorldGroupManager {
     @Override
     @NotNull
     public OperationResult<WorldGroup, WorldGroupMoveOperation> move(final int groupId, @Nullable final Integer parentId) {
+        this.checkThread();
         final WorldGroupRegistry groupRegistry = this.multiWorldApi.getGroupRegistry();
         final Optional<WorldGroup> optionalGroup = groupRegistry.find(groupId);
 
@@ -205,6 +210,12 @@ public class DefaultWorldGroupManager implements WorldGroupManager {
         this.multiWorldApi.getFlagManager().refreshGroups();
 
         return OperationResult.success(worldGroup);
+    }
+
+    private void checkThread() {
+        if (!this.multiWorldApi.getScheduler().isGlobalThread()) {
+            throw new IllegalStateException("World group operations require the global server thread");
+        }
     }
 
     // Group lifecycle validation

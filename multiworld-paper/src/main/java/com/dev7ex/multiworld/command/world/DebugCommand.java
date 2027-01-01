@@ -6,7 +6,7 @@ import com.dev7ex.multicommon.api.command.PaperCommandProperties;
 import com.dev7ex.multicommon.api.command.completer.EmptyTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
-import com.dev7ex.multiworld.command.world.support.CommandFeedback;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 
@@ -16,20 +16,20 @@ import java.util.logging.Level;
 public class DebugCommand extends PaperCommand implements EmptyTabCompleter {
 
     private final MultiWorldPlugin plugin;
-    private final CommandFeedback feedback;
+    private final WorldLocalizationManager localizationManager;
     private boolean enabled;
     private Level previousLevel;
 
     public DebugCommand(@NotNull final MultiWorldPlugin plugin) {
         super(plugin);
         this.plugin = plugin;
-        this.feedback = new CommandFeedback(plugin);
+        this.localizationManager = plugin.getLocalizationManager();
     }
 
     @Override
     public void execute(@NotNull final CommandSender sender, @NotNull final PaperCommandArgument[] arguments) {
         if (arguments.length != 1) {
-            this.feedback.send(sender, WorldLocalizationEntry.COMMAND_WORLD_DEBUG_USAGE);
+            this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_WORLD_DEBUG_USAGE);
             return;
         }
         this.plugin.getScheduler().runGlobal(() -> {
@@ -40,7 +40,7 @@ public class DebugCommand extends PaperCommand implements EmptyTabCompleter {
                 this.plugin.getLogger().setLevel(Level.FINE);
             }
             this.enabled = !this.enabled;
-            this.feedback.send(sender, this.enabled ? WorldLocalizationEntry.COMMAND_WORLD_DEBUG_ENABLED
+            this.localizationManager.sendMessage(sender, this.enabled ? WorldLocalizationEntry.COMMAND_WORLD_DEBUG_ENABLED
                     : WorldLocalizationEntry.COMMAND_WORLD_DEBUG_DISABLED);
         });
     }

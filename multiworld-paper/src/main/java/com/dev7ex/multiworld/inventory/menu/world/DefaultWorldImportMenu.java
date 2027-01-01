@@ -261,6 +261,7 @@ public final class DefaultWorldImportMenu extends WorldInventoryMenu implements 
         super.setSlot(DefaultWorldImportMenu.BACK_SLOT, new InventorySlot(this.item(Material.SLIME_BALL,
                 WorldLocalizationEntry.ITEM_NAVIGATION_BACK_NAME,
                 WorldLocalizationEntry.ITEM_NAVIGATION_BACK_LORE, Map.of()), event -> this.openParent()));
+        super.registerNavigationSlot(DefaultWorldImportMenu.BACK_SLOT);
 
         this.pageButton(DefaultWorldImportMenu.PREVIOUS_SLOT, true);
         this.pageButton(DefaultWorldImportMenu.NEXT_SLOT, false);
@@ -372,7 +373,7 @@ public final class DefaultWorldImportMenu extends WorldInventoryMenu implements 
 
     private void schedule(@NotNull final Player player, @NotNull final Runnable action) {
         this.plugin.getScheduler().runOnEntity(player, () -> {
-            if (player.isOnline() && player.getOpenInventory().getTopInventory() == this.getInventory()) {
+            if (!this.isDismissalRequested() && player.isOnline() && player.getOpenInventory().getTopInventory() == this.getInventory()) {
                 action.run();
             }
         });
@@ -479,6 +480,7 @@ public final class DefaultWorldImportMenu extends WorldInventoryMenu implements 
             super.setSlot(22, new InventorySlot(this.parent.item(Material.SLIME_BALL,
                     WorldLocalizationEntry.ITEM_NAVIGATION_BACK_NAME,
                     WorldLocalizationEntry.ITEM_NAVIGATION_BACK_LORE, Map.of()), event -> this.back()));
+            super.registerNavigationSlot(22);
         }
 
         private void environment(final int slot, @NotNull final Material material,
@@ -493,7 +495,7 @@ public final class DefaultWorldImportMenu extends WorldInventoryMenu implements 
                 final boolean suggest = event.isRightClick();
                 final Player player = super.getPlayer();
                 this.parent.plugin.getScheduler().runOnEntity(player, () -> {
-                    if (player.isOnline() && player.getOpenInventory().getTopInventory() == this.getInventory()) {
+                    if (!this.isDismissalRequested() && player.isOnline() && player.getOpenInventory().getTopInventory() == this.getInventory()) {
                         this.parent.importDirectory(player, this.directory, environment, suggest);
                     }
                 });

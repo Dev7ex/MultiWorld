@@ -3,7 +3,6 @@ package com.dev7ex.multiworld.world;
 
 import com.dev7ex.multicommon.api.configuration.*;
 import com.dev7ex.multiworld.api.MultiWorldApi;
-import com.dev7ex.multiworld.api.util.FileUtil;
 import com.dev7ex.multiworld.api.util.ParserUtil;
 import com.dev7ex.multiworld.api.world.*;
 import org.apache.commons.io.FileUtils;
@@ -22,7 +21,6 @@ import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.logging.Level;
@@ -40,7 +38,6 @@ public final class DefaultWorldRepository extends Configuration implements World
 
     private final MultiWorldApi multiWorldApi;
     private final ExecutorService executor;
-    private final AtomicReference<FileConfiguration> pendingSnapshot = new AtomicReference<>();
     private boolean backupPending;
 
     public DefaultWorldRepository(@NotNull final MultiWorldApi multiWorldApi) {
@@ -57,8 +54,7 @@ public final class DefaultWorldRepository extends Configuration implements World
     @Override
     public synchronized void saveFile() {
         this.ensureOpen();
-        this.pendingSnapshot.set(this.snapshot(super.getFileConfiguration()));
-        this.executor.execute(this::flush);
+        this.commit(this.snapshot(super.getFileConfiguration()));
     }
 
     private void ensureAvailable(@NotNull final NamespacedKey key) {
@@ -91,7 +87,6 @@ public final class DefaultWorldRepository extends Configuration implements World
             if (this.executor.isShutdown()) {
                 return;
             }
-            this.executor.execute(this::flush);
             this.executor.shutdown();
         }
 
@@ -105,12 +100,13 @@ public final class DefaultWorldRepository extends Configuration implements World
         }
     }
 
-    private void flush() {
-        final FileConfiguration snapshot = this.pendingSnapshot.getAndSet(null);
-
-        if ((snapshot != null) && (!this.writeSnapshot(snapshot))) {
-            this.pendingSnapshot.compareAndSet(null, snapshot);
+    /** Publish the new in-memory configuration only after the atomic disk write succeeds. */
+    private void commit(@NotNull final FileConfiguration snapshot) {
+        if (!this.writeSnapshot(snapshot)) {
+            throw new IllegalStateException("Cannot persist world repository");
         }
+        super.getFileConfiguration().self.clear();
+        super.getFileConfiguration().self.putAll(snapshot.self);
     }
 
     private boolean writeSnapshot(@NotNull final FileConfiguration snapshot) {
@@ -125,7 +121,12 @@ public final class DefaultWorldRepository extends Configuration implements World
                 this.backupPending = false;
             }
             ConfigurationProvider.getProvider(super.getProvider()).save(snapshot, temporaryFile);
-            FileUtil.moveFile(temporaryFile, file);
+            try (final java.nio.channels.FileChannel channel = java.nio.channels.FileChannel.open(
+                    temporaryFile.toPath(), java.nio.file.StandardOpenOption.WRITE)) {
+                channel.force(true);
+            }
+            Files.move(temporaryFile.toPath(), file.toPath(),
+                    StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
 
             return true;
 
@@ -179,27 +180,10 @@ public final class DefaultWorldRepository extends Configuration implements World
         });
     }
 
-    private boolean commitDeletion(@NotNull final NamespacedKey worldKey) {
-        final String path = this.path(worldKey);
-        final FileConfiguration snapshot;
-
-        synchronized (this) {
-            snapshot = this.snapshot(super.getFileConfiguration());
-        }
-        snapshot.set(path, null);
-
-        if (!this.writeSnapshot(snapshot)) {
-            return false;
-        }
-
-        synchronized (this) {
-            super.getFileConfiguration().set(path, null);
-            final FileConfiguration pending = this.pendingSnapshot.get();
-
-            if (pending != null) {
-                pending.set(path, null);
-            }
-        }
+    private synchronized boolean commitDeletion(@NotNull final NamespacedKey worldKey) {
+        final FileConfiguration snapshot = this.snapshot(super.getFileConfiguration());
+        snapshot.set(this.path(worldKey), null);
+        this.commit(snapshot);
         return true;
     }
 
@@ -255,8 +239,9 @@ public final class DefaultWorldRepository extends Configuration implements World
         if (this.exists(context)) {
             throw new IllegalStateException("World already exists: " + context.getKey());
         }
-        this.write(context);
-        this.saveFile();
+        final FileConfiguration snapshot = this.snapshot(super.getFileConfiguration());
+        this.write(context, snapshot);
+        this.commit(snapshot);
     }
 
     @Override
@@ -269,8 +254,9 @@ public final class DefaultWorldRepository extends Configuration implements World
         Objects.requireNonNull(worldKey, "worldKey");
 
         this.ensureAvailable(worldKey);
-        super.getFileConfiguration().set(this.path(worldKey), null);
-        this.saveFile();
+        final FileConfiguration snapshot = this.snapshot(super.getFileConfiguration());
+        snapshot.set(this.path(worldKey), null);
+        this.commit(snapshot);
     }
 
     @Override
@@ -291,10 +277,7 @@ public final class DefaultWorldRepository extends Configuration implements World
             throw new IllegalStateException("World operation in progress");
         }
 
-        for (final String key : super.getFileConfiguration().getKeys()) {
-            super.getFileConfiguration().set(key, null);
-        }
-        this.saveFile();
+        this.commit(new FileConfiguration());
     }
 
     @Override
@@ -316,8 +299,9 @@ public final class DefaultWorldRepository extends Configuration implements World
                 : value instanceof TextColor color ? color.asHexString()
                 : value instanceof Material material ? material.name()
                 : value instanceof Enum<?> enumValue ? enumValue.name() : value;
-        super.getFileConfiguration().set(this.path(context.getKey()) + "." + property.getKey(), storedValue);
-        this.saveFile();
+        final FileConfiguration snapshot = this.snapshot(super.getFileConfiguration());
+        snapshot.set(this.path(context.getKey()) + "." + property.getKey(), storedValue);
+        this.commit(snapshot);
     }
 
     @Override
@@ -353,7 +337,7 @@ public final class DefaultWorldRepository extends Configuration implements World
                     .setGeneratorName(configuration.getString(path + WorldProperty.GENERATOR_NAME.getKey(), "Unknown"))
                     .build());
         } catch (final RuntimeException exception) {
-            return Optional.empty();
+            throw new IllegalStateException("Invalid stored world " + worldKey + "; repair world.json before enabling MultiWorld", exception);
         }
     }
 
@@ -362,10 +346,9 @@ public final class DefaultWorldRepository extends Configuration implements World
     public synchronized Map<NamespacedKey, WorldContext> findAll() {
         return super.getFileConfiguration().getKeys().stream()
                 .map(NamespacedKey::fromString)
-                .filter(Objects::nonNull)
-                .flatMap(key -> this.find(key)
-                        .map(context -> Map.entry(key, context))
-                        .stream())
+                .map(key -> Objects.requireNonNull(key, "Invalid stored world key"))
+                .map(key -> Map.entry(key, this.find(key)
+                        .orElseThrow(() -> new IllegalStateException("Missing stored world: " + key))))
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
@@ -384,10 +367,11 @@ public final class DefaultWorldRepository extends Configuration implements World
 
     private com.dev7ex.multiworld.api.world.flag.WorldFlags readFlags(final Object value, final NamespacedKey key) {
         try {
-            return com.dev7ex.multiworld.world.flag.WorldFlagJsonCodec.read(value);
+            final var flags = com.dev7ex.multiworld.world.flag.WorldFlagJsonCodec.read(value);
+            com.dev7ex.multiworld.world.flag.WorldFlagJsonCodec.validateBuiltins(flags);
+            return flags;
         } catch (final RuntimeException exception) {
-            this.multiWorldApi.getLogger().log(Level.WARNING, "Invalid flags for " + key, exception);
-            return com.dev7ex.multiworld.api.world.flag.WorldFlags.EMPTY;
+            throw new IllegalArgumentException("Invalid flags for " + key, exception);
         }
     }
 
@@ -395,8 +379,7 @@ public final class DefaultWorldRepository extends Configuration implements World
         try {
             return WorldLinks.decode(value);
         } catch (final RuntimeException exception) {
-            this.multiWorldApi.getLogger().log(Level.WARNING, "Invalid portal links for " + key, exception);
-            return WorldLinks.EMPTY;
+            throw new IllegalArgumentException("Invalid portal links for " + key, exception);
         }
     }
 
@@ -410,10 +393,8 @@ public final class DefaultWorldRepository extends Configuration implements World
         }
     }
 
-    private void write(@NotNull final WorldContext context) {
+    private void write(@NotNull final WorldContext context, @NotNull final FileConfiguration configuration) {
         final String path = this.path(context.getKey()) + ".";
-        final FileConfiguration configuration = super.getFileConfiguration();
-
         configuration.set(path + WorldProperty.NAME.getKey(), context.getName());
         configuration.set(path + WorldProperty.DIRECTORY_NAME.getKey(), context.getDirectoryName());
         configuration.set(path + WorldProperty.DISPLAY_NAME.getKey(), context.getDisplayName());

@@ -27,6 +27,11 @@ public interface WorldUserInventoryRegistry extends WorldModule {
      */
     void load(@NotNull final UUID uniqueId);
 
+    /** Starts reading inventory data before the player joins. */
+    default void preload(@NotNull final UUID uniqueId) {
+        // Optional optimization for storage implementations.
+    }
+
     void unload(@NotNull final UUID uniqueId);
 
     boolean isLoaded(@NotNull final UUID uniqueId);

@@ -24,6 +24,26 @@ public interface WorldLocalizationManager {
     @NotNull
     Component resolveComponent(@NotNull final Audience audience, @NotNull final WorldLocalizationEntry entry, @NotNull final Map<String, String> replacements);
 
+    /**
+     * Sends a localized message. Platform implementations should dispatch player
+     * replies on the owning entity thread when called from another thread.
+     *
+     * @param audience the recipient
+     * @param entry the localization entry
+     */
+    default void sendMessage(@NotNull final Audience audience, @NotNull final WorldLocalizationEntry entry) {
+        this.sendMessage(audience, entry, Map.of());
+    }
+
+    /**
+     * Sends a localized message with literal placeholder replacements.
+     * Placeholder keys are supplied without the surrounding percent signs.
+     */
+    default void sendMessage(@NotNull final Audience audience, @NotNull final WorldLocalizationEntry entry,
+                             @NotNull final Map<String, String> replacements) {
+        audience.sendMessage(this.resolveComponent(audience, entry, replacements));
+    }
+
     List<Component> resolveComponents(@NotNull final Audience audience,
                                       @NotNull final WorldLocalizationEntry entry);
 

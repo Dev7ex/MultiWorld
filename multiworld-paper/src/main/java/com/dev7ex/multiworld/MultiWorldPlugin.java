@@ -55,6 +55,7 @@ import com.dev7ex.multiworld.storage.DefaultWorldStorageManager;
 import com.dev7ex.multiworld.user.DefaultWorldUserFactory;
 import com.dev7ex.multiworld.user.DefaultWorldUserManager;
 import com.dev7ex.multiworld.user.DefaultWorldUserRegistry;
+import com.dev7ex.multiworld.user.inventory.DefaultWorldUserInventoryFactory;
 import com.dev7ex.multiworld.user.inventory.DefaultWorldUserInventoryRegistry;
 import com.dev7ex.multiworld.user.repository.WorldUserRepositoryFactory;
 import com.dev7ex.multiworld.world.*;
@@ -276,6 +277,7 @@ public class MultiWorldPlugin extends AdvancedPlugin implements MultiWorldApi, C
 
     @Override
     public void registerFactories() {
+        this.userInventoryFactory = new DefaultWorldUserInventoryFactory();
         this.backupFactory = new DefaultWorldBackupFactory(this);
         this.generatorFactory = new DefaultWorldGeneratorFactory(this);
         this.worldFactory = new DefaultWorldFactory(this);

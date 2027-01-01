@@ -48,6 +48,11 @@ public class PlayerConnectionListener extends MultiWorldListener {
         if (event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED) {
             return;
         }
+        try {
+            this.multiWorldApi.getUserInventoryRegistry().preload(event.getUniqueId());
+        } catch (final RuntimeException exception) {
+            this.multiWorldApi.getLogger().log(java.util.logging.Level.WARNING, "Cannot preload inventory", exception);
+        }
         final CompletableFuture<Optional<WorldUser>> future = this.multiWorldApi.getUserRepository().find(event.getUniqueId());
 
         try {

@@ -107,6 +107,7 @@ public final class DefaultWorldSearchMenu extends WorldInventoryMenu {
 
         super.setSlot(45, new InventorySlot(this.item(Material.ARROW,
                 WorldLocalizationEntry.ITEM_NAVIGATION_BACK_NAME), event -> this.finish(false)));
+        super.registerNavigationSlot(45);
         super.setSlot(47, new InventorySlot(this.item(Material.SHEARS,
                 WorldLocalizationEntry.INVENTORY_WORLD_SEARCH_BACKSPACE), event -> {
             if (!this.query.isEmpty()) {
@@ -156,8 +157,14 @@ public final class DefaultWorldSearchMenu extends WorldInventoryMenu {
     @NotNull
     private ItemStack item(@NotNull final Material material, @NotNull final WorldLocalizationEntry entry) {
         return new ItemStackBuilder(material)
-                .editMeta(ItemMeta.class, meta -> meta.displayName(this.localizationManager
-                        .resolveComponent(super.getPlayer(), entry).decoration(TextDecoration.ITALIC, false)))
+                .editMeta(ItemMeta.class, meta -> {
+                    meta.displayName(this.localizationManager.resolveComponent(super.getPlayer(), entry)
+                            .decoration(TextDecoration.ITALIC, false));
+                    if (entry == WorldLocalizationEntry.ITEM_NAVIGATION_BACK_NAME) {
+                        meta.lore(this.localizationManager.resolveItemLore(super.getPlayer(),
+                                WorldLocalizationEntry.ITEM_NAVIGATION_BACK_LORE));
+                    }
+                })
                 .build();
     }
 
@@ -174,7 +181,7 @@ public final class DefaultWorldSearchMenu extends WorldInventoryMenu {
         final Player player = super.getPlayer();
         this.plugin.getScheduler().runOnEntity(player, () -> {
             final InventoryType type = player.getOpenInventory().getTopInventory().getType();
-            if (!player.isOnline() || (player.getOpenInventory().getTopInventory() != this.getInventory()
+            if (this.isDismissalRequested() || !player.isOnline() || (player.getOpenInventory().getTopInventory() != this.getInventory()
                     && type != InventoryType.CRAFTING && type != InventoryType.CREATIVE)) {
                 return;
             }

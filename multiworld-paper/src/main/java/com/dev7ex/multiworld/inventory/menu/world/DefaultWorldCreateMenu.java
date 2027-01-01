@@ -198,6 +198,7 @@ public class DefaultWorldCreateMenu extends WorldInventoryMenu implements WorldC
                     }
                     this.openMenu(player, this.previousMenu::getInventory);
                 });
+        super.registerNavigationSlot(DefaultWorldCreateMenu.BACK_MENU_SLOT);
     }
 
     private void populateBorder() {
@@ -409,7 +410,7 @@ public class DefaultWorldCreateMenu extends WorldInventoryMenu implements WorldC
 
     private void schedule(@NotNull final Player player, @NotNull final Runnable action) {
         this.plugin.getScheduler().runOnEntity(player, () -> {
-            if (player.isOnline() && player.getOpenInventory().getTopInventory() == this.getInventory()) {
+            if (!this.isDismissalRequested() && player.isOnline() && player.getOpenInventory().getTopInventory() == this.getInventory()) {
                 action.run();
             }
         });

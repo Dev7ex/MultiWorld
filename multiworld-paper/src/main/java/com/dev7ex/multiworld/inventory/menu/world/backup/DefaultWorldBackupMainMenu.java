@@ -294,6 +294,7 @@ public class DefaultWorldBackupMainMenu extends WorldInventoryMenu implements Wo
         super.setSlot(45, new InventorySlot(this.createItem(Material.SLIME_BALL,
                 WorldLocalizationEntry.ITEM_NAVIGATION_BACK_NAME,
                 WorldLocalizationEntry.ITEM_NAVIGATION_BACK_LORE, Map.of()), event -> this.openParent()));
+        super.registerNavigationSlot(45);
 
         this.setPageSlot(48, this.page > 1, -1,
                 WorldLocalizationEntry.ITEM_NAVIGATION_PREVIOUS_NAME,

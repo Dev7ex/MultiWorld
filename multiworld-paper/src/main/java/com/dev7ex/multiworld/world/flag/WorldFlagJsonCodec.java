@@ -81,6 +81,12 @@ public final class WorldFlagJsonCodec {
         return new WorldFlags(values);
     }
 
+    public static void validateBuiltins(@NotNull final WorldFlags flags) {
+        for (final WorldFlag<?> flag : BuiltinWorldFlags.values()) {
+            flags.find(flag);
+        }
+    }
+
     private static void put(@NotNull final Map<NamespacedKey, String> values,
                             @NotNull final String key, @Nullable final Object raw) {
         final NamespacedKey flagKey = NamespacedKey.fromString(key);

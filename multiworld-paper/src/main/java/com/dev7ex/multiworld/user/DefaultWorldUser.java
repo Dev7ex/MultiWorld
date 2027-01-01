@@ -85,7 +85,15 @@ public class DefaultWorldUser implements WorldUser {
 
     @Override
     public void sendMessage(@NotNull final Component component) {
-        this.getEntity().sendMessage(component);
+        final Player player = this.getEntity();
+        if (player == null) return;
+        if (this.scheduler.isEntityThread(player)) {
+            player.sendMessage(component);
+            return;
+        }
+        this.scheduler.runOnEntity(player, () -> {
+            if (player.isOnline() && this.getEntity() == player) player.sendMessage(component);
+        });
     }
 
     @Override
@@ -106,8 +114,7 @@ public class DefaultWorldUser implements WorldUser {
     }
 
     private void open(@NotNull final Player player, @NotNull final InventoryHolder holder) {
-        player.getOpenInventory().close();
-        player.openInventory(holder.getInventory());
+        if (player.isOnline() && this.getEntity() == player) player.openInventory(holder.getInventory());
     }
 
     @Override

@@ -5,19 +5,21 @@ import com.dev7ex.multicommon.api.command.PaperCommandArgument;
 import com.dev7ex.multicommon.api.command.completer.ArgumentTabCompleter;
 import com.dev7ex.multiworld.MultiWorldPlugin;
 import com.dev7ex.multiworld.api.localization.WorldLocalizationEntry;
+import com.dev7ex.multiworld.api.localization.WorldLocalizationManager;
 import com.dev7ex.multiworld.api.user.offline.WorldOfflineUser;
 import com.dev7ex.multiworld.api.world.WorldAccessPolicy;
 import com.dev7ex.multiworld.api.world.WorldContext;
 import com.dev7ex.multiworld.api.world.WorldProperty;
-import com.dev7ex.multiworld.command.world.support.CommandFeedback;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.util.StringUtil;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.logging.Level;
 
 /** Executes the same policy operations for both access lists. */
 public abstract class AbstractWorldAccessCommand extends PaperCommand implements ArgumentTabCompleter {
@@ -25,7 +27,7 @@ public abstract class AbstractWorldAccessCommand extends PaperCommand implements
     public enum Action { ADD, REMOVE, ENABLE, DISABLE, LIST }
 
     private final MultiWorldPlugin plugin;
-    private final CommandFeedback feedback;
+    private final WorldLocalizationManager localizationManager;
     private final boolean whitelist;
     private final Action action;
     private final WorldLocalizationEntry usage;
@@ -34,7 +36,7 @@ public abstract class AbstractWorldAccessCommand extends PaperCommand implements
                                          final Action action, final WorldLocalizationEntry usage) {
         super(plugin);
         this.plugin = plugin;
-        this.feedback = new CommandFeedback(plugin);
+        this.localizationManager = plugin.getLocalizationManager();
         this.whitelist = whitelist;
         this.action = action;
         this.usage = usage;
@@ -44,7 +46,7 @@ public abstract class AbstractWorldAccessCommand extends PaperCommand implements
     public void execute(@NotNull final CommandSender sender, @NotNull final PaperCommandArgument[] arguments) {
         final boolean member = this.action == Action.ADD || this.action == Action.REMOVE;
         if (arguments.length != (member ? 4 : 3)) {
-            this.feedback.send(sender, this.usage);
+            this.localizationManager.sendMessage(sender, this.usage);
             return;
         }
 
@@ -54,7 +56,8 @@ public abstract class AbstractWorldAccessCommand extends PaperCommand implements
             try {
                 this.apply(sender, worldName, input);
             } catch (final RuntimeException exception) {
-                this.feedback.failure(sender, exception);
+                this.plugin.getLogger().log(Level.WARNING, "World command operation failed", exception);
+                this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_RESULT_OPERATION_FAILED);
             }
         });
     }
@@ -62,7 +65,7 @@ public abstract class AbstractWorldAccessCommand extends PaperCommand implements
     private void apply(final CommandSender sender, final String worldName, final String input) {
         final WorldContext context = this.plugin.getWorldRegistry().find(worldName).orElse(null);
         if (context == null) {
-            this.feedback.send(sender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS, Map.of("%world_name%", worldName));
+            this.localizationManager.sendMessage(sender, WorldLocalizationEntry.MESSAGE_WORLD_NOT_EXISTS, Map.of("world_name", worldName));
             return;
         }
         final WorldAccessPolicy previous = context.getAccessPolicy();
@@ -71,12 +74,12 @@ public abstract class AbstractWorldAccessCommand extends PaperCommand implements
             return;
         }
         if (this.plugin.getBackupRegistry().isLocked(context)) {
-            this.feedback.send(sender, WorldLocalizationEntry.COMMAND_RESULT_WORLD_BUSY);
+            this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_RESULT_WORLD_BUSY);
             return;
         }
         if (this.action == Action.ENABLE && this.plugin.getWorldRegistry().findDefaultWorld()
                 .map(world -> world.getKey().equals(context.getKey())).orElse(true)) {
-            this.feedback.send(sender, WorldLocalizationEntry.COMMAND_RESULT_WORLD_PROTECTED);
+            this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_RESULT_WORLD_PROTECTED);
             return;
         }
 
@@ -89,7 +92,7 @@ public abstract class AbstractWorldAccessCommand extends PaperCommand implements
         } else {
             final UUID id = this.resolveUser(input);
             if (id == null) {
-                this.feedback.send(sender, WorldLocalizationEntry.COMMAND_RESULT_ACCESS_USER_NOT_FOUND, Map.of("%input%", input));
+                this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_RESULT_ACCESS_USER_NOT_FOUND, Map.of("input", input));
                 return;
             }
             final boolean add = this.action == Action.ADD;
@@ -97,17 +100,17 @@ public abstract class AbstractWorldAccessCommand extends PaperCommand implements
             status = add ? WorldLocalizationEntry.COMMAND_RESULT_ACCESS_ADDED : WorldLocalizationEntry.COMMAND_RESULT_ACCESS_REMOVED;
         }
         if (previous.equals(updated)) {
-            this.feedback.send(sender, WorldLocalizationEntry.COMMAND_RESULT_ACCESS_UNCHANGED);
+            this.localizationManager.sendMessage(sender, WorldLocalizationEntry.COMMAND_RESULT_ACCESS_UNCHANGED);
             return;
         }
         this.plugin.getWorldRepository().update(context, WorldProperty.ACCESS_POLICY, updated);
         context.setAccessPolicy(updated);
 
         this.respond(sender, () -> {
-            final Component message = this.feedback.text(sender, WorldLocalizationEntry.COMMAND_RESULT_ACCESS_CHANGED,
-                Map.of("%list%", this.listName(), "%world_name%", context.getName()))
-                .replaceText(builder -> builder.matchLiteral("%status%").replacement(this.feedback.text(sender, status, Map.of("%input%", input))));
-            this.feedback.reply(sender, message);
+            final Component message = this.localizationManager.resolveComponent(sender, WorldLocalizationEntry.COMMAND_RESULT_ACCESS_CHANGED,
+                Map.of("list", this.listName(), "world_name", context.getName()))
+                .replaceText(builder -> builder.matchLiteral("%status%").replacement(this.localizationManager.resolveComponent(sender, status, Map.of("input", input))));
+            sender.sendMessage(message);
         });
     }
 
@@ -130,17 +133,17 @@ public abstract class AbstractWorldAccessCommand extends PaperCommand implements
     }
 
     private void show(final CommandSender sender, final WorldContext context, final WorldAccessPolicy policy) {
-        final Component status = this.feedback.text(sender, policy.enabled(this.whitelist)
+        final Component status = this.localizationManager.resolveComponent(sender, policy.enabled(this.whitelist)
                 ? WorldLocalizationEntry.COMMAND_RESULT_ACCESS_ENABLED : WorldLocalizationEntry.COMMAND_RESULT_ACCESS_DISABLED, Map.of());
-        Component message = this.feedback.text(sender, WorldLocalizationEntry.COMMAND_RESULT_ACCESS_HEADER,
-                Map.of("%list%", this.listName(), "%world_name%", context.getName(), "%count%", String.valueOf(policy.members(this.whitelist).size())))
+        Component message = this.localizationManager.resolveComponent(sender, WorldLocalizationEntry.COMMAND_RESULT_ACCESS_HEADER,
+                Map.of("list", this.listName(), "world_name", context.getName(), "count", String.valueOf(policy.members(this.whitelist).size())))
                 .replaceText(builder -> builder.matchLiteral("%status%").replacement(status));
         for (final UUID id : policy.members(this.whitelist).stream().sorted().toList()) {
             final String name = this.plugin.getUserRegistry().find(id).map(WorldOfflineUser::getName).orElse(id.toString());
             message = message.append(Component.newline()).append(Component.text("» ", NamedTextColor.DARK_GRAY))
                     .append(Component.text(name, NamedTextColor.AQUA).hoverEvent(Component.text(id.toString())));
         }
-        this.feedback.reply(sender, message);
+        sender.sendMessage(message);
     }
 
     private String listName() {
@@ -156,6 +159,10 @@ public abstract class AbstractWorldAccessCommand extends PaperCommand implements
         final List<String> names = this.action == Action.REMOVE
                 ? members.stream().map(id -> this.plugin.getUserRegistry().find(id).map(WorldOfflineUser::getName).orElse(id.toString())).toList()
                 : this.plugin.getUserRegistry().getUsers().stream().filter(user -> !members.contains(user.getUniqueId())).map(WorldOfflineUser::getName).toList();
-        return CommandFeedback.complete(names, arguments[3].asString());
+        return names.stream()
+                .filter(suggestion -> StringUtil.startsWithIgnoreCase(suggestion, arguments[3].asString()))
+                .distinct()
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList();
     }
 }

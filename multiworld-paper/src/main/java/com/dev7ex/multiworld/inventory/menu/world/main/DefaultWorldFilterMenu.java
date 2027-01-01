@@ -128,6 +128,7 @@ public final class DefaultWorldFilterMenu extends WorldInventoryMenu {
         super.setSlot(DefaultWorldFilterMenu.BACK_SLOT, new InventorySlot(this.item(Material.ARROW,
                 WorldLocalizationEntry.ITEM_NAVIGATION_BACK_NAME,
                 WorldLocalizationEntry.ITEM_NAVIGATION_BACK_LORE, false), event -> this.finish(false)));
+        super.registerNavigationSlot(DefaultWorldFilterMenu.BACK_SLOT);
         super.setSlot(DefaultWorldFilterMenu.RESET_SLOT, new InventorySlot(this.item(Material.RED_DYE,
                 WorldLocalizationEntry.INVENTORY_WORLD_FILTER_RESET_NAME,
                 WorldLocalizationEntry.INVENTORY_WORLD_FILTER_RESET_LORE, false), event ->
