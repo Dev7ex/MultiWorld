@@ -15,6 +15,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -56,11 +57,13 @@ public class DefaultWorldRegistry extends DefaultWorldModule implements WorldReg
         });
 
         // Discover loaded Bukkit worlds from legacy and namespaced layouts.
+        final Map<World, WorldContext> pendingFlags = new LinkedHashMap<>();
         for (final World world : Bukkit.getWorlds()) {
             final NamespacedKey worldKey = world.getKey();
+            final WorldContext registered = this.worldContexts.get(worldKey);
 
-            if (this.find(worldKey).isPresent()) {
-                this.multiWorldApi.getFlagManager().applyStored(this.find(worldKey).orElseThrow(), world);
+            if (registered != null) {
+                this.applyStartupFlags(registered, world, pendingFlags);
                 continue;
             }
 
@@ -88,7 +91,7 @@ public class DefaultWorldRegistry extends DefaultWorldModule implements WorldReg
             }
 
             this.register(worldContext);
-            this.multiWorldApi.getFlagManager().applyStored(worldContext, world);
+            this.applyStartupFlags(worldContext, world, pendingFlags);
         }
 
         // Log the number of registered worlds.
@@ -97,6 +100,11 @@ public class DefaultWorldRegistry extends DefaultWorldModule implements WorldReg
         new DefaultWorldDimensionPack(super.getMultiWorldApi()).synchronize();
 
         super.getMultiWorldApi().getScheduler().scheduleGlobal(() -> {
+            pendingFlags.forEach((world, context) -> {
+                if ((this.worldContexts.get(context.getKey()) == context) && (Bukkit.getWorld(context.getKey()) == world)) {
+                    this.multiWorldApi.getFlagManager().applyStored(context, world);
+                }
+            });
             if (this.multiWorldApi.getWorldManager() instanceof final DefaultWorldManager defaultWorldManager) {
                 defaultWorldManager.cleanup(this::loadWorlds);
                 return;
@@ -109,6 +117,15 @@ public class DefaultWorldRegistry extends DefaultWorldModule implements WorldReg
     @Override
     public void onDisable() {
         this.worldContexts.clear();
+    }
+
+    private void applyStartupFlags(@NotNull final WorldContext context, @NotNull final World world,
+                                   @NotNull final Map<World, WorldContext> pendingFlags) {
+        if (this.multiWorldApi.getScheduler().isGlobalThread()) {
+            this.multiWorldApi.getFlagManager().applyStored(context, world);
+            return;
+        }
+        pendingFlags.put(world, context);
     }
 
     private void loadWorlds() {
